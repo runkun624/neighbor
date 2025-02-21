@@ -9,13 +9,18 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+/**
+ * 登陆接口
+ *
+ * @author wenyuhang
+ */
 @RequestMapping("/account")
 public interface ILoginController {
     /**
      * 通用登陆接口
      *
      * @param loginDto phone, verifyResult
-     * @return token
+     * @return accessToken
      **/
     @PostMapping
     ResponseEntity<R<String>> login(@RequestBody LoginDto loginDto);
@@ -31,10 +36,10 @@ public interface ILoginController {
     /**
      * 注销账户
      *
-     * @param token 通过手机号或人脸识别获取操作token
+     * @param accessToken 通过手机号或人脸识别获取操作token
      * @return message
      */
     @DeleteMapping
     @SaCheckLogin
-    ResponseEntity<R<String>> logout(@RequestBody String token);
+    ResponseEntity<R<String>> logout(@RequestBody String accessToken);
 }

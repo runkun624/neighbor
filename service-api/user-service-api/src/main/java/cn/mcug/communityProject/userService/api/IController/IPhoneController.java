@@ -5,6 +5,11 @@ import cn.mcug.communityProject.utils.R;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * 手机验证码相关接口
+ *
+ * @author wenyuhang
+ */
 @RequestMapping("/phone")
 public interface IPhoneController {
 
@@ -21,13 +26,16 @@ public interface IPhoneController {
      * 检查手机验证码和手机号
      *
      * @param phoneVerifyDto 手机号和验证码
-     * @return token
+     * @param apiRequire
+     * @return accessToken
      */
     @PostMapping
-    ResponseEntity<R<String>> checkPhoneCode(@RequestBody PhoneVerifyDto phoneVerifyDto);
+    ResponseEntity<R<String>> checkPhoneCode(@RequestBody PhoneVerifyDto phoneVerifyDto,
+                                             @RequestParam String apiRequire);
 
     /**
      * 更新手机号
+     *
      * @param phoneVerifyDto 新手机号和token许可
      * @return R
      */

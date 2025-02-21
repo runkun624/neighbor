@@ -1,14 +1,23 @@
 package cn.mcug.communityProject.userService.api.IController;
 
+import cn.mcug.communityProject.userService.api.feign.IUserControllerFallBack;
 import cn.mcug.communityProject.userService.pojo.Vo.UserVo;
 import cn.mcug.communityProject.utils.R;
+import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
+/**
+ * 用户模块接口
+ * @author wenyuhang
+ */
 public interface IUserController {
 
     String PUBLIC_API_PREFIX = "/user";
-    String INNER_API_PREFIX = "/inner-api";
+
 
     /**
      * 根据id获取用户详情信息，隐藏敏感资料
@@ -36,12 +45,4 @@ public interface IUserController {
     @PutMapping(PUBLIC_API_PREFIX)
     ResponseEntity<R> updateUserInfo(@RequestBody UserVo userVo);
 
-    /**
-     * 根据id获取该用户角色
-     *
-     * @param id
-     * @return
-     */
-    @GetMapping(INNER_API_PREFIX + "/{id}")
-    ResponseEntity<R> getUserRoles(@PathVariable Long id);
 }

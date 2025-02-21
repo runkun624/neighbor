@@ -1,10 +1,10 @@
-package cn.mcug.communityProject.userService.pojo.Entity;
+package cn.mcug.communityProject.authenticService.api.pojo;
 
 import lombok.Data;
 
 @Data
 public class Role {
-    Long roleId;
+    String roleId;
     String name;
     String description;
 }

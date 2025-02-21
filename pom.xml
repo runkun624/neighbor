@@ -12,6 +12,7 @@
         <module>service-api/user-service-api</module>
         <module>utils</module>
         <module>service</module>
+        <module>authentic-sdk</module>
     </modules>
 
     <repositories>
