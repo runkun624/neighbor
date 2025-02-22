@@ -12,4 +12,7 @@ public class UserService {
     public void logout(long loginId) {
 
     }
+
+    public void updatePhone(String phone) {
+    }
 }
