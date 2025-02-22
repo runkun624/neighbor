@@ -3,7 +3,6 @@ package cn.mcug.communityProject.userService.api.IController;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.mcug.communityProject.userService.pojo.Dto.LoginDto;
 import cn.mcug.communityProject.utils.R;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,7 +22,7 @@ public interface ILoginController {
      * @return accessToken
      **/
     @PostMapping
-    ResponseEntity<R<String>> login(@RequestBody LoginDto loginDto);
+    R<String> login(@RequestBody LoginDto loginDto);
 
     /**
      * 微信登陆
@@ -31,7 +30,7 @@ public interface ILoginController {
      * @return verifyResult
      */
     @PostMapping("/wx")
-    ResponseEntity<R<String>> loginByWx(@RequestBody String code);
+    R<String> loginByWx(@RequestBody String code);
 
     /**
      * 注销账户
@@ -41,5 +40,5 @@ public interface ILoginController {
      */
     @DeleteMapping
     @SaCheckLogin
-    ResponseEntity<R<String>> logout(@RequestBody String accessToken);
+    R<String> logout(@RequestBody String accessToken);
 }

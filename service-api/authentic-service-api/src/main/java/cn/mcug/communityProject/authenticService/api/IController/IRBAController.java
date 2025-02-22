@@ -19,7 +19,7 @@ public interface IRBAController {
      * @return 操作响应
      **/
     @PostMapping(PUBLIC_API_PREFIX + "/role")
-    ResponseEntity<R> createRole(@RequestBody Role role);
+    R<Object> createRole(@RequestBody Role role);
 
     /**
      * 修改角色信息
@@ -29,7 +29,7 @@ public interface IRBAController {
      * @return 操作响应
      **/
     @PutMapping(PUBLIC_API_PREFIX + "/role")
-    ResponseEntity<R> updateRole(@RequestBody Role role);
+    R<Object> updateRole(@RequestBody Role role);
 
     /**
      * 删除角色
@@ -39,7 +39,7 @@ public interface IRBAController {
      * @return 操作响应
      **/
     @DeleteMapping(PUBLIC_API_PREFIX + "/role/{id}")
-    ResponseEntity<R> deleteRole(@PathVariable Long id);
+    R<Object> deleteRole(@PathVariable Long id);
 
     /**
      * 获取所有角色
@@ -47,7 +47,7 @@ public interface IRBAController {
      * @return 角色列表
      */
     @GetMapping(PUBLIC_API_PREFIX + "/role")
-    ResponseEntity<R<List<Role>>> getAllRoles();
+    R<List<Role>> getAllRoles();
 
     /**
      * 根据id获取该用户角色
@@ -56,7 +56,7 @@ public interface IRBAController {
      * @return 角色列表
      */
     @GetMapping(PUBLIC_API_PREFIX + "/user/{id}/role")
-    ResponseEntity<R<List<Role>>> getUserRoles(@PathVariable Long id);
+    R<List<Role>> getUserRoles(@PathVariable Long id);
 
     /**
      * 为角色添加权限
@@ -66,7 +66,7 @@ public interface IRBAController {
      * @return 操作响应
      */
     @PostMapping(PUBLIC_API_PREFIX + "/role/{id}/permission")
-    ResponseEntity<R> addRolePermission(@PathVariable Long id, @RequestBody List<String> permissionIds);
+    R<Object> addRolePermission(@PathVariable Long id, @RequestBody List<String> permissionIds);
 
     /**
      * 修改角色权限
@@ -76,7 +76,7 @@ public interface IRBAController {
      * @return 操作响应
      */
     @PutMapping(PUBLIC_API_PREFIX + "/role/{id}/permission")
-    ResponseEntity<R> updateRolePermission(@PathVariable Long id, @RequestBody List<String> permissionIds);
+    R<Object> updateRolePermission(@PathVariable Long id, @RequestBody List<String> permissionIds);
 
     /**
      * 根据id获取用户权限
@@ -85,7 +85,7 @@ public interface IRBAController {
      * @return 权限列表
      */
     @GetMapping(PUBLIC_API_PREFIX + "/user/{id}/permission")
-    ResponseEntity<R<List<Permission>>> getUserPermissions(@PathVariable Long id);
+    R<List<Permission>> getUserPermissions(@PathVariable Long id);
 
     /**
      * 创建权限
@@ -94,7 +94,7 @@ public interface IRBAController {
      * @return 操作响应
      **/
     @PostMapping(PUBLIC_API_PREFIX + "/permission")
-    ResponseEntity<R> createPermission(@RequestBody Permission permission);
+    R<Object> createPermission(@RequestBody Permission permission);
 
     /**
      * 修改权限信息
@@ -104,7 +104,7 @@ public interface IRBAController {
      * @return 操作响应
      **/
     @PutMapping(PUBLIC_API_PREFIX + "/permission")
-    ResponseEntity<R> updatePermission(@RequestBody Permission permission);
+    R<Object> updatePermission(@RequestBody Permission permission);
 
     /**
      * 删除权限
@@ -114,7 +114,7 @@ public interface IRBAController {
      * @return 操作响应
      */
     @DeleteMapping(PUBLIC_API_PREFIX + "/permission/{id}")
-    ResponseEntity<R> deletePermission(@PathVariable Long id);
+    R<Object> deletePermission(@PathVariable Long id);
 
     /**
      * 获取所有权限
@@ -122,5 +122,5 @@ public interface IRBAController {
      * @return 权限列表
      */
     @GetMapping(PUBLIC_API_PREFIX + "/permission")
-    ResponseEntity<R<List<Permission>>> getAllPermissions();
+    R<List<Permission>> getAllPermissions();
 }

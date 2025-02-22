@@ -12,62 +12,62 @@ import java.util.List;
 @RestController
 public class RBAController implements IRBAController {
     @Override
-    public ResponseEntity<R> createRole(Role role) {
+    public R<Object> createRole(Role role) {
         return null;
     }
 
     @Override
-    public ResponseEntity<R> updateRole(Role role) {
+    public R<Object> updateRole(Role role) {
         return null;
     }
 
     @Override
-    public ResponseEntity<R> deleteRole(Long id) {
+    public R<Object> deleteRole(Long id) {
         return null;
     }
 
     @Override
-    public ResponseEntity<R<List<Role>>> getAllRoles() {
+    public R<List<Role>> getAllRoles() {
         return null;
     }
 
     @Override
-    public ResponseEntity<R<List<Role>>> getUserRoles(Long id) {
+    public R<List<Role>> getUserRoles(Long id) {
         return null;
     }
 
     @Override
-    public ResponseEntity<R> addRolePermission(Long id, List<String> permissionIds) {
+    public R<Object> addRolePermission(Long id, List<String> permissionIds) {
         return null;
     }
 
     @Override
-    public ResponseEntity<R> updateRolePermission(Long id, List<String> permissionIds) {
+    public R<Object> updateRolePermission(Long id, List<String> permissionIds) {
         return null;
     }
 
     @Override
-    public ResponseEntity<R<List<Permission>>> getUserPermissions(Long id) {
+    public R<List<Permission>> getUserPermissions(Long id) {
         return null;
     }
 
     @Override
-    public ResponseEntity<R> createPermission(Permission permission) {
+    public R<Object> createPermission(Permission permission) {
         return null;
     }
 
     @Override
-    public ResponseEntity<R> updatePermission(Permission permission) {
+    public R<Object> updatePermission(Permission permission) {
         return null;
     }
 
     @Override
-    public ResponseEntity<R> deletePermission(Long id) {
+    public R<Object> deletePermission(Long id) {
         return null;
     }
 
     @Override
-    public ResponseEntity<R<List<Permission>>> getAllPermissions() {
+    public R<List<Permission>> getAllPermissions() {
         return null;
     }
 }
