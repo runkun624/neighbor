@@ -1,10 +1,11 @@
 package cn.mcug.communityProject.userService.controller;
 
+import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.temp.SaTempUtil;
 import cn.mcug.communityProject.authentic.sdk.annotation.CheckApiAccess;
 import cn.mcug.communityProject.userService.api.IController.IPhoneController;
+import cn.mcug.communityProject.userService.domain.service.PhoneVerifyService;
 import cn.mcug.communityProject.userService.pojo.Dto.PhoneVerifyDto;
-import cn.mcug.communityProject.userService.service.PhoneService;
 import cn.mcug.communityProject.userService.service.UserService;
 import cn.mcug.communityProject.utils.R;
 import cn.mcug.communityProject.utils.ApiResponse;
@@ -15,13 +16,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class PhoneController implements IPhoneController {
 
     @Autowired
-    private PhoneService phoneService;
+    private PhoneVerifyService phoneVerifyService;
     @Autowired
     private UserService userService;
 
     @Override
     public R<String> getPhoneCode(String phone) {
-        String code = phoneService.sendPhoneCode(phone);
+        String code = phoneVerifyService.sendPhoneCode(phone);
         if (code == null) {
             return R.bad(ApiResponse.PHONE_CODE_NOT_EXPIRED);
         }
@@ -30,7 +31,7 @@ public class PhoneController implements IPhoneController {
 
     @Override
     public R<String> checkPhoneCode(PhoneVerifyDto phoneVerifyDto, String apiRequire) {
-        if (!phoneService.checkPhoneCode(phoneVerifyDto.getPhone(), phoneVerifyDto.getAccessToken())) {
+        if (!phoneVerifyService.checkPhoneCode(phoneVerifyDto.getPhone(), phoneVerifyDto.getAccessToken())) {
             return R.bad(ApiResponse.PHONE_CODE_WRONG);
         }
         return R.fine(SaTempUtil.createToken(apiRequire, 60000));
@@ -39,7 +40,7 @@ public class PhoneController implements IPhoneController {
     @Override
     @CheckApiAccess(apiAccess = "updatePhone")
     public R<Object> updatePhone(PhoneVerifyDto phoneVerifyDto) {
-        userService.updatePhone(phoneVerifyDto.getPhone());
+        userService.updatePhone((long) StpUtil.getLoginId(), phoneVerifyDto.getPhone());
         return R.fine();
     }
 }

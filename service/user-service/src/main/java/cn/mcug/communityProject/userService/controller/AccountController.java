@@ -26,6 +26,7 @@ public class AccountController implements ILoginController {
     @Override
     public R<String> loginByWx(String code) {
         // todo: 请求微信拿到用户phone
+        userService.getWxUserPhone(code);
         String phone = "12345678901";
         userService.login(phone);
         return null;

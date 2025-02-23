@@ -1,4 +1,4 @@
-package cn.mcug.communityProject.userService.pojo.Entity;
+package cn.mcug.communityProject.userService.domain.entity;
 
 import lombok.Data;
 

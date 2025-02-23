@@ -1,6 +1,6 @@
 package cn.mcug.communityProject.userService.api.IController;
 
-import cn.mcug.communityProject.userService.pojo.Vo.UserVo;
+import cn.mcug.communityProject.userService.pojo.Vo.UserBasicVo;
 import cn.mcug.communityProject.utils.R;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 /**
  * 用户模块接口
+ *
  * @author wenyuhang
  */
 public interface IUserController {
@@ -17,29 +18,29 @@ public interface IUserController {
 
 
     /**
-     * 根据id获取用户详情信息，隐藏敏感资料
+     * 根据id获取用户介绍信息，隐藏敏感资料，用于普通用户查看其它用户时展示其基本资料
      *
-     * @param id Long
-     * @return UserVo
+     * @param userId Long
+     * @return UserBasicVo
      */
-    @GetMapping(PUBLIC_API_PREFIX + "/{id}")
-    R<UserVo> getUserInfoPublic(@PathVariable Long id);
+    @GetMapping(PUBLIC_API_PREFIX + "/{userId}")
+    R<UserBasicVo> getUserInfoPublic(@PathVariable long userId);
 
     /**
      * 获取用户自己的资料
      *
-     * @return UserVo
+     * @return UserBasicVo
      */
     @GetMapping(PUBLIC_API_PREFIX)
-    R<UserVo> getUserInfoSelf();
+    R<UserBasicVo> getUserInfoSelf();
 
     /**
      * 修改用户资料
      *
-     * @param userVo UserVo
+     * @param userBasicVo UserBasicVo
      * @return R
      */
     @PutMapping(PUBLIC_API_PREFIX)
-    R<Object> updateUserInfo(@RequestBody UserVo userVo);
+    R<Object> updateUserInfo(@RequestBody UserBasicVo userBasicVo);
 
 }

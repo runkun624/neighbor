@@ -1,6 +1,6 @@
 package cn.mcug.communityProject.userService.api.feign;
 
-import cn.mcug.communityProject.userService.pojo.Vo.UserVo;
+import cn.mcug.communityProject.userService.pojo.Vo.UserBasicVo;
 import cn.mcug.communityProject.utils.R;
 import org.springframework.stereotype.Component;
 
@@ -13,17 +13,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class IUserControllerFallBack implements IUserClient {
     @Override
-    public R<UserVo> getUserInfoPublic(Long id) {
+    public R<UserBasicVo> getUserInfoPublic(long userId) {
         return null;
     }
 
     @Override
-    public R<UserVo> getUserInfoSelf() {
+    public R<UserBasicVo> getUserInfoSelf() {
         return null;
     }
 
     @Override
-    public R<Object> updateUserInfo(UserVo userVo) {
+    public R<Object> updateUserInfo(UserBasicVo userBasicVo) {
         return null;
     }
 }

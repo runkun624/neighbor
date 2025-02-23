@@ -3,14 +3,20 @@
   <component name="Encoding">
     <file url="file://$PROJECT_DIR$/authentic-sdk/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/authentic-sdk/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/service-api/authentic-service-api/income-service-api/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/service-api/authentic-service-api/income-service-api/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/service-api/authentic-service-api/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/service-api/authentic-service-api/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/service-api/balance-service-api/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/service-api/balance-service-api/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/service-api/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/service-api/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/service-api/user-service-api/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/service-api/user-service-api/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/service/authentic-service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/service/authentic-service/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/service/balance-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/service/balance-service/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/service/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/service/user-service/src/main/java" charset="UTF-8" />

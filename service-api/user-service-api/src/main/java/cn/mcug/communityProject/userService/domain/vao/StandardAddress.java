@@ -1,4 +1,4 @@
-package cn.mcug.communityProject.userService.pojo.Vao;
+package cn.mcug.communityProject.userService.domain.vao;
 
 import lombok.Data;
 

@@ -13,6 +13,7 @@
     <modules>
         <module>user-service-api</module>
         <module>authentic-service-api</module>
+        <module>balance-service-api</module>
     </modules>
     <groupId>cn.mcug.community-project</groupId>
     <artifactId>service-api</artifactId>
