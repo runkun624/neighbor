@@ -23,7 +23,7 @@ public interface IUserController {
      * @return UserVo
      */
     @GetMapping(PUBLIC_API_PREFIX + "/{id}")
-    R<UserVo> getUserInfoInvisible(@PathVariable Long id);
+    R<UserVo> getUserInfoPublic(@PathVariable Long id);
 
     /**
      * 获取用户自己的资料
@@ -31,7 +31,7 @@ public interface IUserController {
      * @return UserVo
      */
     @GetMapping(PUBLIC_API_PREFIX)
-    R<UserVo> getUserSelfInfo();
+    R<UserVo> getUserInfoSelf();
 
     /**
      * 修改用户资料

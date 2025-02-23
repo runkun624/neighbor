@@ -13,12 +13,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class IUserControllerFallBack implements IUserClient {
     @Override
-    public R<UserVo> getUserInfoInvisible(Long id) {
+    public R<UserVo> getUserInfoPublic(Long id) {
         return null;
     }
 
     @Override
-    public R<UserVo> getUserSelfInfo() {
+    public R<UserVo> getUserInfoSelf() {
         return null;
     }
 
