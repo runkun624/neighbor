@@ -1,9 +1,0 @@
-package cn.mcug.communityProject.userService.pojo.dto;
-
-import lombok.Data;
-
-@Data
-public class PhoneVerifyDto {
-    private String phone;
-    private String accessToken;
-}

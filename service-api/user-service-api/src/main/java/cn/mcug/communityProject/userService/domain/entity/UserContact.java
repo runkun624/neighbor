@@ -1,6 +1,6 @@
 package cn.mcug.communityProject.userService.domain.entity;
 
-import cn.mcug.communityProject.userService.pojo.type.ContactRole;
+import cn.mcug.communityProject.utils.type.ContactRole;
 import lombok.Data;
 
 @Data

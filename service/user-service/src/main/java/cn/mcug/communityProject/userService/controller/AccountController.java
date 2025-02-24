@@ -3,9 +3,9 @@ package cn.mcug.communityProject.userService.controller;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.mcug.communityProject.authentic.sdk.annotation.CheckApiAccess;
-import cn.mcug.communityProject.userService.api.IController.ILoginController;
-import cn.mcug.communityProject.userService.pojo.dto.LoginDto;
-import cn.mcug.communityProject.userService.service.UserService;
+import cn.mcug.communityProject.userService.interfaces.IController.ILoginController;
+import cn.mcug.communityProject.userService.interfaces.dto.LoginDto;
+import cn.mcug.communityProject.userService.application.UserService;
 import cn.mcug.communityProject.utils.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,7 +19,7 @@ public class AccountController implements ILoginController {
     @Override
     @CheckApiAccess(apiAccess = "login")
     public R<String> login(LoginDto loginDto) {
-        userService.login(loginDto.getPhone());
+        String token = userService.login(loginDto.getPhone());
         return null;
     }
 

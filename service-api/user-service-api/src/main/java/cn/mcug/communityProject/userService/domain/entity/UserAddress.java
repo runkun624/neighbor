@@ -1,6 +1,6 @@
 package cn.mcug.communityProject.userService.domain.entity;
 
-import cn.mcug.communityProject.userService.pojo.type.AddressRole;
+import cn.mcug.communityProject.utils.type.AddressRole;
 import cn.mcug.communityProject.userService.domain.vao.StandardAddress;
 import lombok.Data;
 

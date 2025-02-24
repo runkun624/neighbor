@@ -5,7 +5,7 @@ import cn.mcug.communityProject.balanceService.domain.IRepository.IWithdrawOrder
 import cn.mcug.communityProject.balanceService.domain.aggregate.UserBalance;
 import cn.mcug.communityProject.balanceService.domain.aggregate.WithdrawOrder;
 import cn.mcug.communityProject.balanceService.domain.vao.OrderId;
-import cn.mcug.communityProject.balanceService.pojo.type.WithdrawPlatform;
+import cn.mcug.communityProject.utils.type.WithdrawPlatform;
 
 public class WithdrawService {
     private IUserBalanceRepository IUserBalanceRepository;

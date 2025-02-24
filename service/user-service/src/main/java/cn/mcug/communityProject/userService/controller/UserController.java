@@ -1,11 +1,10 @@
 package cn.mcug.communityProject.userService.controller;
 
-import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.mcug.communityProject.userService.api.IController.IUserController;
-import cn.mcug.communityProject.userService.pojo.dto.UserProfileEditDto;
-import cn.mcug.communityProject.userService.pojo.vo.UserBasicVo;
-import cn.mcug.communityProject.userService.service.UserService;
+import cn.mcug.communityProject.userService.interfaces.IController.IUserController;
+import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
+import cn.mcug.communityProject.userService.interfaces.vo.UserBasicVo;
+import cn.mcug.communityProject.userService.application.UserService;
 import cn.mcug.communityProject.utils.ApiResponse;
 import cn.mcug.communityProject.utils.R;
 import org.springframework.beans.factory.annotation.Autowired;

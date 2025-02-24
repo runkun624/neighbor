@@ -1,6 +1,6 @@
 package cn.mcug.communityProject.balanceService.domain.entity;
 
-import cn.mcug.communityProject.balanceService.pojo.type.IncomeType;
+import cn.mcug.communityProject.utils.type.IncomeType;
 import lombok.Builder;
 import lombok.Data;
 
