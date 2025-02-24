@@ -4,7 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.mcug.communityProject.authentic.sdk.annotation.CheckApiAccess;
 import cn.mcug.communityProject.userService.api.IController.ILoginController;
-import cn.mcug.communityProject.userService.pojo.Dto.LoginDto;
+import cn.mcug.communityProject.userService.pojo.dto.LoginDto;
 import cn.mcug.communityProject.userService.service.UserService;
 import cn.mcug.communityProject.utils.R;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,8 +26,7 @@ public class AccountController implements ILoginController {
     @Override
     public R<String> loginByWx(String code) {
         // todo: 请求微信拿到用户phone
-        userService.getWxUserPhone(code);
-        String phone = "12345678901";
+        String phone = userService.getWxUserPhone(code);
         userService.login(phone);
         return null;
     }

@@ -1,7 +1,7 @@
 package cn.mcug.communityProject.userService.api.IController;
 
-import cn.mcug.communityProject.userService.pojo.Dto.FacialVerifyDto;
-import cn.mcug.communityProject.userService.pojo.Vo.VerifyVo;
+import cn.mcug.communityProject.userService.pojo.dto.FacialVerifyDto;
+import cn.mcug.communityProject.userService.pojo.vo.VerifyVo;
 import cn.mcug.communityProject.utils.R;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

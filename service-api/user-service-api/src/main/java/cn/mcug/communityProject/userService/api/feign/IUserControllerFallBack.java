@@ -1,6 +1,7 @@
 package cn.mcug.communityProject.userService.api.feign;
 
-import cn.mcug.communityProject.userService.pojo.Vo.UserBasicVo;
+import cn.mcug.communityProject.userService.pojo.dto.UserProfileEditDto;
+import cn.mcug.communityProject.userService.pojo.vo.UserBasicVo;
 import cn.mcug.communityProject.utils.R;
 import org.springframework.stereotype.Component;
 
@@ -23,7 +24,7 @@ public class IUserControllerFallBack implements IUserClient {
     }
 
     @Override
-    public R<Object> updateUserInfo(UserBasicVo userBasicVo) {
+    public R<Object> updateUserInfo(UserProfileEditDto userProfileEditDto) {
         return null;
     }
 }

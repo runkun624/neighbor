@@ -1,6 +1,7 @@
 package cn.mcug.communityProject.userService.api.IController;
 
-import cn.mcug.communityProject.userService.pojo.Vo.UserBasicVo;
+import cn.mcug.communityProject.userService.pojo.dto.UserProfileEditDto;
+import cn.mcug.communityProject.userService.pojo.vo.UserBasicVo;
 import cn.mcug.communityProject.utils.R;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,10 +38,10 @@ public interface IUserController {
     /**
      * 修改用户资料
      *
-     * @param userBasicVo UserBasicVo
+     * @param userProfileEditDto UserBasicVo
      * @return R
      */
     @PutMapping(PUBLIC_API_PREFIX)
-    R<Object> updateUserInfo(@RequestBody UserBasicVo userBasicVo);
+    R<Object> updateUserInfo(@RequestBody UserProfileEditDto userProfileEditDto);
 
 }

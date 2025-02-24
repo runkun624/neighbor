@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="cn.mcug.communityProject.userService.mapper.UserMapper">
+    <insert id="insertUser">
+
+    </insert>
+    <update id="updateUser">
+
+    </update>
     <select id="getUserRealProfile"
             resultType="cn.mcug.communityProject.userService.domain.entity.UserRealProfile">
         select *
@@ -17,7 +23,7 @@
         from user_contact
         where user_id = #{userId}
     </select>
-    <select id="getUserByPhone" resultType="cn.mcug.communityProject.userService.domain.User">
+    <select id="getUserByPhone" resultType="cn.mcug.communityProject.userService.domain.aggregate.User">
         select *
         from user
         where phone = #{phone}

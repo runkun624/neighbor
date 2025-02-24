@@ -1,6 +1,6 @@
 package cn.mcug.communityProject.userService.api.IController;
 
-import cn.mcug.communityProject.userService.pojo.Dto.PhoneVerifyDto;
+import cn.mcug.communityProject.userService.pojo.dto.PhoneVerifyDto;
 import cn.mcug.communityProject.utils.R;
 import org.springframework.web.bind.annotation.*;
 

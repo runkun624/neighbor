@@ -1,6 +1,6 @@
 package cn.mcug.communityProject.userService.mapper;
 
-import cn.mcug.communityProject.userService.domain.User;
+import cn.mcug.communityProject.userService.domain.aggregate.User;
 import cn.mcug.communityProject.userService.domain.entity.UserAddress;
 import cn.mcug.communityProject.userService.domain.entity.UserContact;
 import cn.mcug.communityProject.userService.domain.entity.UserRealProfile;
@@ -17,4 +17,8 @@ public interface UserMapper {
     List<UserContact> getUserContact(long userId);
 
     User getUserByPhone(String phone);
+
+    int updateUser(User user);
+
+    void insertUser(User user);
 }

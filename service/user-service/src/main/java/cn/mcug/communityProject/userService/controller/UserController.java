@@ -3,7 +3,8 @@ package cn.mcug.communityProject.userService.controller;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.mcug.communityProject.userService.api.IController.IUserController;
-import cn.mcug.communityProject.userService.pojo.Vo.UserBasicVo;
+import cn.mcug.communityProject.userService.pojo.dto.UserProfileEditDto;
+import cn.mcug.communityProject.userService.pojo.vo.UserBasicVo;
 import cn.mcug.communityProject.userService.service.UserService;
 import cn.mcug.communityProject.utils.ApiResponse;
 import cn.mcug.communityProject.utils.R;
@@ -16,7 +17,6 @@ public class UserController implements IUserController {
     private UserService userService;
 
     @Override
-    @SaCheckLogin
     public R<UserBasicVo> getUserInfoPublic(long userId) {
         UserBasicVo userBasicVo = userService.getUserInfoPublic(userId);
         if (userBasicVo == null) {
@@ -26,7 +26,6 @@ public class UserController implements IUserController {
     }
 
     @Override
-    @SaCheckLogin
     public R<UserBasicVo> getUserInfoSelf() {
         UserBasicVo userBasicVo = userService.getUserInfoSelf((long) StpUtil.getLoginId());
         if (userBasicVo == null) {
@@ -36,8 +35,13 @@ public class UserController implements IUserController {
     }
 
     @Override
-    @SaCheckLogin
-    public R<Object> updateUserInfo(UserBasicVo userBasicVo) {
+    public R<Object> updateUserInfo(UserProfileEditDto userProfileEditDto) {
+        if (userProfileEditDto.getUserId() == null) {
+            userProfileEditDto.setUserId((long) StpUtil.getLoginId());
+        }
+        if (userService.updateUserProfile(userProfileEditDto)) {
+
+        }
         return null;
     }
 
