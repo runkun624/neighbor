@@ -3,6 +3,10 @@
   <component name="Encoding">
     <file url="file://$PROJECT_DIR$/authentic-sdk/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/authentic-sdk/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/common-utils/common-core/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/common-utils/common-core/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/common-utils/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/common-utils/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/ruoyi-sdk/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/ruoyi-sdk/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/service-api/authentic-service-api/income-service-api/src/main/java" charset="UTF-8" />

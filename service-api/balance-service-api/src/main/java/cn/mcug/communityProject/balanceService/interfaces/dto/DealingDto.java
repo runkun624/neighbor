@@ -4,10 +4,10 @@ import lombok.Data;
 
 @Data
 public class DealingDto {
-    private long userId;
+    private Long userId;
     private int money;
     private String dealingDescription;
-    private long orderId;
-    private long fromUserId;
-    private long happenedTime;
+    private Long orderId;
+    private Long fromUserId;
+    private Long happenedTime;
 }

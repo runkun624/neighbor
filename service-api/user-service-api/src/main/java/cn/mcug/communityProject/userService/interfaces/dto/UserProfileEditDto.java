@@ -1,44 +1,23 @@
 package cn.mcug.communityProject.userService.interfaces.dto;
 
-import cn.mcug.communityProject.utils.type.AddressRole;
-import cn.mcug.communityProject.utils.type.ContactRole;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import cn.mcug.communityProject.userService.domain.entity.UserAddress;
+import cn.mcug.communityProject.userService.domain.entity.UserContact;
+import lombok.*;
 
 import java.util.List;
 
-@Data
+@Getter
+@Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserProfileEditDto {
-    private Long userId;
-
+public class UserProfileEditDto extends BaseDto{
     private String sex;
     private String avatar;
 
     private List<Long> deletedAddresses;
-    private List<AddressDto> addresses;
+    private List<UserAddress> addresses;
 
     private List<Long> deletedContacts;
-    private List<UserContactDto> contacts;
-
-    @Data
-    static class AddressDto {
-        private String userAddress;
-        private String addressName;
-        private String address;
-        private long latitude;
-        private long longitude;
-        private AddressRole urole;
-    }
-
-    @Data
-    static class UserContactDto {
-        private String contactName;
-        private String contactPhone;
-        private ContactRole contactRole;
-    }
+    private List<UserContact> contacts;
 }

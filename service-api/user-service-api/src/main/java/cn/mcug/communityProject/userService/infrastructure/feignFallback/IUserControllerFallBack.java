@@ -1,8 +1,8 @@
 package cn.mcug.communityProject.userService.infrastructure.feignFallback;
 
+import cn.mcug.communityProject.userService.domain.aggregate.SysUser;
 import cn.mcug.communityProject.userService.infrastructure.feignClient.IUserClient;
 import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
-import cn.mcug.communityProject.userService.interfaces.vo.UserBasicVo;
 import cn.mcug.communityProject.utils.R;
 import org.springframework.stereotype.Component;
 
@@ -15,12 +15,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class IUserControllerFallBack implements IUserClient {
     @Override
-    public R<UserBasicVo> getUserInfoPublic(long userId) {
+    public R<SysUser> getUserPublicProfile(long userId) {
         return null;
     }
 
     @Override
-    public R<UserBasicVo> getUserInfoSelf() {
+    public R<SysUser> getUserSelfProfile() {
         return null;
     }
 

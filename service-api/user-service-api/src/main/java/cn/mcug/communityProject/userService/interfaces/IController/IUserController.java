@@ -1,12 +1,12 @@
 package cn.mcug.communityProject.userService.interfaces.IController;
 
+import cn.mcug.communityProject.userService.domain.aggregate.SysUser;
+import cn.mcug.communityProject.userService.interfaces.dto.UserPhoneEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
-import cn.mcug.communityProject.userService.interfaces.vo.UserBasicVo;
+import cn.mcug.communityProject.userService.interfaces.dto.UserRealProfileEditDto;
 import cn.mcug.communityProject.utils.R;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.apache.ibatis.annotations.Delete;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 用户模块接口
@@ -17,7 +17,6 @@ public interface IUserController {
 
     String PUBLIC_API_PREFIX = "/user";
 
-
     /**
      * 根据id获取用户介绍信息，隐藏敏感资料，用于普通用户查看其它用户时展示其基本资料
      *
@@ -25,15 +24,15 @@ public interface IUserController {
      * @return UserBasicVo
      */
     @GetMapping(PUBLIC_API_PREFIX + "/{userId}")
-    R<UserBasicVo> getUserInfoPublic(@PathVariable long userId);
+    R<SysUser> getUserPublicProfile(@PathVariable long userId);
 
     /**
      * 获取用户自己的资料
      *
      * @return UserBasicVo
      */
-    @GetMapping(PUBLIC_API_PREFIX)
-    R<UserBasicVo> getUserInfoSelf();
+    @GetMapping(PUBLIC_API_PREFIX + "/profile")
+    R<SysUser> getUserSelfProfile();
 
     /**
      * 修改用户资料
@@ -44,4 +43,28 @@ public interface IUserController {
     @PutMapping(PUBLIC_API_PREFIX)
     R<Object> updateUserInfo(@RequestBody UserProfileEditDto userProfileEditDto);
 
+    /**
+     * 修改用户手机号
+     *
+     * @param userPhoneEditDto 用户新手机号
+     * @return R
+     */
+    @PutMapping(PUBLIC_API_PREFIX + "/phone")
+    R<Object> updatePhone(@RequestBody UserPhoneEditDto userPhoneEditDto);
+
+    /**
+     * 修改用户实名信息
+     *
+     * @param userRealProfileEditDto 用户实名信息
+     * @return R
+     */
+    @PutMapping(PUBLIC_API_PREFIX + "/verify")
+    R<Object> updateVerify(@RequestBody UserRealProfileEditDto userRealProfileEditDto);
+
+    /**
+     * 删除用户
+     * @return R
+     */
+    @DeleteMapping(PUBLIC_API_PREFIX)
+    R<Object> deleteUser();
 }

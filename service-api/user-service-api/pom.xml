@@ -11,7 +11,7 @@
     <packaging>jar</packaging>
     <dependencies>
     </dependencies>
-    <version>${project.version}</version>
+    <version>1.0-SNAPSHOT</version>
     <artifactId>user-service-api</artifactId>
 
     <properties>

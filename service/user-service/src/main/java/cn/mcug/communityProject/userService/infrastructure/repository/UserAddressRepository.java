@@ -1,0 +1,32 @@
+package cn.mcug.communityProject.userService.infrastructure.repository;
+
+import cn.mcug.communityProject.userService.domain.IRepository.IUserAddressRepository;
+import cn.mcug.communityProject.userService.domain.entity.UserAddress;
+import cn.mcug.communityProject.userService.infrastructure.mapper.UserAddressMapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class UserAddressRepository implements IUserAddressRepository {
+    @Autowired
+    private UserAddressMapper userAddressMapper;
+
+    @Override
+    public void saveUserAddresses(List<UserAddress> editAddressList) {
+        userAddressMapper.insertOrUpdate(editAddressList);
+    }
+
+    @Override
+    public void deleteUserAddresses(List<Long> deletedAddresses) {
+        userAddressMapper.deleteByIds(deletedAddresses);
+    }
+
+    @Override
+    public List<UserAddress> getUserAddressesByUserId(Long id) {
+        return userAddressMapper.selectList(Wrappers.<UserAddress>lambdaQuery()
+                .eq(UserAddress::getUserId, id));
+    }
+}

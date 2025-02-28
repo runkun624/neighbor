@@ -31,13 +31,4 @@ public interface IPhoneController {
     @PostMapping
     R<String> checkPhoneCode(@RequestBody PhoneVerifyDto phoneVerifyDto,
                                              @RequestParam String apiRequire);
-
-    /**
-     * 更新手机号
-     *
-     * @param phoneVerifyDto 新手机号和token许可
-     * @return R
-     */
-    @PutMapping
-    R<Object> updatePhone(@RequestBody PhoneVerifyDto phoneVerifyDto);
 }

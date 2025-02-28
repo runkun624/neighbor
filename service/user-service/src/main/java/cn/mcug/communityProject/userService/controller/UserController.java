@@ -1,47 +1,68 @@
 package cn.mcug.communityProject.userService.controller;
 
 import cn.dev33.satoken.stp.StpUtil;
+import cn.mcug.communityProject.userService.domain.aggregate.SysUser;
 import cn.mcug.communityProject.userService.interfaces.IController.IUserController;
+import cn.mcug.communityProject.userService.interfaces.dto.BaseDto;
+import cn.mcug.communityProject.userService.interfaces.dto.UserPhoneEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
-import cn.mcug.communityProject.userService.interfaces.vo.UserBasicVo;
-import cn.mcug.communityProject.userService.application.UserService;
+import cn.mcug.communityProject.userService.application.UserApplication;
+import cn.mcug.communityProject.userService.interfaces.dto.UserRealProfileEditDto;
 import cn.mcug.communityProject.utils.ApiResponse;
 import cn.mcug.communityProject.utils.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.function.Function;
+
 @RestController
 public class UserController implements IUserController {
     @Autowired
-    private UserService userService;
+    private UserApplication userApplication;
 
     @Override
-    public R<UserBasicVo> getUserInfoPublic(long userId) {
-        UserBasicVo userBasicVo = userService.getUserInfoPublic(userId);
-        if (userBasicVo == null) {
+    public R<SysUser> getUserPublicProfile(long userId) {
+        SysUser sysUser = userApplication.getUserPublicProfile(userId);
+        if (sysUser == null) {
             return R.bad(ApiResponse.USER_NOT_EXIST);
         }
-        return R.fine(userBasicVo);
+        return R.fine(sysUser);
     }
 
     @Override
-    public R<UserBasicVo> getUserInfoSelf() {
-        UserBasicVo userBasicVo = userService.getUserInfoSelf((long) StpUtil.getLoginId());
-        if (userBasicVo == null) {
+    public R<SysUser> getUserSelfProfile() {
+        SysUser sysUser = userApplication.getUserEditableProfile((Long) StpUtil.getLoginId());
+        if (sysUser == null) {
             return R.bad(ApiResponse.USER_NOT_EXIST);
         }
-        return R.fine(userBasicVo);
+        return R.fine(sysUser);
     }
 
     @Override
     public R<Object> updateUserInfo(UserProfileEditDto userProfileEditDto) {
-        if (userProfileEditDto.getUserId() == null) {
-            userProfileEditDto.setUserId((long) StpUtil.getLoginId());
-        }
-        if (userService.updateUserProfile(userProfileEditDto)) {
-
-        }
-        return null;
+        return handleUpdate(userApplication::updateUserCompleteProfile, userProfileEditDto);
     }
 
+    @Override
+    public R<Object> updatePhone(UserPhoneEditDto userPhoneEditDto) {
+        return handleUpdate(userApplication::updateUserProfile, userPhoneEditDto);
+    }
+
+    @Override
+    public R<Object> updateVerify(UserRealProfileEditDto userRealProfileEditDto) {
+        return handleUpdate(userApplication::updateUserProfile, userRealProfileEditDto);
+    }
+
+    @Override
+    public R<Object> deleteUser() {
+        if(!userApplication.deleteUser((Long) StpUtil.getLoginId())){
+            return R.bad(ApiResponse.USER_NOT_EXIST);
+        }
+        return R.fine();
+    }
+
+    private <T extends BaseDto, D> R<Object> handleUpdate(Function<T, D> updateFunc, T dto) {
+        if (dto.getUserId() == null) dto.setUserId((Long) StpUtil.getLoginId());
+        return updateFunc.apply(dto) != null ? R.fine() : R.bad(ApiResponse.USER_NOT_EXIST);
+    }
 }

@@ -1,6 +1,5 @@
 package cn.mcug.communityProject.utils;
 
-import com.google.protobuf.Api;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
