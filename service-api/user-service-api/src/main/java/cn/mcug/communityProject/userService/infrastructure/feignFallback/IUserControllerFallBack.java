@@ -2,7 +2,9 @@ package cn.mcug.communityProject.userService.infrastructure.feignFallback;
 
 import cn.mcug.communityProject.userService.domain.aggregate.SysUser;
 import cn.mcug.communityProject.userService.infrastructure.feignClient.IUserClient;
+import cn.mcug.communityProject.userService.interfaces.dto.UserPhoneEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
+import cn.mcug.communityProject.userService.interfaces.dto.UserRealProfileEditDto;
 import cn.mcug.communityProject.utils.R;
 import org.springframework.stereotype.Component;
 
@@ -26,6 +28,21 @@ public class IUserControllerFallBack implements IUserClient {
 
     @Override
     public R<Object> updateUserInfo(UserProfileEditDto userProfileEditDto) {
+        return null;
+    }
+
+    @Override
+    public R<Object> updatePhone(UserPhoneEditDto userPhoneEditDto) {
+        return null;
+    }
+
+    @Override
+    public R<Object> updateVerify(UserRealProfileEditDto userRealProfileEditDto) {
+        return null;
+    }
+
+    @Override
+    public R<Object> deleteUser() {
         return null;
     }
 }

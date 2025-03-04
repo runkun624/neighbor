@@ -1,11 +1,11 @@
 package cn.mcug.communityProject.balanceService.domain.service;
 
-import cn.mcug.communityProject.balanceService.domain.IRepository.IUserBalanceRepository;
-import cn.mcug.communityProject.balanceService.domain.aggregate.UserBalance;
+import cn.mcug.communityProject.balanceService.domain.IRepository.IUserWalletRepository;
+import cn.mcug.communityProject.balanceService.domain.aggregate.UserWallet;
 import cn.mcug.communityProject.balanceService.domain.vao.OrderId;
 
 public class BalanceService {
-    private IUserBalanceRepository IUserBalanceRepository;
+    private IUserWalletRepository IUserWalletRepository;
 
     public void increaseBalance(
             long userId,
@@ -14,15 +14,15 @@ public class BalanceService {
             String description,
             long fromUserId
     ) {
-        UserBalance balance = IUserBalanceRepository.findByUserId(userId);
+        UserWallet balance = IUserWalletRepository.findByUserId(userId);
         if (balance == null) {
-            balance = UserBalance.builder()
+            balance = UserWallet.builder()
                     .userId(userId)
                     .build();
         }
         balance.increaseBalance(amount, description, orderId, fromUserId);
-        IUserBalanceRepository.saveTransactions(balance.getPendingRecords());
-        IUserBalanceRepository.save(balance);
+        IUserWalletRepository.saveTransactions(balance.getTransactionRecords());
+        IUserWalletRepository.save(balance);
     }
 
     public void declineBalance(
@@ -32,15 +32,15 @@ public class BalanceService {
             String description,
             long fromUserId
     ) {
-        UserBalance balance = IUserBalanceRepository.findByUserId(userId);
+        UserWallet balance = IUserWalletRepository.findByUserId(userId);
         if (balance == null) {
-            balance = UserBalance.builder()
+            balance = UserWallet.builder()
                     .userId(userId)
                     .build();
         }
         // todo: 处理用户余额不足的情况
         balance.declineBalance(amount, description, orderId, fromUserId);
-        IUserBalanceRepository.saveTransactions(balance.getPendingRecords());
-        IUserBalanceRepository.save(balance);
+        IUserWalletRepository.saveTransactions(balance.getTransactionRecords());
+        IUserWalletRepository.save(balance);
     }
 }

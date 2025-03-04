@@ -12,6 +12,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -26,7 +27,7 @@ public class SysUser {
      * 用户基本资料
      */
 
-    @TableId(type = IdType.AUTO)
+    @TableId(type = IdType.ASSIGN_ID)
     private Long userId;
     private String userName; // not null, 账户名
     private String nickName; // not null, 账户昵称
@@ -46,10 +47,10 @@ public class SysUser {
      * 用户地址和联系人
      */
 
-    private List<Long> addressIds;
-    private List<UserAddress> addresses;
-    private List<Long> contactIds;
-    private List<UserContact> contacts;
+    private List<Long> addressIds = new ArrayList<>();
+    private List<UserAddress> addresses = new ArrayList<>();
+    private List<Long> contactIds = new ArrayList<>();
+    private List<UserContact> contacts = new ArrayList<>();
 
     /**
      * 帐号状态
@@ -67,7 +68,7 @@ public class SysUser {
 
     private Long deptId;
     private SysDept dept;
-    private List<SysRole> roles; // 角色对象
+    private List<SysRole> roles = new ArrayList<>(); // 角色对象
     private Long[] roleIds; // 角色组
     private Long[] postIds; // 岗位组
     private Long roleId; // 角色ID

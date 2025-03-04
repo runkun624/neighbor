@@ -1,20 +1,22 @@
 package cn.mcug.communityProject.balanceService.domain.entity;
 
-import cn.mcug.communityProject.utils.type.IncomeType;
+import cn.mcug.communityProject.utils.type.TransactionType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import lombok.Builder;
 import lombok.Data;
 
 @Data
 @Builder
 public class TransactionRecord {
-    private long dealingId; // 变动记录id
-    private long userId; // 用户id
+    @TableId
+    private Long id; // 变动记录id
+    private Long walletId; // 用户id
     private int money; // 变动金额
-    private IncomeType type; // 变动类型
-    private String dealingDescription; // 变动描述
+    private TransactionType type; // 变动类型
+    private String description; // 变动描述
 
-    private long fromUserId; // 变动来源用户id
-    private long orderId; // 变动来源订单id
+    private Long relatedUserId; // 变动来源用户id
+    private Long orderId; // 变动来源订单id
 
-    private long happenedTime; // 变动时间
+    private Long happenedTime; // 变动时间
 }

@@ -18,6 +18,7 @@
         <module>utils</module>
         <module>service</module>
         <module>authentic-sdk</module>
+        <module>ruoyi</module>
     </modules>
 
     <repositories>
@@ -87,25 +88,6 @@
 <!--            <type>pom</type>-->
 <!--            <scope>import</scope>-->
 <!--        </dependency>-->
-
-        <!-- nacos -->
-        <dependency>
-            <groupId>com.alibaba.cloud</groupId>
-            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
-            <version>${nacos.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.alibaba.cloud</groupId>
-            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
-            <version>${nacos.version}</version>
-        </dependency>
-
-        <!-- seata -->
-        <dependency>
-            <groupId>com.alibaba.cloud</groupId>
-            <artifactId>spring-cloud-starter-alibaba-seata</artifactId>
-            <version>${seata.version}</version>
-        </dependency>
 
         <!-- Spring Cloud Alibaba -->
         <dependency>
@@ -189,6 +171,23 @@
     </dependencies>
     <dependencyManagement>
         <dependencies>
+            <!-- nacos -->
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+                <version>${nacos.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+                <version>${nacos.version}</version>
+            </dependency>
+            <!-- seata -->
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-starter-alibaba-seata</artifactId>
+                <version>${seata.version}</version>
+            </dependency>
             <!-- Gateway -->
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
@@ -201,7 +200,6 @@
                 <artifactId>sa-token-redis</artifactId>
                 <version>${satoken.version}</version>
             </dependency>
-
         </dependencies>
     </dependencyManagement>
     <build>

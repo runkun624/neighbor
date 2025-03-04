@@ -1,6 +1,6 @@
 package cn.mcug.communityProject.balanceService.interfaces.IController;
 
-import cn.mcug.communityProject.balanceService.interfaces.vo.BalanceDetailVo;
+import cn.mcug.communityProject.balanceService.domain.entity.TransactionRecord;
 import cn.mcug.communityProject.balanceService.interfaces.vo.BalanceVo;
 import cn.mcug.communityProject.utils.R;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,7 +23,7 @@ public interface IUserBalanceController {
      * @return 用户收支明细列表
      */
     @GetMapping("/balance/details")
-    R<List<BalanceDetailVo>> getUserBalanceDetails();
+    R<List<TransactionRecord>> getUserBalanceDetails();
 
     /**
      * 用户请求提现

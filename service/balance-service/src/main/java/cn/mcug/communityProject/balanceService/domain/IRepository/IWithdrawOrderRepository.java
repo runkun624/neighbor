@@ -1,6 +1,6 @@
 package cn.mcug.communityProject.balanceService.domain.IRepository;
 
-import cn.mcug.communityProject.balanceService.domain.aggregate.WithdrawOrder;
+import cn.mcug.communityProject.balanceService.domain.entity.WithdrawOrder;
 import cn.mcug.communityProject.utils.type.BatchStatus;
 
 public interface IWithdrawOrderRepository {
