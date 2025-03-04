@@ -17,7 +17,7 @@ public class WithdrawService {
             String description,
             String platfrom
     ) {
-        UserWallet userWallet = IUserWalletRepository.findByUserId(userId);
+        List<UserWallet> userWallet = IUserWalletRepository.findByUserId(userId);
         WithdrawOrder withdrawOrder = new WithdrawOrder(
                 userId,
                 amount,
