@@ -3,8 +3,7 @@ package cn.mcug.communityProject.authenticService.controller;
 import cn.mcug.communityProject.authenticService.api.IController.IRBAController;
 import cn.mcug.communityProject.authenticService.api.pojo.Permission;
 import cn.mcug.communityProject.authenticService.api.pojo.Role;
-import cn.mcug.communityProject.utils.R;
-import org.springframework.http.ResponseEntity;
+import cn.mcug.communityProject.utils.response.R;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;

@@ -4,8 +4,7 @@ import cn.mcug.communityProject.userService.domain.aggregate.SysUser;
 import cn.mcug.communityProject.userService.interfaces.dto.UserPhoneEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserRealProfileEditDto;
-import cn.mcug.communityProject.utils.R;
-import org.apache.ibatis.annotations.Delete;
+import cn.mcug.communityProject.utils.response.R;
 import org.springframework.web.bind.annotation.*;
 
 /**

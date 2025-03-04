@@ -1,12 +1,11 @@
 package cn.mcug.communityProject.userService.controller;
 
 import cn.dev33.satoken.temp.SaTempUtil;
-import cn.mcug.communityProject.authentic.sdk.annotation.CheckApiAccess;
 import cn.mcug.communityProject.userService.interfaces.IController.IPhoneController;
 import cn.mcug.communityProject.userService.application.PhoneVerifyApplication;
 import cn.mcug.communityProject.userService.interfaces.dto.PhoneVerifyDto;
-import cn.mcug.communityProject.utils.R;
-import cn.mcug.communityProject.utils.ApiResponse;
+import cn.mcug.communityProject.utils.response.R;
+import cn.mcug.communityProject.utils.response.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 

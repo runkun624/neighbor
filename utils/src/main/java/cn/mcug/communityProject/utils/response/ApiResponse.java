@@ -1,4 +1,4 @@
-package cn.mcug.communityProject.utils;
+package cn.mcug.communityProject.utils.response;
 
 import lombok.Getter;
 import org.springframework.http.HttpStatus;

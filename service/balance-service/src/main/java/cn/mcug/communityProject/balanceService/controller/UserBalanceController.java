@@ -5,8 +5,8 @@ import cn.mcug.communityProject.balanceService.application.BalanceQueryApplicati
 import cn.mcug.communityProject.balanceService.domain.entity.TransactionRecord;
 import cn.mcug.communityProject.balanceService.interfaces.IController.IUserBalanceController;
 import cn.mcug.communityProject.balanceService.interfaces.vo.BalanceVo;
-import cn.mcug.communityProject.utils.ApiResponse;
-import cn.mcug.communityProject.utils.R;
+import cn.mcug.communityProject.utils.response.ApiResponse;
+import cn.mcug.communityProject.utils.response.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 

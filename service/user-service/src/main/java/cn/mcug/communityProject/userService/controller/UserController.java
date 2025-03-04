@@ -8,8 +8,8 @@ import cn.mcug.communityProject.userService.interfaces.dto.UserPhoneEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
 import cn.mcug.communityProject.userService.application.UserApplication;
 import cn.mcug.communityProject.userService.interfaces.dto.UserRealProfileEditDto;
-import cn.mcug.communityProject.utils.ApiResponse;
-import cn.mcug.communityProject.utils.R;
+import cn.mcug.communityProject.utils.response.ApiResponse;
+import cn.mcug.communityProject.utils.response.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 
