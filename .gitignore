@@ -40,7 +40,7 @@ build/
 
 
 **/.jlsp/
-**/arts/
+**/.arts/
 .jlsp/out/
 /logs/
 /logs/**/
