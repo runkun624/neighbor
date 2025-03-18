@@ -12,7 +12,6 @@
     <packaging>pom</packaging>
     <modules>
         <module>user-service-api</module>
-        <module>authentic-service-api</module>
         <module>balance-service-api</module>
     </modules>
     <artifactId>service-api</artifactId>

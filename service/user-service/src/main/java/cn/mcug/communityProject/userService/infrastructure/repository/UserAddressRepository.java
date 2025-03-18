@@ -16,7 +16,9 @@ public class UserAddressRepository implements IUserAddressRepository {
 
     @Override
     public void saveUserAddresses(List<UserAddress> editAddressList) {
+        // 更新数据库
         userAddressMapper.insertOrUpdate(editAddressList);
+        // 更新缓存
     }
 
     @Override

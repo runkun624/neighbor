@@ -3,14 +3,12 @@ package cn.mcug.communityProject.userService.application;
 import cn.mcug.communityProject.userService.domain.IRepository.ISysUserRepository;
 import cn.mcug.communityProject.userService.domain.IRepository.IUserAddressRepository;
 import cn.mcug.communityProject.userService.domain.IRepository.IUserContactsRepository;
-import cn.mcug.communityProject.userService.domain.aggregate.SysUser;
+import cn.mcug.communityProject.userService.domain.aggregate.User;
 import cn.mcug.communityProject.userService.domain.entity.UserAddress;
 import cn.mcug.communityProject.userService.domain.entity.UserContact;
 import cn.mcug.communityProject.userService.domain.service.UserProfileService;
 import cn.mcug.communityProject.userService.interfaces.dto.BaseDto;
-import cn.mcug.communityProject.userService.interfaces.dto.UserPhoneEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
-import cn.mcug.communityProject.userService.interfaces.dto.UserRealProfileEditDto;
 import cn.mcug.communityProject.utils.GenericConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -30,35 +28,35 @@ public class UserApplication {
         if (phone == null) {
             return null;
         }
-        SysUser sysUser = sysUserRepository.getSysUserByPhone(phone);
-        if (sysUser == null) {
-            sysUser = SysUser.register(phone);
+        User user = sysUserRepository.getSysUserByPhone(phone);
+        if (user == null) {
+            user = User.register(phone);
         }
-        sysUser.login("");
-        return sysUserRepository.save(sysUser);
+        user.login("");
+        return sysUserRepository.save(user);
     }
 
-    public SysUser getUserPublicProfile(Long userId) {
-        SysUser sysUser = sysUserRepository.getSysUserById(userId);
-        if (sysUser == null) return null;
-        sysUser.desensitize();
-        return sysUser;
+    public User getUserPublicProfile(Long userId) {
+        User user = sysUserRepository.getSysUserById(userId);
+        if (user == null) return null;
+        user.desensitize();
+        return user;
     }
 
-    public SysUser getUserEditableProfile(Long id) {
-        SysUser sysUser = sysUserRepository.getSysUserById(id);
-        if (sysUser == null) {
+    public User getUserEditableProfile(Long id) {
+        User user = sysUserRepository.getSysUserById(id);
+        if (user == null) {
             return null;
         }
         List<UserContact> userContacts = userContactsRepository.getUserContactsByUserId(id);
         List<UserAddress> userAddresses = userAddressRepository.getUserAddressesByUserId(id);
-        sysUser.setAddresses(userAddresses);
-        sysUser.setContacts(userContacts);
-        return sysUser;
+        user.setAddresses(userAddresses);
+        user.setContacts(userContacts);
+        return user;
     }
 
     public boolean deleteUser(Long loginId) {
-        SysUser user = sysUserRepository.getSysUserById(loginId);
+        User user = sysUserRepository.getSysUserById(loginId);
         if (user == null) {
             return false;
         }
@@ -70,18 +68,18 @@ public class UserApplication {
         return null;
     }
 
-    public SysUser updateUserCompleteProfile(UserProfileEditDto userProfileEditDto) {
-        SysUser sysUser = this.<UserProfileEditDto>updateUserProfile(userProfileEditDto);
+    public User updateUserCompleteProfile(UserProfileEditDto userProfileEditDto) {
+        User user = this.<UserProfileEditDto>updateUserProfile(userProfileEditDto);
         // 更新用户地址
-        userProfileService.updateUserAddress(sysUser);
+        userProfileService.updateUserAddress(user);
         // 更新用户联系人
-        userProfileService.updateUserContact(sysUser);
-        return sysUser;
+        userProfileService.updateUserContact(user);
+        return user;
     }
 
-    public <T extends BaseDto> SysUser updateUserProfile(T dto) {
+    public <T extends BaseDto> User updateUserProfile(T dto) {
         if (dto.getUserId() == null) return null;
-        SysUser sysUser = GenericConverter.of(SysUser.class).convert(dto);
-        return sysUserRepository.updateOnly(sysUser) ? sysUser : null;
+        User user = GenericConverter.of(User.class).convert(dto);
+        return sysUserRepository.updateOnly(user) ? user : null;
     }
 }

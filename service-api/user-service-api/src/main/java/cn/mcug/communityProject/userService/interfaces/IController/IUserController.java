@@ -1,9 +1,10 @@
 package cn.mcug.communityProject.userService.interfaces.IController;
 
-import cn.mcug.communityProject.userService.domain.aggregate.SysUser;
+import cn.mcug.communityProject.userService.domain.aggregate.User;
 import cn.mcug.communityProject.userService.interfaces.dto.UserPhoneEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserRealProfileEditDto;
+import cn.mcug.communityProject.userService.interfaces.vo.SysInfoVo;
 import cn.mcug.communityProject.utils.response.R;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,8 +23,8 @@ public interface IUserController {
      * @param userId Long
      * @return UserBasicVo
      */
-    @GetMapping(PUBLIC_API_PREFIX + "/{userId}")
-    R<SysUser> getUserPublicProfile(@PathVariable long userId);
+    @GetMapping(PUBLIC_API_PREFIX + "/profile/{userId}")
+    R<User> getUserPublicProfile(@PathVariable long userId);
 
     /**
      * 获取用户自己的资料
@@ -31,7 +32,7 @@ public interface IUserController {
      * @return UserBasicVo
      */
     @GetMapping(PUBLIC_API_PREFIX + "/profile")
-    R<SysUser> getUserSelfProfile();
+    R<User> getUserSelfProfile();
 
     /**
      * 修改用户资料
@@ -39,7 +40,7 @@ public interface IUserController {
      * @param userProfileEditDto UserBasicVo
      * @return R
      */
-    @PutMapping(PUBLIC_API_PREFIX)
+    @PutMapping(PUBLIC_API_PREFIX + "/profile")
     R<Object> updateUserInfo(@RequestBody UserProfileEditDto userProfileEditDto);
 
     /**
@@ -62,8 +63,12 @@ public interface IUserController {
 
     /**
      * 删除用户
+     *
      * @return R
      */
     @DeleteMapping(PUBLIC_API_PREFIX)
     R<Object> deleteUser();
+
+    @GetMapping(PUBLIC_API_PREFIX + "/sysinfo/{userId}")
+    R<SysInfoVo> getSysInfo(@PathVariable Long userId);
 }

@@ -13,7 +13,6 @@
     <packaging>pom</packaging>
     <modules>
         <module>user-service</module>
-        <module>authentic-service</module>
         <module>balance-service</module>
     </modules>
 

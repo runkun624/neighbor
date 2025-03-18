@@ -1,13 +1,13 @@
 package cn.mcug.communityProject.userService.domain.IRepository;
 
-import cn.mcug.communityProject.userService.domain.aggregate.SysUser;
+import cn.mcug.communityProject.userService.domain.aggregate.User;
 
 public interface ISysUserRepository {
-    SysUser getSysUserByPhone(String phone);
+    User getSysUserByPhone(String phone);
 
-    Long save(SysUser sysUser);
+    Long save(User user);
 
-    SysUser getSysUserById(Long userId);
+    User getSysUserById(Long userId);
 
-    boolean updateOnly(SysUser user);
+    boolean updateOnly(User user);
 }

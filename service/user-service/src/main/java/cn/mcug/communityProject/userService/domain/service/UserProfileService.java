@@ -3,7 +3,7 @@ package cn.mcug.communityProject.userService.domain.service;
 import cn.mcug.communityProject.userService.domain.IRepository.ISysUserRepository;
 import cn.mcug.communityProject.userService.domain.IRepository.IUserAddressRepository;
 import cn.mcug.communityProject.userService.domain.IRepository.IUserContactsRepository;
-import cn.mcug.communityProject.userService.domain.aggregate.SysUser;
+import cn.mcug.communityProject.userService.domain.aggregate.User;
 import cn.mcug.communityProject.userService.domain.entity.UserAddress;
 import cn.mcug.communityProject.userService.domain.entity.UserContact;
 import org.springframework.stereotype.Service;
@@ -17,22 +17,22 @@ public class UserProfileService {
     private IUserAddressRepository userAddressRepository;
     private IUserContactsRepository userContactsRepository;
 
-    public boolean updateUserProfile(SysUser sysUser) {
+    public boolean updateUserProfile(User user) {
         // 更新用户基本资料
-        return sysUserRepository.updateOnly(sysUser);
+        return sysUserRepository.updateOnly(user);
     }
 
-    public void updateUserAddress(SysUser sysUser) {
-        List<UserAddress> addresses = sysUser.getAddresses();
-        addresses.forEach(address -> address.setUserId(sysUser.getUserId()));
+    public void updateUserAddress(User user) {
+        List<UserAddress> addresses = user.getAddresses();
+        addresses.forEach(address -> address.setUserId(user.getUserId()));
         userAddressRepository.saveUserAddresses(addresses);
-        userAddressRepository.deleteUserAddresses(sysUser.getAddressIds());
+        userAddressRepository.deleteUserAddresses(user.getAddressIds());
     }
 
-    public void updateUserContact(SysUser sysUser) {
-        List<UserContact> contacts = sysUser.getContacts();
-        contacts.forEach(contact -> contact.setUserId(sysUser.getUserId()));
-        userContactsRepository.saveUserContacts(sysUser.getContacts());
-        userContactsRepository.deleteUserContacts(sysUser.getContactIds());
+    public void updateUserContact(User user) {
+        List<UserContact> contacts = user.getContacts();
+        contacts.forEach(contact -> contact.setUserId(user.getUserId()));
+        userContactsRepository.saveUserContacts(user.getContacts());
+        userContactsRepository.deleteUserContacts(user.getContactIds());
     }
 }

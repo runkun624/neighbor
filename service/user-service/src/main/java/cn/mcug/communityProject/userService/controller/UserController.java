@@ -1,7 +1,7 @@
 package cn.mcug.communityProject.userService.controller;
 
 import cn.dev33.satoken.stp.StpUtil;
-import cn.mcug.communityProject.userService.domain.aggregate.SysUser;
+import cn.mcug.communityProject.userService.domain.aggregate.User;
 import cn.mcug.communityProject.userService.interfaces.IController.IUserController;
 import cn.mcug.communityProject.userService.interfaces.dto.BaseDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserPhoneEditDto;
@@ -21,21 +21,21 @@ public class UserController implements IUserController {
     private UserApplication userApplication;
 
     @Override
-    public R<SysUser> getUserPublicProfile(long userId) {
-        SysUser sysUser = userApplication.getUserPublicProfile(userId);
-        if (sysUser == null) {
+    public R<User> getUserPublicProfile(long userId) {
+        User user = userApplication.getUserPublicProfile(userId);
+        if (user == null) {
             return R.bad(ApiResponse.USER_NOT_EXIST);
         }
-        return R.fine(sysUser);
+        return R.fine(user);
     }
 
     @Override
-    public R<SysUser> getUserSelfProfile() {
-        SysUser sysUser = userApplication.getUserEditableProfile((Long) StpUtil.getLoginId());
-        if (sysUser == null) {
+    public R<User> getUserSelfProfile() {
+        User user = userApplication.getUserEditableProfile((Long) StpUtil.getLoginId());
+        if (user == null) {
             return R.bad(ApiResponse.USER_NOT_EXIST);
         }
-        return R.fine(sysUser);
+        return R.fine(user);
     }
 
     @Override
@@ -59,6 +59,11 @@ public class UserController implements IUserController {
             return R.bad(ApiResponse.USER_NOT_EXIST);
         }
         return R.fine();
+    }
+
+    @Override
+    public R<User> getSysInfo(Long userId) {
+        return null;
     }
 
     private <T extends BaseDto, D> R<Object> handleUpdate(Function<T, D> updateFunc, T dto) {

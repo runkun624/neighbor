@@ -9,7 +9,6 @@ public enum ApiResponse {
      * 全局响应码
      */
     SUCCESS(HttpStatus.OK, "00000", "成功"),
-
     /**
      * Authentic Service
      */
