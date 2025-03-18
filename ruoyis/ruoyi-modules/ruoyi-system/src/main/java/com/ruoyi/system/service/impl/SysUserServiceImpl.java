@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import cn.mcug.communityProject.utils.IdGeneratorUtil;
+import com.ruoyi.common.core.utils.uuid.IdUtils;
 import jakarta.validation.Validator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -263,7 +263,7 @@ public class SysUserServiceImpl implements ISysUserService
     public int insertUser(SysUser user)
     {
         if (user.getUserId() == null){
-            user.setUserId(IdGeneratorUtil.snowFlakeId());
+            user.setUserId(IdUtils.snowflakeId());
         }
         // 新增用户信息
         int rows = userMapper.insertUser(user);

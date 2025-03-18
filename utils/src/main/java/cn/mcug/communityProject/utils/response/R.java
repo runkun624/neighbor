@@ -4,6 +4,10 @@ import lombok.Getter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+/**
+ * 接口统一返回格式
+ * @param <T>
+ */
 public class R<T> extends ResponseEntity<R.ResponseBody<T>> {
     @Getter
     public static class ResponseBody<T> {

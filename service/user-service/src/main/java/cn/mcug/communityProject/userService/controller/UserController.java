@@ -8,6 +8,7 @@ import cn.mcug.communityProject.userService.interfaces.dto.UserPhoneEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
 import cn.mcug.communityProject.userService.application.UserApplication;
 import cn.mcug.communityProject.userService.interfaces.dto.UserRealProfileEditDto;
+import cn.mcug.communityProject.userService.interfaces.vo.UserSysInfoVo;
 import cn.mcug.communityProject.utils.response.ApiResponse;
 import cn.mcug.communityProject.utils.response.R;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,7 +63,8 @@ public class UserController implements IUserController {
     }
 
     @Override
-    public R<User> getSysInfo(Long userId) {
+    public R<UserSysInfoVo> getSysInfo(Long userId) {
+
         return null;
     }
 

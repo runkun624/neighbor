@@ -21,7 +21,7 @@ public class SysUserRepository implements ISysUserRepository {
         if (sysUserMapper.updateById(user) == 0) {
             sysUserMapper.insert(user);
         }
-        sysUserMapper.insertOrUpdate(user)
+        sysUserMapper.insertOrUpdate(user);
         return user.getUserId();
     }
 

@@ -5,7 +5,7 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-public class SysInfoVo {
+public class UserSysInfoVo {
     Long userId;
     List<String> roles;
     Long loginDate;

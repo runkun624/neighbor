@@ -1,6 +1,6 @@
 package com.ruoyi.auth.service;
 
-import cn.mcug.communityProject.utils.IdGeneratorUtil;
+import com.ruoyi.common.core.utils.uuid.IdUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import com.ruoyi.common.core.constant.CacheConstants;
@@ -142,7 +142,7 @@ public class SysLoginService
 
         // 注册用户信息
         SysUser sysUser = new SysUser();
-        sysUser.setUserId(IdGeneratorUtil.snowFlakeId());
+        sysUser.setUserId(IdUtils.snowflakeId());
         sysUser.setUserName(username);
         sysUser.setNickName(username);
         sysUser.setPassword(SecurityUtils.encryptPassword(password));

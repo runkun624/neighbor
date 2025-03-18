@@ -4,7 +4,7 @@ import cn.mcug.communityProject.userService.domain.aggregate.User;
 import cn.mcug.communityProject.userService.interfaces.dto.UserPhoneEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserRealProfileEditDto;
-import cn.mcug.communityProject.userService.interfaces.vo.SysInfoVo;
+import cn.mcug.communityProject.userService.interfaces.vo.UserSysInfoVo;
 import cn.mcug.communityProject.utils.response.R;
 import org.springframework.web.bind.annotation.*;
 
@@ -70,5 +70,5 @@ public interface IUserController {
     R<Object> deleteUser();
 
     @GetMapping(PUBLIC_API_PREFIX + "/sysinfo/{userId}")
-    R<SysInfoVo> getSysInfo(@PathVariable Long userId);
+    R<UserSysInfoVo> getSysInfo(@PathVariable Long userId);
 }

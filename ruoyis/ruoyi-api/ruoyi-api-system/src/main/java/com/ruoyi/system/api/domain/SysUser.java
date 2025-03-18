@@ -1,15 +1,12 @@
 package com.ruoyi.system.api.domain;
 
 import java.io.Serial;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.ruoyi.common.core.utils.ip.IpUtils;
-import com.ruoyi.common.core.utils.uuid.IdUtils;
 import jakarta.validation.constraints.*;
 import lombok.*;
 import org.apache.commons.lang3.builder.ToStringBuilder;
