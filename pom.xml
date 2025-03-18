@@ -18,7 +18,7 @@
         <module>utils</module>
         <module>service</module>
         <module>authentic-sdk</module>
-        <module>ruoyis</module>
+        <module>ruoyi-sdk</module>
     </modules>
 
     <repositories>
