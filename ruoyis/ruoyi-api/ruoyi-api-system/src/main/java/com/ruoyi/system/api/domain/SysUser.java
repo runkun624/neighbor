@@ -25,7 +25,6 @@ import com.ruoyi.common.core.xss.Xss;
  */
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 @Getter
 @Setter
 public class SysUser extends BaseEntity {

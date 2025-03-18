@@ -34,6 +34,7 @@ public class User extends SysUser {
         return null;
     }
 
+    @Override
     public void login(String loginIp) {
         super.login(null);
     }
