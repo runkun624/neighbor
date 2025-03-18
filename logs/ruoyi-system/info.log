@@ -1046,3 +1046,55 @@
 21:06:23.433 [main] INFO  c.a.c.n.r.NacosContextRefresher - [registerNacosListener,131] - [Nacos Config] Listening config: dataId=ruoyi-system-dev.yml, group=DEFAULT_GROUP
 21:06:23.518 [RMI TCP Connection(3)-192.168.68.199] INFO  o.a.c.c.C.[.[.[/] - [log,173] - Initializing Spring DispatcherServlet 'dispatcherServlet'
 21:06:23.564 [RMI TCP Connection(2)-192.168.68.199] INFO  c.a.c.s.e.SentinelHealthIndicator - [doHealthCheck,92] - Find sentinel dashboard server list: []
+21:11:52.814 [task-1] INFO  c.a.n.client.naming - [subscribe,164] - [SUBSCRIBE-SERVICE] service:ruoyi-system, group:DEFAULT_GROUP, clusters: 
+21:11:52.814 [task-1] INFO  c.a.n.client.naming - [subscribe,377] - [GRPC-SUBSCRIBE] service:ruoyi-system, group:DEFAULT_GROUP, cluster: 
+21:11:52.829 [task-1] INFO  c.a.n.client.naming - [isChangedServiceInfo,169] - init new ips(1) service: DEFAULT_GROUP@@ruoyi-system -> [{"instanceId":"172.21.160.1#9201#DEFAULT#DEFAULT_GROUP@@ruoyi-system","ip":"172.21.160.1","port":9201,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"DEFAULT","serviceName":"DEFAULT_GROUP@@ruoyi-system","metadata":{"preserved.register.source":"SPRING_CLOUD"},"ipDeleteTimeout":30000,"instanceHeartBeatTimeOut":15000,"instanceHeartBeatInterval":5000}]
+21:11:52.829 [task-1] INFO  c.a.n.client.naming - [processServiceInfo,144] - current ips:(1) service: DEFAULT_GROUP@@ruoyi-system -> [{"instanceId":"172.21.160.1#9201#DEFAULT#DEFAULT_GROUP@@ruoyi-system","ip":"172.21.160.1","port":9201,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"DEFAULT","serviceName":"DEFAULT_GROUP@@ruoyi-system","metadata":{"preserved.register.source":"SPRING_CLOUD"},"ipDeleteTimeout":30000,"instanceHeartBeatTimeOut":15000,"instanceHeartBeatInterval":5000}]
+21:11:53.365 [nacos-grpc-client-executor-127.0.0.1-74] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [7f13de2b-6c2a-40f0-b847-a466c09c2bdd] Receive server push request, request = NotifySubscriberRequest, requestId = 32
+21:11:53.366 [nacos-grpc-client-executor-127.0.0.1-74] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [7f13de2b-6c2a-40f0-b847-a466c09c2bdd] Ack server push request, request = NotifySubscriberRequest, requestId = 32
+21:13:27.024 [SpringApplicationShutdownHook] INFO  c.a.c.n.r.NacosServiceRegistry - [deregister,95] - De-registering from Nacos Server now...
+21:13:27.024 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [deregisterService,272] - [DEREGISTER-SERVICE] public deregistering service ruoyi-system with instance: Instance{instanceId='null', ip='172.21.160.1', port=9201, weight=1.0, healthy=true, enabled=true, ephemeral=true, clusterName='DEFAULT', serviceName='null', metadata={}}
+21:13:27.027 [SpringApplicationShutdownHook] INFO  c.a.c.n.r.NacosServiceRegistry - [deregister,115] - De-registration finished.
+21:13:27.028 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,254] - com.alibaba.nacos.client.naming.cache.ServiceInfoHolder do shutdown begin
+21:13:27.028 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,180] - com.alibaba.nacos.client.naming.backups.FailoverReactor do shutdown begin
+21:13:27.028 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,182] - com.alibaba.nacos.client.naming.backups.FailoverReactor do shutdown stop
+21:13:27.028 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,256] - com.alibaba.nacos.client.naming.cache.ServiceInfoHolder do shutdown stop
+21:13:27.028 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,204] - com.alibaba.nacos.client.naming.remote.NamingClientProxyDelegate do shutdown begin
+21:13:27.028 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,147] - com.alibaba.nacos.client.naming.core.ServiceInfoUpdateService do shutdown begin
+21:13:27.029 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,149] - com.alibaba.nacos.client.naming.core.ServiceInfoUpdateService do shutdown stop
+21:13:27.029 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,218] - com.alibaba.nacos.client.naming.core.ServerListManager do shutdown begin
+21:13:27.029 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,223] - com.alibaba.nacos.client.naming.core.ServerListManager do shutdown stop
+21:13:27.029 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,468] - com.alibaba.nacos.client.naming.remote.http.NamingHttpClientProxy do shutdown begin
+21:13:27.029 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,470] - com.alibaba.nacos.client.naming.remote.http.NamingHttpClientProxy do shutdown stop
+21:13:27.029 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,487] - Shutdown naming grpc client proxy for  uuid->7f13de2b-6c2a-40f0-b847-a466c09c2bdd
+21:13:27.029 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,331] - Shutdown grpc redo service executor java.util.concurrent.ScheduledThreadPoolExecutor@283fe454[Running, pool size = 1, active threads = 0, queued tasks = 1, completed tasks = 140]
+21:13:27.029 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.client - [shutdown,425] - Shutdown rpc client, set status to shutdown
+21:13:27.029 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.client - [shutdown,427] - Shutdown client event executor java.util.concurrent.ScheduledThreadPoolExecutor@346ea2ed[Running, pool size = 2, active threads = 2, queued tasks = 0, completed tasks = 0]
+21:13:27.030 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.client - [closeConnection,584] - Close current connection 1742303183354_127.0.0.1_64878
+21:13:27.032 [nacos-grpc-client-executor-127.0.0.1-93] INFO  c.a.n.c.r.c.g.GrpcClient - [printIfInfoEnabled,63] - [1742303183354_127.0.0.1_64878]Ignore complete event,isRunning:false,isAbandon=false
+21:13:27.034 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.c.g.GrpcClient - [shutdown,187] - Shutdown grpc executor java.util.concurrent.ThreadPoolExecutor@5dd52021[Running, pool size = 4, active threads = 0, queued tasks = 0, completed tasks = 94]
+21:13:27.035 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutDownAndRemove,497] - shutdown and remove naming rpc client  for uuid ->7f13de2b-6c2a-40f0-b847-a466c09c2bdd
+21:13:27.035 [SpringApplicationShutdownHook] INFO  c.a.n.c.a.r.i.CredentialWatcher - [stop,107] - [null] CredentialWatcher is stopped
+21:13:27.035 [SpringApplicationShutdownHook] INFO  c.a.n.c.a.r.i.CredentialService - [free,91] - [null] CredentialService is freed
+21:13:27.035 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,211] - com.alibaba.nacos.client.naming.remote.NamingClientProxyDelegate do shutdown stop
+21:13:27.045 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - [destroy,215] - dynamic-datasource start closing ....
+21:13:27.048 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - [close,2204] - {dataSource-1} closing ...
+21:13:27.245 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - [close,2277] - {dataSource-1} closed
+21:13:27.245 [SpringApplicationShutdownHook] INFO  c.b.d.d.d.DefaultDataSourceDestroyer - [destroy,98] - dynamic-datasource close the datasource named [master] success,
+21:13:27.246 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - [destroy,219] - dynamic-datasource all closed success,bye
+21:13:34.735 [background-preinit] INFO  o.h.v.i.util.Version - [<clinit>,21] - HV000001: Hibernate Validator 8.0.1.Final
+21:13:35.016 [main] INFO  c.a.n.c.u.ParamUtil - [<clinit>,89] - [settings] [req-serv] nacos-server port:8848
+21:13:35.016 [main] INFO  c.a.n.c.u.ParamUtil - [<clinit>,92] - [settings] [http-client] connect timeout:1000
+21:13:35.018 [main] INFO  c.a.n.c.u.ParamUtil - [<clinit>,97] - PER_TASK_CONFIG_SIZE: 3000.0
+21:13:35.039 [main] INFO  c.a.n.common.labels - [getLabels,48] - DefaultLabelsCollectorManager get labels.....
+21:13:35.043 [main] INFO  c.a.n.common.labels - [getLabels,62] - Process LabelsCollector with [name:defaultNacosLabelsCollector]
+21:13:35.043 [main] INFO  c.a.n.common.labels - [collectLabels,62] - default nacos collect properties raw labels: null
+21:13:35.043 [Thread-1] INFO  c.a.n.c.a.r.i.CredentialWatcher - [loadCredentialFromEnv,189] - null No credential found
+21:13:35.043 [main] INFO  c.a.n.common.labels - [collectLabels,69] - default nacos collect properties labels: {}
+21:13:35.043 [main] INFO  c.a.n.common.labels - [collectLabels,72] - default nacos collect jvm raw labels: null
+21:13:35.043 [main] INFO  c.a.n.common.labels - [collectLabels,78] - default nacos collect jvm labels: {}
+21:13:35.045 [main] INFO  c.a.n.common.labels - [collectLabels,81] - default nacos collect env raw labels: null
+21:13:35.045 [main] INFO  c.a.n.common.labels - [collectLabels,89] - default nacos collect env labels: {}
+21:13:35.045 [main] INFO  c.a.n.common.labels - [getLabels,50] - DefaultLabelsCollectorManager get labels finished,labels :{}
+21:13:35.052 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.impl.NacosClientAuthServiceImpl success.
+21:13:35.053 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.ram.RamClientAuthServiceImpl success.
