@@ -33,6 +33,12 @@ public interface RemoteUserService
     public R<LoginUser> getUserInfo(@PathVariable("username") String username, @RequestHeader(SecurityConstants.FROM_SOURCE) String source);
 
     /**
+     * 获取用户当前信息byUserId
+     */
+    @GetMapping("/info/id/{userId}")
+    R<LoginUser> infoByUserId(@PathVariable("userId") Long userId);
+
+    /**
      * 注册用户信息
      *
      * @param sysUser 用户信息

@@ -6,10 +6,13 @@ import cn.mcug.communityProject.userService.domain.IRepository.IUserContactsRepo
 import cn.mcug.communityProject.userService.domain.aggregate.User;
 import cn.mcug.communityProject.userService.domain.entity.UserAddress;
 import cn.mcug.communityProject.userService.domain.entity.UserContact;
+import cn.mcug.communityProject.userService.domain.service.PhoneVerifyService;
 import cn.mcug.communityProject.userService.domain.service.UserProfileService;
 import cn.mcug.communityProject.userService.interfaces.dto.BaseDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
+import cn.mcug.communityProject.userService.interfaces.vo.UserSysInfoVo;
 import cn.mcug.communityProject.utils.GenericConverter;
+import com.ruoyi.system.api.model.LoginUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,17 +26,22 @@ public class UserApplication {
 
     @Autowired
     UserProfileService userProfileService;
+    @Autowired
+    PhoneVerifyService phoneVerifyService;
 
-    public Long login(String phone) {
-        if (phone == null) {
+    public Long login(String phone, String accessCode) {
+        if (phone == null || accessCode == null) {
             return null;
         }
+        if(!phoneVerifyService.checkPhoneCode(phone,accessCode)) return null;
+
         User user = sysUserRepository.getSysUserByPhone(phone);
         if (user == null) {
             user = User.register(phone);
         }
         user.login("");
-        return sysUserRepository.save(user);
+        sysUserRepository.save(user);
+        return user.getUserId();
     }
 
     public User getUserPublicProfile(Long userId) {
@@ -64,8 +72,11 @@ public class UserApplication {
         return sysUserRepository.updateOnly(user);
     }
 
-    public String getWxUserPhone(String code) {
-        return null;
+
+    public void loginByWxCode(String code) {
+        // 调用微信sdk获取phone
+        String phone = "";
+
     }
 
     public User updateUserCompleteProfile(UserProfileEditDto userProfileEditDto) {
@@ -82,4 +93,14 @@ public class UserApplication {
         User user = GenericConverter.of(User.class).convert(dto);
         return sysUserRepository.updateOnly(user) ? user : null;
     }
+
+    public UserSysInfoVo getUserSysInfo(Long userId) {
+        User user = sysUserRepository.getUserSysInfo(userId);
+        return UserSysInfoVo.builder()
+                .userId(user.getUserId())
+                .loginTime(user.getLoginDate().getTime())
+                .roles(user.getRoleKeys())
+                .build();
+    }
+
 }

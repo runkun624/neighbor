@@ -27,6 +27,7 @@ import com.ruoyi.common.core.xss.Xss;
 @AllArgsConstructor
 @Getter
 @Setter
+@Builder
 public class SysUser extends BaseEntity {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -70,6 +71,7 @@ public class SysUser extends BaseEntity {
     protected SysDept dept; // 部门对象
     @Excel(name = "部门编号", type = Type.IMPORT)
     protected Long deptId;
+    protected List<String> roleKeys; // 角色keys
     protected List<SysRole> roles; // 角色对象
     protected Long[] roleIds; // 角色id组
     protected Long[] postIds; // 岗位id组

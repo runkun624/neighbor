@@ -1,12 +1,11 @@
-package cn.mcug.communityProject.userService.application;
+package cn.mcug.communityProject.userService.domain.service;
 
 import cn.mcug.communityProject.userService.domain.IRepository.IVerifyRepository;
-import cn.mcug.communityProject.userService.infrastructure.repository.VerifyRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
-public class PhoneVerifyApplication {
+public class PhoneVerifyService {
     @Autowired
     private IVerifyRepository verifyRepository;
 

@@ -2,6 +2,7 @@ package cn.mcug.communityProject.userService.interfaces.IController;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.mcug.communityProject.userService.interfaces.dto.LoginDto;
+import cn.mcug.communityProject.userService.interfaces.vo.UserSysInfoVo;
 import cn.mcug.communityProject.utils.response.R;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,7 +23,7 @@ public interface IAccountController {
      * @return accessToken
      **/
     @PostMapping
-    R<String> login(@RequestBody LoginDto loginDto);
+    R<UserSysInfoVo> login(@RequestBody LoginDto loginDto);
 
     /**
      * 微信登陆
