@@ -28,11 +28,15 @@ public class TransactionApplication {
      */
     @Transactional
     public boolean createTransaction(List<TransactionDto> transactionDto) {
+        // 转换 dto --> entity
         List<TransactionRecord> transactionRecords = TransactionRecord.from(transactionDto);
+
+        // 复杂的业务使用service去处理。检查流水记录是否合法。
         if (!walletAndTransactionService.verifyTransaction(transactionRecords)) {
             return false;
         }
 
+        // 转换为用户钱包，并将流水记录传入钱包，由用户钱包根据流水记录去做增钱减钱
         List<UserWallet> userWallets = transactionRecords.stream().map(transactionRecord -> {
             UserWallet userWallet = transactionRecord.getType().isIncome() ?
                     UserWallet.builder().id(transactionRecord.getWalletId()).build() :
@@ -41,6 +45,7 @@ public class TransactionApplication {
             return userWallet;
         }).toList();
 
+        // 保存
         return walletAndTransactionService.saveAllBatch(userWallets);
     }
 }

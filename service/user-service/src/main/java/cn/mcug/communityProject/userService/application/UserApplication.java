@@ -30,15 +30,21 @@ public class UserApplication {
     PhoneVerifyService phoneVerifyService;
 
     public Long login(String phone, String accessCode) {
+        // 校验参数
         if (phone == null || accessCode == null) {
             return null;
         }
+
+        // 检查手机号和验证码
         if(!phoneVerifyService.checkPhoneCode(phone,accessCode)) return null;
 
+        // 获取或新建用户
         User user = sysUserRepository.getSysUserByPhone(phone);
         if (user == null) {
             user = User.register(phone);
         }
+
+        // 登录并保存该用户
         user.login("");
         sysUserRepository.save(user);
         return user.getUserId();

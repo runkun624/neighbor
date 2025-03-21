@@ -21,7 +21,7 @@ public class WalletAndTransactionService {
     public boolean verifyTransaction(List<TransactionRecord> transactionRecords) {
         AtomicLong income = new AtomicLong();
         AtomicLong outcome = new AtomicLong();
-        // 给transactionRecords去重，以TransactionRecord的id为准，然后进行校验
+        // 给transactionRecords去重，以TransactionRecord的id为准，然后进行支出和收入的校验
         transactionRecords.stream()
                 .collect(Collectors.groupingBy(TransactionRecord::getId))
                 .forEach((id, records) -> {
