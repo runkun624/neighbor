@@ -70,10 +70,12 @@ public class AuthFilter implements GlobalFilter, Ordered {
         if (StringUtils.matches(url, ignoreWhite.getWhites())) {
             return chain.filter(exchange);
         }
+
         // 业务接口处理
         if (StringUtils.isMatch(url, clientApiProperties.getClientApiPerFix())) {
             return clientApiFilter(exchange, chain);
         }
+
         String token = getToken(request);
         if (StringUtils.isEmpty(token)) {
             return unauthorizedResponse(exchange, "令牌不能为空");

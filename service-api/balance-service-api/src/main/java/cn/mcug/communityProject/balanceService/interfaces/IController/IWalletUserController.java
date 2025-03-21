@@ -4,17 +4,21 @@ import cn.mcug.communityProject.balanceService.domain.entity.TransactionRecord;
 import cn.mcug.communityProject.balanceService.interfaces.vo.BalanceVo;
 import cn.mcug.communityProject.utils.response.R;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-public interface IUserBalanceController {
+public interface IWalletUserController {
+    String PREFIX = "/user";
+
     /**
      * 获取用户总余额信息
      *
      * @return 用户总余额信息
      */
-    @GetMapping("/balance")
+    @GetMapping("/wallet")
     R<BalanceVo> getUserBalance();
 
     /**
@@ -22,14 +26,22 @@ public interface IUserBalanceController {
      *
      * @return 用户收支明细列表
      */
-    @GetMapping("/balance/details")
-    R<List<TransactionRecord>> getUserBalanceDetails();
+    @GetMapping("/wallet/{walletId}/details")
+    R<List<TransactionRecord>> getUserBalanceDetails(@PathVariable Long walletId);
 
     /**
      * 用户请求提现
      *
      * @return 提现结果
      */
-    @PostMapping("/balance/withdraw")
-    R<Object> withdrawBalance();
+    @PostMapping("/wallet/{walletId}/withdraw")
+    R<Object> withdrawBalance(@PathVariable Long walletId);
+
+    /**
+     * 用户充值
+     *
+     * @return 充值结果
+     */
+    @PostMapping("/wallet/{walletId}/charge")
+    R<Object> rechargeBalance(@PathVariable Long walletId);
 }

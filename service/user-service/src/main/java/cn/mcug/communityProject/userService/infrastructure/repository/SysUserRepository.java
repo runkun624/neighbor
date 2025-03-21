@@ -11,6 +11,8 @@ public class SysUserRepository implements ISysUserRepository {
     @Autowired
     private SysUserMapper sysUserMapper;
 
+    String redis;
+
     @Override
     public User getSysUserByPhone(String phone) {
         return null;
@@ -27,6 +29,7 @@ public class SysUserRepository implements ISysUserRepository {
 
     @Override
     public User getSysUserById(Long userId) {
+
         User user = sysUserMapper.selectById(userId);
         return user;
     }

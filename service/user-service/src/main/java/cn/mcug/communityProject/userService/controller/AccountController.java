@@ -2,7 +2,6 @@ package cn.mcug.communityProject.userService.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.mcug.communityProject.authentic.sdk.annotation.CheckApiAccess;
 import cn.mcug.communityProject.userService.interfaces.IController.IAccountController;
 import cn.mcug.communityProject.userService.interfaces.dto.LoginDto;
 import cn.mcug.communityProject.userService.application.UserApplication;
@@ -18,8 +17,8 @@ public class AccountController implements IAccountController {
     UserApplication userApplication;
 
     @Override
-    @CheckApiAccess(apiAccess = "login")
     public R<String> login(LoginDto loginDto) {
+        StpUtil.getRoleList();
         Long userId = userApplication.login(loginDto.getPhone());
         if (userId == null) {
             return R.bad(ApiResponse.PHONE_INVALID);

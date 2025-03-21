@@ -1,9 +1,8 @@
 package cn.mcug.communityProject.balanceService.infrastructure.repository;
 
-import cn.mcug.communityProject.balanceService.domain.IRepository.IUserWalletRepository;
 import cn.mcug.communityProject.balanceService.domain.aggregate.UserWallet;
 import cn.mcug.communityProject.balanceService.domain.entity.TransactionRecord;
-import cn.mcug.communityProject.balanceService.infrastructure.mapper.UserTransactionRecordMapper;
+import cn.mcug.communityProject.balanceService.infrastructure.mapper.TransactionRecordMapper;
 import cn.mcug.communityProject.balanceService.infrastructure.mapper.UserWalletMapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,12 +11,12 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class UserWalletRepository implements IUserWalletRepository {
+public class UserWalletRepository implements UserWalletRepository {
 
     @Autowired
     private UserWalletMapper userWalletMapper;
     @Autowired
-    private UserTransactionRecordMapper userTransactionRecordMapper;
+    private TransactionRecordMapper transactionRecordMapper;
 
     @Override
     public List<UserWallet> findByUserId(Long userId) {
@@ -46,7 +45,7 @@ public class UserWalletRepository implements IUserWalletRepository {
                 .eq(UserWallet::getId, userWallet.getId()))) {
             return false;
         }
-        userTransactionRecordMapper.insert(userWallet.getTransactionRecords());
+        transactionRecordMapper.insert(userWallet.getTransactionRecords());
         return userWalletMapper.updateById(userWallet) == 1;
     }
 

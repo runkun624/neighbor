@@ -31,6 +31,7 @@ public class User extends SysUser {
     private String idNumber;
 
     public static User register(String phone) {
+        // 初始化用户信息
         return null;
     }
 

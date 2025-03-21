@@ -26,6 +26,7 @@ public class UserProfileService {
         List<UserAddress> addresses = user.getAddresses();
         addresses.forEach(address -> address.setUserId(user.getUserId()));
         userAddressRepository.saveUserAddresses(addresses);
+        //修改
         userAddressRepository.deleteUserAddresses(user.getAddressIds());
     }
 

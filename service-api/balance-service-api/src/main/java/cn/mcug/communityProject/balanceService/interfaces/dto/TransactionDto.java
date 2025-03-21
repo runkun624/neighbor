@@ -5,11 +5,11 @@ import lombok.Data;
 
 @Data
 public class TransactionDto {
-    private Long userId;
+    private Long id;
+    private Long walletId;
     private int money;
-    private String dealingDescription;
+    private String description;
     private TransactionType type;
-    private Long orderId;
-    private Long fromUserId;
-    private Long happenedTime;
+    private Long businessId;
+    private Long relatedUserId;
 }
