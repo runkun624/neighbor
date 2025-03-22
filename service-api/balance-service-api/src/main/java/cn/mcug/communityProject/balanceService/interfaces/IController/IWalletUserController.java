@@ -2,11 +2,10 @@ package cn.mcug.communityProject.balanceService.interfaces.IController;
 
 import cn.mcug.communityProject.balanceService.domain.entity.TransactionRecord;
 import cn.mcug.communityProject.balanceService.interfaces.vo.BalanceVo;
-import cn.mcug.communityProject.utils.response.R;
+import cn.mcug.communityProject.common.core.response.R;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 

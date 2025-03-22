@@ -1,6 +1,6 @@
 package cn.mcug.communityProject.balanceService.interfaces.dto;
 
-import cn.mcug.communityProject.utils.type.TransactionType;
+import cn.mcug.communityProject.common.core.type.TransactionType;
 import lombok.Data;
 
 @Data

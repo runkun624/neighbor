@@ -1,4 +1,4 @@
-package cn.mcug.communityProject.utils;
+package cn.mcug.communityProject.common.core.utils;
 
 import org.springframework.beans.BeanUtils;
 

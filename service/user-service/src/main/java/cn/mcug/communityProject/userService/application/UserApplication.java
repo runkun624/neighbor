@@ -11,8 +11,7 @@ import cn.mcug.communityProject.userService.domain.service.UserProfileService;
 import cn.mcug.communityProject.userService.interfaces.dto.BaseDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
 import cn.mcug.communityProject.userService.interfaces.vo.UserSysInfoVo;
-import cn.mcug.communityProject.utils.GenericConverter;
-import com.ruoyi.system.api.model.LoginUser;
+import cn.mcug.communityProject.common.core.utils.GenericConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

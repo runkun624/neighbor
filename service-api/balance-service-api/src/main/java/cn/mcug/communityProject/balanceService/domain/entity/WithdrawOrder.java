@@ -1,8 +1,8 @@
 package cn.mcug.communityProject.balanceService.domain.entity;
 
 import cn.mcug.communityProject.balanceService.domain.vao.BatchId;
-import cn.mcug.communityProject.utils.type.BatchStatus;
-import cn.mcug.communityProject.utils.type.WithdrawPlatform;
+import cn.mcug.communityProject.common.core.type.BatchStatus;
+import cn.mcug.communityProject.common.core.type.WithdrawPlatform;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
