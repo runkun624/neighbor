@@ -1,0 +1,34 @@
+package com.deeplove.neighborhelp.userService.infrastructure.repository;
+
+import com.deeplove.neighborhelp.userService.domain.IRepository.IUserAddressRepository;
+import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
+import com.deeplove.neighborhelp.userService.infrastructure.mapper.UserAddressMapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class UserAddressRepository implements IUserAddressRepository {
+    @Autowired
+    private UserAddressMapper userAddressMapper;
+
+    @Override
+    public void saveUserAddresses(List<UserAddress> editAddressList) {
+        // 更新数据库
+        userAddressMapper.insertOrUpdate(editAddressList);
+        // 更新缓存
+    }
+
+    @Override
+    public void deleteUserAddresses(List<Long> deletedAddresses) {
+        userAddressMapper.deleteByIds(deletedAddresses);
+    }
+
+    @Override
+    public List<UserAddress> getUserAddressesByUserId(Long id) {
+        return userAddressMapper.selectList(Wrappers.<UserAddress>lambdaQuery()
+                .eq(UserAddress::getUserId, id));
+    }
+}
