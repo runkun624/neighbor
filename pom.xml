@@ -17,6 +17,7 @@
         <module>ruoyi-sdk</module>
         <module>common</module>
         <module>neighbor-help</module>
+        <module>goodthings-sharing</module>
     </modules>
 
     <repositories>
