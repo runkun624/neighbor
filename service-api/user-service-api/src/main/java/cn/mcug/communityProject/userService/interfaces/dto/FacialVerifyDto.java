@@ -4,11 +4,11 @@ import lombok.Data;
 
 @Data
 public class FacialVerifyDto {
-    String realName;
-    String idNumber;
-    String verifyResult;
+    private String realName;
+    private String idNumber;
+    private String verifyResult;
 
-    String identify_ret;
-    String id_card_number_md5;
-    String name_utf8_md5;
+    private String identify_ret;
+    private String id_card_number_md5;
+    private String name_utf8_md5;
 }

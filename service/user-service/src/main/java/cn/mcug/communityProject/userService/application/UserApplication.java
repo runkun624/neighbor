@@ -36,7 +36,9 @@ public class UserApplication {
         }
 
         // 检查手机号和验证码
-        if(!phoneVerifyService.checkPhoneCode(phone,accessCode)) return null;
+        if(!phoneVerifyService.checkPhoneCode(phone,accessCode)) {
+            return null;
+        }
 
         // 获取或新建用户
         User user = sysUserRepository.getSysUserByPhone(phone);

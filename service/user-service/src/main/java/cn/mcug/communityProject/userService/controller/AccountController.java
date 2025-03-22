@@ -20,7 +20,6 @@ public class AccountController implements IAccountController {
 
     @Override
     public R<UserSysInfoVo> login(LoginDto loginDto) {
-        StpUtil.getRoleList();
         Long userId = userApplication.login(
                 loginDto.getPhone(),
                 loginDto.getAccessCode()

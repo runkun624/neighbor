@@ -139,10 +139,6 @@ public class SysUserController  extends BaseController implements ISysUserContro
     @Override
     public R<LoginUser> infoByUserId(Long userId) {
         SysUser sysUser = userService.selectUserById(userId);
-//        if (StringUtils.isNull(sysUser))
-//        {
-//            return R.fail("用户名或密码错误");
-//        }
         // 角色集合
         Set<String> roles = permissionService.getRolePermission(sysUser);
         // 权限集合
