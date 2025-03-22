@@ -70,6 +70,7 @@ public class SysUser extends BaseEntity {
     protected SysDept dept; // 部门对象
     @Excel(name = "部门编号", type = Type.IMPORT)
     protected Long deptId;
+    protected List<String> roleKeys; // 角色keys
     protected List<SysRole> roles; // 角色对象
     protected Long[] roleIds; // 角色id组
     protected Long[] postIds; // 岗位id组
@@ -118,7 +119,7 @@ public class SysUser extends BaseEntity {
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+        String toStringStr = new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
                 .append("userId", getUserId())
                 .append("deptId", getDeptId())
                 .append("userName", getUserName())
@@ -139,5 +140,6 @@ public class SysUser extends BaseEntity {
                 .append("remark", getRemark())
                 .append("dept", getDept())
                 .toString();
+        return toStringStr;
     }
 }

@@ -5,6 +5,7 @@ import cn.mcug.communityProject.userService.infrastructure.feignClient.IUserClie
 import cn.mcug.communityProject.userService.interfaces.dto.UserPhoneEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserRealProfileEditDto;
+import cn.mcug.communityProject.userService.interfaces.vo.UserSysInfoVo;
 import cn.mcug.communityProject.utils.response.R;
 import org.springframework.stereotype.Component;
 
@@ -47,7 +48,7 @@ public class IUserControllerFallBack implements IUserClient {
     }
 
     @Override
-    public R<User> getSysInfo(Long userId) {
+    public R<UserSysInfoVo> getSysInfo(Long userId) {
         return null;
     }
 }

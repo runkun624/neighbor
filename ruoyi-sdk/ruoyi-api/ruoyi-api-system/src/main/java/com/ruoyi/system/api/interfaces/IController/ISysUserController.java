@@ -48,6 +48,12 @@ public interface ISysUserController {
     R<LoginUser> info(@PathVariable("username") String username);
 
     /**
+     * 获取用户当前信息byUserId
+     */
+    @GetMapping("/info/id/{userId}")
+    R<LoginUser> infoByUserId(@PathVariable("userId") Long userId);
+
+    /**
      * 注册用户信息
      */
     @PostMapping("/register")

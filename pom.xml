@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.2.4</version>
+        <version>3.3.5</version>
     </parent>
 
     <modelVersion>4.0.0</modelVersion>
@@ -39,11 +39,12 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <!--Spring Boot版本-->
-        <spring-boot.version>3.2.4</spring-boot.version>
-        <spring-boot.cache.version>3.2.4</spring-boot.cache.version>
+        <spring-boot.version>3.3.5</spring-boot.version>
+        <spring-boot.cache.version>3.3.5</spring-boot.cache.version>
 
         <!-- Spring Cloud Alibaba版本 -->
-        <spring-cloud-alibaba.version>2023.0.1.0</spring-cloud-alibaba.version>
+        <spring-cloud.version>2023.0.3</spring-cloud.version>
+        <spring-cloud-alibaba.version>2023.0.1.2</spring-cloud-alibaba.version>
         <spring-cloud.gateway>4.1.6</spring-cloud.gateway>
 
         <!-- nacos -->
@@ -53,13 +54,13 @@
         <seata.version>2023.0.1.0</seata.version>
 
         <!--redis-->
-        <spring-boot.redis.version>3.2.4</spring-boot.redis.version>
+        <spring-boot.redis.version>3.3.5</spring-boot.redis.version>
         <redis.commons-pool.version>2.12.0</redis.commons-pool.version>
 
         <!-- mybatis -->
         <mybatis-plus.version>3.5.10.1</mybatis-plus.version>
         <mysql.version>9.1.0</mysql.version>
-        <spring-boot.jdbc.version>3.2.4</spring-boot.jdbc.version>
+        <spring-boot.jdbc.version>3.3.5</spring-boot.jdbc.version>
 
         <!--saToken-->
         <satoken.version>1.39.0</satoken.version>
@@ -83,6 +84,15 @@
 <!--            <type>pom</type>-->
 <!--            <scope>import</scope>-->
 <!--        </dependency>-->
+
+        <!-- SpringCloud 微服务 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-dependencies</artifactId>
+            <version>${spring-cloud.version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
 
         <!-- Spring Cloud Alibaba -->
         <dependency>

@@ -14,4 +14,10 @@ import java.util.List;
 @NoArgsConstructor
 public class BalanceVo {
     List<UserWallet> userWallets;
+
+    /*
+      // 拓展
+      Long defaultWalletId;
+      // ……
+     */
 }

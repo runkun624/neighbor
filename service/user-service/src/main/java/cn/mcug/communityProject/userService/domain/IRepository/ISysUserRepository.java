@@ -10,4 +10,6 @@ public interface ISysUserRepository {
     User getSysUserById(Long userId);
 
     boolean updateOnly(User user);
+
+    User getUserSysInfo(Long userId);
 }

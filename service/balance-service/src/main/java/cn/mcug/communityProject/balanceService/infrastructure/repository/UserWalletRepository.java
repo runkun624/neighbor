@@ -3,7 +3,7 @@ package cn.mcug.communityProject.balanceService.infrastructure.repository;
 import cn.mcug.communityProject.balanceService.domain.IRepository.IUserWalletRepository;
 import cn.mcug.communityProject.balanceService.domain.aggregate.UserWallet;
 import cn.mcug.communityProject.balanceService.domain.entity.TransactionRecord;
-import cn.mcug.communityProject.balanceService.infrastructure.mapper.UserTransactionRecordMapper;
+import cn.mcug.communityProject.balanceService.infrastructure.mapper.TransactionRecordMapper;
 import cn.mcug.communityProject.balanceService.infrastructure.mapper.UserWalletMapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,21 +17,21 @@ public class UserWalletRepository implements IUserWalletRepository {
     @Autowired
     private UserWalletMapper userWalletMapper;
     @Autowired
-    private UserTransactionRecordMapper userTransactionRecordMapper;
+    private TransactionRecordMapper transactionRecordMapper;
+
 
     @Override
-    public List<UserWallet> findByUserId(Long userId) {
-        return userWalletMapper.selectList(Wrappers.<UserWallet>lambdaQuery()
-                .eq(UserWallet::getUserId, userId));
+    public List<UserWallet> findWalletsByUserId(Long userId) {
+        return null;
+    }
+
+    @Override
+    public UserWallet findWalletById(Long id) {
+        return null;
     }
 
     @Override
     public void save(UserWallet balance) {
-
-    }
-
-    @Override
-    public void saveTransaction(TransactionRecord transaction) {
 
     }
 
@@ -41,17 +41,7 @@ public class UserWalletRepository implements IUserWalletRepository {
     }
 
     @Override
-    public boolean updateAll(UserWallet userWallet) {
-        if (!userWalletMapper.exists(Wrappers.<UserWallet>lambdaQuery()
-                .eq(UserWallet::getId, userWallet.getId()))) {
-            return false;
-        }
-        userTransactionRecordMapper.insert(userWallet.getTransactionRecords());
-        return userWalletMapper.updateById(userWallet) == 1;
-    }
-
-    @Override
-    public List<TransactionRecord> findBalanceDetailsByUserId(Long loginId) {
-
+    public boolean saveBatch(List<UserWallet> userWallets) {
+        return false;
     }
 }

@@ -19,18 +19,27 @@ public class UserWallet {
     @TableId
     private Long id;
     private Long userId;
-    private long balance;
+    private Long balance;
     private Long lastWithdrawTime;
+
     private List<TransactionRecord> transactionRecords = new ArrayList<>();
     private List<WithdrawOrder> withdrawOrders = new ArrayList<>();
 
-    public void increaseBalance(TransactionRecord transactionRecord) {
+    private void increaseBalance(TransactionRecord transactionRecord) {
         this.balance += transactionRecord.getMoney();
         this.transactionRecords.add(transactionRecord);
     }
 
-    public void decreaseBalance(TransactionRecord transactionRecord) {
+    private void decreaseBalance(TransactionRecord transactionRecord) {
         this.balance -= transactionRecord.getMoney();
         this.transactionRecords.add(transactionRecord);
+    }
+
+    public void processTransaction(TransactionRecord transactionRecord) {
+        if (transactionRecord.getType().isIncome()) {
+            increaseBalance(transactionRecord);
+        } else {
+            decreaseBalance(transactionRecord);
+        }
     }
 }

@@ -2,10 +2,11 @@ package cn.mcug.communityProject.userService.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.mcug.communityProject.authentic.sdk.annotation.CheckApiAccess;
+import cn.mcug.communityProject.userService.domain.aggregate.User;
 import cn.mcug.communityProject.userService.interfaces.IController.IAccountController;
 import cn.mcug.communityProject.userService.interfaces.dto.LoginDto;
 import cn.mcug.communityProject.userService.application.UserApplication;
+import cn.mcug.communityProject.userService.interfaces.vo.UserSysInfoVo;
 import cn.mcug.communityProject.utils.response.ApiResponse;
 import cn.mcug.communityProject.utils.response.R;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,21 +19,25 @@ public class AccountController implements IAccountController {
     UserApplication userApplication;
 
     @Override
-    @CheckApiAccess(apiAccess = "login")
-    public R<String> login(LoginDto loginDto) {
-        Long userId = userApplication.login(loginDto.getPhone());
+    public R<UserSysInfoVo> login(LoginDto loginDto) {
+        Long userId = userApplication.login(
+                loginDto.getPhone(),
+                loginDto.getAccessCode()
+        );
         if (userId == null) {
             return R.bad(ApiResponse.PHONE_INVALID);
         }
+        UserSysInfoVo userSysInfoVo = userApplication.getUserSysInfo(userId);
         StpUtil.login(userId);
-        return R.fine(StpUtil.getTokenValue());
+        userSysInfoVo.setLogin(true);
+        userSysInfoVo.setAuthorization(StpUtil.getTokenValue());
+        return R.fine(userSysInfoVo);
     }
 
     @Override
     public R<String> loginByWx(String code) {
         // todo: 请求微信拿到用户phone
-        String phone = userApplication.getWxUserPhone(code);
-        userApplication.login(phone);
+        userApplication.loginByWxCode(code);
         return null;
     }
 

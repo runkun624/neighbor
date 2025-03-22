@@ -2,8 +2,10 @@ package cn.mcug.communityProject.userService.domain.aggregate;
 
 import cn.mcug.communityProject.userService.domain.entity.UserAddress;
 import cn.mcug.communityProject.userService.domain.entity.UserContact;
+import com.ruoyi.common.core.utils.uuid.IdUtils;
 import com.ruoyi.system.api.domain.SysUser;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +33,16 @@ public class User extends SysUser {
     private String idNumber;
 
     public static User register(String phone) {
-        return null;
+        // todo:初始化用户信息，还差角色
+        User user = new User();
+        user.setUserId(IdUtils.snowflakeId());
+        String userName = IdUtils.randomUUID();
+        user.setUserName(userName);
+        user.setNickName(userName);
+        user.setPhonenumber(phone);
+        user.setSex("0");
+        user.setStatus("0");
+        return user;
     }
 
     @Override

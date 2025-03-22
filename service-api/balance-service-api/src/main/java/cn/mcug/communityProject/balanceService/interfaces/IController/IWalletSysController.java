@@ -5,9 +5,11 @@ import cn.mcug.communityProject.utils.response.R;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-public interface IBalanceController {
-    String PREFIX = "/transaction";
+import java.util.List;
+
+public interface IWalletSysController {
+    String PREFIX = "/wallet/transactions";
 
     @PostMapping(PREFIX)
-    R<Object> createTransaction(@RequestBody TransactionDto transactionDto);
+    R<Object> createTransactions(@RequestBody List<TransactionDto> transactionDtos);
 }

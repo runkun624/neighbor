@@ -64,7 +64,6 @@ public class UserController implements IUserController {
 
     @Override
     public R<UserSysInfoVo> getSysInfo(Long userId) {
-
         return null;
     }
 
