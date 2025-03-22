@@ -1,16 +1,16 @@
 package cn.mcug.communityProject.ordermatch.service.api;
 
 import cn.mcug.communityProject.common.core.constant.ServiceNameConstants;
-import cn.mcug.communityProject.order.service.api.model.CommunityOrder;
 import cn.mcug.communityProject.ordermatch.service.api.factory.RemoteOrderMatchFallbackFactory;
-import cn.mcug.communityProject.ordermatch.service.api.model.WorkerMatchInput;
+import cn.mcug.communityProject.ordermatch.service.api.model.CommunityOrderVo;
+import cn.mcug.communityProject.ordermatch.service.api.model.MatchWorkerOutput;
+import cn.mcug.communityProject.ordermatch.service.api.model.WorkerVo;
+import cn.mcug.communityProject.ordermatch.service.api.model.MatchWorkerInput;
 import org.springframework.cloud.openfeign.FeignClient;
 
 import java.util.List;
-import java.util.Set;
 
 import com.ruoyi.common.core.domain.R;
-import cn.mcug.communityProject.userService.domain.aggregate.User;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -27,24 +27,26 @@ public interface RemoteOrderMatchService {
      * @return 订单列表
      */
     @PostMapping("/match/order")
-    R<List<CommunityOrder>> getNearbyOrderList(@RequestParam("level") int level, @RequestParam String centGeoHash,
-                                               @RequestHeader String authorization);
+    R<List<CommunityOrderVo>> getNearbyOrderList(@RequestParam("level") int level, @RequestParam String centGeoHash,
+                                                 @RequestHeader String authorization);
 
     /**
      * 用户获取附近邻工列表
      *
-     * @param authorization
+     * @param level 缩放等级
+     * @param centGeoHash geohash
      * @return 邻工列表
      */
     @GetMapping("/match/worker/")
-    R<List<User>> getNearbyWorkerList(@RequestHeader String authorization);
+    R<MatchWorkerOutput> getNearbyWorkerList(@RequestParam("level") int level, @RequestParam String centGeoHash,
+                                             @RequestHeader String authorization);
 
     /**
-     * 用户获取附近邻工列表
+     * 用户匹配的邻工列表
+     * 按照评分排序
      *
      * @return 邻工列表
      */
     @PostMapping("/match/worker/byorder")
-    R<List<User>> getMatchWorkerList(@RequestBody WorkerMatchInput matchInput, @RequestHeader String authorization);
-
+    R<List<WorkerVo>> getMatchWorkerList(@RequestBody MatchWorkerInput matchInput, @RequestHeader String authorization);
 }
