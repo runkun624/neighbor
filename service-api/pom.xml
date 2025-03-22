@@ -13,6 +13,8 @@
     <modules>
         <module>user-service-api</module>
         <module>balance-service-api</module>
+        <module>order-service-api</module>
+        <module>order-match-service-api</module>
     </modules>
     <artifactId>service-api</artifactId>
 

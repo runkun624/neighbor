@@ -15,9 +15,7 @@
     <packaging>pom</packaging>
     <modules>
         <module>service-api</module>
-        <module>utils</module>
         <module>service</module>
-        <module>authentic-sdk</module>
         <module>ruoyi-sdk</module>
         <module>common</module>
     </modules>
