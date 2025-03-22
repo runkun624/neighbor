@@ -18,6 +18,7 @@
         <module>service</module>
         <module>ruoyi-sdk</module>
         <module>common</module>
+        <module>neighbor-help</module>
     </modules>
 
     <repositories>
