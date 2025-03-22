@@ -27,7 +27,6 @@ import com.ruoyi.common.core.xss.Xss;
 @AllArgsConstructor
 @Getter
 @Setter
-@Builder
 public class SysUser extends BaseEntity {
     @Serial
     private static final long serialVersionUID = 1L;

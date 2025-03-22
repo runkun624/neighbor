@@ -15,7 +15,6 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@SuperBuilder
 public class User extends SysUser {
 
     /**
