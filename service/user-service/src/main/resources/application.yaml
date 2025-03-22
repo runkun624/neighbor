@@ -28,6 +28,8 @@ spring:
           # 连接池中的最小空闲连接
           min-idle: 0
   cloud:
+    compatibility-verifier:
+      enabled: false
     nacos:
       config:
         import-check:
