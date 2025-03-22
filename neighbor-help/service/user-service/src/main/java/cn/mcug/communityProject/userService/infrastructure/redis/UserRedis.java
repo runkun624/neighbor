@@ -1,8 +1,6 @@
 package cn.mcug.communityProject.userService.infrastructure.redis;
 
-import cn.mcug.communityProject.userService.domain.aggregate.User;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
+import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import org.springframework.stereotype.Service;
 
 @Service

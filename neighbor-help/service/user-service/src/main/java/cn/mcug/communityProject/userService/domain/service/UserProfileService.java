@@ -3,9 +3,9 @@ package cn.mcug.communityProject.userService.domain.service;
 import cn.mcug.communityProject.userService.domain.IRepository.ISysUserRepository;
 import cn.mcug.communityProject.userService.domain.IRepository.IUserAddressRepository;
 import cn.mcug.communityProject.userService.domain.IRepository.IUserContactsRepository;
-import cn.mcug.communityProject.userService.domain.aggregate.User;
-import cn.mcug.communityProject.userService.domain.entity.UserAddress;
-import cn.mcug.communityProject.userService.domain.entity.UserContact;
+import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
+import com.deeplove.neighborhelp.userService.domain.entity.UserContact;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

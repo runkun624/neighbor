@@ -1,10 +1,10 @@
 package cn.mcug.communityProject.balanceService.application;
 
 import cn.mcug.communityProject.balanceService.domain.IRepository.IUserWalletRepository;
-import cn.mcug.communityProject.balanceService.domain.aggregate.UserWallet;
-import cn.mcug.communityProject.balanceService.domain.entity.TransactionRecord;
+import com.deeplove.neighborhlep.balanceService.domain.aggregate.UserWallet;
+import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
 import cn.mcug.communityProject.balanceService.domain.service.WalletAndTransactionService;
-import cn.mcug.communityProject.balanceService.interfaces.dto.TransactionDto;
+import com.deeplove.neighborhlep.balanceService.interfaces.dto.TransactionDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

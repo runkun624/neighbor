@@ -2,8 +2,8 @@ package cn.mcug.communityProject.userService.controller;
 
 import cn.dev33.satoken.temp.SaTempUtil;
 import cn.mcug.communityProject.userService.application.VerifyApplication;
-import cn.mcug.communityProject.userService.interfaces.IController.IVerifyController;
-import cn.mcug.communityProject.userService.interfaces.dto.FacialVerifyDto;
+import com.deeplove.neighborhelp.userService.interfaces.IController.IVerifyController;
+import com.deeplove.neighborhelp.userService.interfaces.dto.FacialVerifyDto;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.community.common.core.response.R;
 import org.springframework.beans.factory.annotation.Autowired;

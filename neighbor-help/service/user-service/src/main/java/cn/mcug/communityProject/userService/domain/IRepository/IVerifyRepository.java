@@ -1,7 +1,7 @@
 package cn.mcug.communityProject.userService.domain.IRepository;
 
-import cn.mcug.communityProject.userService.interfaces.dto.FacialVerifyDto;
-import cn.mcug.communityProject.userService.interfaces.dto.VerifyResultDto;
+import com.deeplove.neighborhelp.userService.interfaces.dto.FacialVerifyDto;
+import com.deeplove.neighborhelp.userService.interfaces.dto.VerifyResultDto;
 
 public interface IVerifyRepository {
     String getPhoneCode(String phone);

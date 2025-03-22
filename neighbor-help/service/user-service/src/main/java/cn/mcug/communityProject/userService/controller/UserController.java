@@ -1,14 +1,14 @@
 package cn.mcug.communityProject.userService.controller;
 
 import cn.dev33.satoken.stp.StpUtil;
-import cn.mcug.communityProject.userService.domain.aggregate.User;
-import cn.mcug.communityProject.userService.interfaces.IController.IUserController;
-import cn.mcug.communityProject.userService.interfaces.dto.BaseDto;
-import cn.mcug.communityProject.userService.interfaces.dto.UserPhoneEditDto;
-import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
+import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.interfaces.IController.IUserController;
+import com.deeplove.neighborhelp.userService.interfaces.dto.BaseDto;
+import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
+import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
 import cn.mcug.communityProject.userService.application.UserApplication;
-import cn.mcug.communityProject.userService.interfaces.dto.UserRealProfileEditDto;
-import cn.mcug.communityProject.userService.interfaces.vo.UserSysInfoVo;
+import com.deeplove.neighborhelp.userService.interfaces.dto.UserRealProfileEditDto;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.community.common.core.response.R;
 import org.springframework.beans.factory.annotation.Autowired;

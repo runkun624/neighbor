@@ -1,9 +1,9 @@
 package cn.mcug.communityProject.userService.controller;
 
 import cn.dev33.satoken.temp.SaTempUtil;
-import cn.mcug.communityProject.userService.interfaces.IController.IPhoneController;
+import com.deeplove.neighborhelp.userService.interfaces.IController.IPhoneController;
 import cn.mcug.communityProject.userService.domain.service.PhoneVerifyService;
-import cn.mcug.communityProject.userService.interfaces.dto.PhoneVerifyDto;
+import com.deeplove.neighborhelp.userService.interfaces.dto.PhoneVerifyDto;
 import com.deeplove.community.common.core.response.R;
 import com.deeplove.community.common.core.response.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,9 +1,9 @@
 package cn.mcug.communityProject.userService.infrastructure.repository;
 
 import cn.mcug.communityProject.userService.domain.IRepository.IVerifyRepository;
-import cn.mcug.communityProject.userService.domain.vao.PhoneCode;
-import cn.mcug.communityProject.userService.interfaces.dto.FacialVerifyDto;
-import cn.mcug.communityProject.userService.interfaces.dto.VerifyResultDto;
+import com.deeplove.neighborhelp.userService.domain.vao.PhoneCode;
+import com.deeplove.neighborhelp.userService.interfaces.dto.FacialVerifyDto;
+import com.deeplove.neighborhelp.userService.interfaces.dto.VerifyResultDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;

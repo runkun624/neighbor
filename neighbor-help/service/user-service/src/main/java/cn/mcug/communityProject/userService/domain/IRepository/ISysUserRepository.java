@@ -1,6 +1,6 @@
 package cn.mcug.communityProject.userService.domain.IRepository;
 
-import cn.mcug.communityProject.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 
 public interface ISysUserRepository {
     User getSysUserByPhone(String phone);

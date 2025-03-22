@@ -1,6 +1,6 @@
 package cn.mcug.communityProject.userService.domain.IRepository;
 
-import cn.mcug.communityProject.userService.domain.entity.UserContact;
+import com.deeplove.neighborhelp.userService.domain.entity.UserContact;
 
 import java.util.List;
 

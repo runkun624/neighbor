@@ -1,8 +1,8 @@
 package com.deeplove.community.authentic.sdk.component;
 
 import cn.dev33.satoken.stp.StpInterface;
-import cn.mcug.communityProject.userService.infrastructure.feignClient.IUserClient;
-import cn.mcug.communityProject.userService.interfaces.vo.UserSysInfoVo;
+import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 

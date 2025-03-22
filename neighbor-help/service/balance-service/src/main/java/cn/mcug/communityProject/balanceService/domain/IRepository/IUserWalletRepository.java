@@ -1,7 +1,7 @@
 package cn.mcug.communityProject.balanceService.domain.IRepository;
 
-import cn.mcug.communityProject.balanceService.domain.aggregate.UserWallet;
-import cn.mcug.communityProject.balanceService.domain.entity.TransactionRecord;
+import com.deeplove.neighborhlep.balanceService.domain.aggregate.UserWallet;
+import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
 
 import java.util.List;
 

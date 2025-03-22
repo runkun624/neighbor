@@ -1,6 +1,6 @@
 package cn.mcug.communityProject.userService.infrastructure.mapper;
 
-import cn.mcug.communityProject.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 

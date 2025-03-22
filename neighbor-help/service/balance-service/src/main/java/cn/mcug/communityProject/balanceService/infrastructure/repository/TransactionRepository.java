@@ -1,7 +1,7 @@
 package cn.mcug.communityProject.balanceService.infrastructure.repository;
 
 import cn.mcug.communityProject.balanceService.domain.IRepository.ITransactionRepository;
-import cn.mcug.communityProject.balanceService.domain.entity.TransactionRecord;
+import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
 import cn.mcug.communityProject.balanceService.infrastructure.mapper.TransactionRecordMapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.springframework.beans.factory.annotation.Autowired;

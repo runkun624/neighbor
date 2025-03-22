@@ -1,7 +1,7 @@
 package cn.mcug.communityProject.userService.infrastructure.repository;
 
 import cn.mcug.communityProject.userService.domain.IRepository.IUserContactsRepository;
-import cn.mcug.communityProject.userService.domain.entity.UserContact;
+import com.deeplove.neighborhelp.userService.domain.entity.UserContact;
 import cn.mcug.communityProject.userService.infrastructure.mapper.UserContactMapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.springframework.beans.factory.annotation.Autowired;

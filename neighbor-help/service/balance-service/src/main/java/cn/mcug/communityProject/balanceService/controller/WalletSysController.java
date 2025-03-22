@@ -1,8 +1,8 @@
 package cn.mcug.communityProject.balanceService.controller;
 
 import cn.mcug.communityProject.balanceService.application.TransactionApplication;
-import cn.mcug.communityProject.balanceService.interfaces.IController.IWalletSysController;
-import cn.mcug.communityProject.balanceService.interfaces.dto.TransactionDto;
+import com.deeplove.neighborhlep.balanceService.interfaces.IController.IWalletSysController;
+import com.deeplove.neighborhlep.balanceService.interfaces.dto.TransactionDto;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.community.common.core.response.R;
 import org.springframework.beans.factory.annotation.Autowired;

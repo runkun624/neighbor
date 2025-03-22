@@ -2,10 +2,10 @@ package cn.mcug.communityProject.userService.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.mcug.communityProject.userService.interfaces.IController.IAccountController;
-import cn.mcug.communityProject.userService.interfaces.dto.LoginDto;
+import com.deeplove.neighborhelp.userService.interfaces.IController.IAccountController;
+import com.deeplove.neighborhelp.userService.interfaces.dto.LoginDto;
 import cn.mcug.communityProject.userService.application.UserApplication;
-import cn.mcug.communityProject.userService.interfaces.vo.UserSysInfoVo;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.community.common.core.response.R;
 import org.springframework.beans.factory.annotation.Autowired;

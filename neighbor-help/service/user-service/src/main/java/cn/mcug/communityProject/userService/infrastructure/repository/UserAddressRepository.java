@@ -1,7 +1,7 @@
 package cn.mcug.communityProject.userService.infrastructure.repository;
 
 import cn.mcug.communityProject.userService.domain.IRepository.IUserAddressRepository;
-import cn.mcug.communityProject.userService.domain.entity.UserAddress;
+import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import cn.mcug.communityProject.userService.infrastructure.mapper.UserAddressMapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.springframework.beans.factory.annotation.Autowired;
