@@ -1,4 +1,4 @@
-package cn.mcug.communityProject.order.service.api.model;
+package com.deeplove.neighborhelp.order.service.api.model;
 
 import lombok.Data;
 

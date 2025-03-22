@@ -1,6 +1,6 @@
-package cn.mcug.communityProject.ordermatch.service.api.factory;
+package com.deeplove.neighborhelp.ordermatch.service.api.factory;
 
-import cn.mcug.communityProject.ordermatch.service.api.RemoteOrderMatchService;
+import com.deeplove.neighborhelp.ordermatch.service.api.RemoteOrderMatchService;
 import org.springframework.cloud.openfeign.FallbackFactory;
 import org.springframework.stereotype.Component;
 

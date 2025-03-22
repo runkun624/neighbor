@@ -1,6 +1,6 @@
-package cn.mcug.communityProject.order.service.api;
+package com.deeplove.neighborhelp.order.service.api;
 
-import cn.mcug.communityProject.order.service.api.factory.RemoteOrderFallbackFactory;
+import com.deeplove.neighborhelp.order.service.api.factory.RemoteOrderFallbackFactory;
 import org.springframework.cloud.openfeign.FeignClient;
 import com.deeplove.community.common.core.constant.ServiceNameConstants;
 

@@ -1,4 +1,4 @@
-package cn.mcug.communityProject.ordermatch.service.api.model;
+package com.deeplove.neighborhelp.ordermatch.service.api.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
