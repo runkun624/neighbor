@@ -1,4 +1,4 @@
-package cn.mcug.communityProject.common.core.response;
+package com.deeplove.community.common.core.response;
 
 import lombok.Getter;
 import org.springframework.http.HttpStatus;

@@ -9,8 +9,8 @@ import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
 import cn.mcug.communityProject.userService.application.UserApplication;
 import cn.mcug.communityProject.userService.interfaces.dto.UserRealProfileEditDto;
 import cn.mcug.communityProject.userService.interfaces.vo.UserSysInfoVo;
-import cn.mcug.communityProject.common.core.response.ApiResponse;
-import cn.mcug.communityProject.common.core.response.R;
+import com.deeplove.community.common.core.response.ApiResponse;
+import com.deeplove.community.common.core.response.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 

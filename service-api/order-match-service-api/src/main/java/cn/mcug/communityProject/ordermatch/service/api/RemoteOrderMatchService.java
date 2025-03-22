@@ -1,6 +1,6 @@
 package cn.mcug.communityProject.ordermatch.service.api;
 
-import cn.mcug.communityProject.common.core.constant.ServiceNameConstants;
+import com.deeplove.community.common.core.constant.ServiceNameConstants;
 import cn.mcug.communityProject.ordermatch.service.api.factory.RemoteOrderMatchFallbackFactory;
 import cn.mcug.communityProject.ordermatch.service.api.model.CommunityOrderVo;
 import cn.mcug.communityProject.ordermatch.service.api.model.MatchWorkerOutput;

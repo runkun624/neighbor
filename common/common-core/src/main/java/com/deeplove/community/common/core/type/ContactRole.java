@@ -1,4 +1,4 @@
-package cn.mcug.communityProject.common.core.type;
+package com.deeplove.community.common.core.type;
 
 public enum ContactRole {
     CHILDREN("CHILDREN"),

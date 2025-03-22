@@ -1,4 +1,4 @@
-package cn.mcug.communityProject.authentic.sdk.component;
+package com.deeplove.community.authentic.sdk.component;
 
 import cn.dev33.satoken.stp.StpInterface;
 import cn.mcug.communityProject.userService.infrastructure.feignClient.IUserClient;

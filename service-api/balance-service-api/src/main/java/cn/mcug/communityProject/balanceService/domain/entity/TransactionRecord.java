@@ -1,7 +1,7 @@
 package cn.mcug.communityProject.balanceService.domain.entity;
 
 import cn.mcug.communityProject.balanceService.interfaces.dto.TransactionDto;
-import cn.mcug.communityProject.common.core.type.TransactionType;
+import com.deeplove.community.common.core.type.TransactionType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.ruoyi.common.core.utils.uuid.IdUtils;
 import com.ruoyi.common.core.web.domain.BaseEntity;

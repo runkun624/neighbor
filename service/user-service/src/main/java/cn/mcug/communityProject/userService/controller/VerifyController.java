@@ -4,8 +4,8 @@ import cn.dev33.satoken.temp.SaTempUtil;
 import cn.mcug.communityProject.userService.application.VerifyApplication;
 import cn.mcug.communityProject.userService.interfaces.IController.IVerifyController;
 import cn.mcug.communityProject.userService.interfaces.dto.FacialVerifyDto;
-import cn.mcug.communityProject.common.core.response.ApiResponse;
-import cn.mcug.communityProject.common.core.response.R;
+import com.deeplove.community.common.core.response.ApiResponse;
+import com.deeplove.community.common.core.response.R;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class VerifyController implements IVerifyController {

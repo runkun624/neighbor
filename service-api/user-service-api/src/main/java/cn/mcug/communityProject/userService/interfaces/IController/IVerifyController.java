@@ -1,7 +1,7 @@
 package cn.mcug.communityProject.userService.interfaces.IController;
 
 import cn.mcug.communityProject.userService.interfaces.dto.FacialVerifyDto;
-import cn.mcug.communityProject.common.core.response.R;
+import com.deeplove.community.common.core.response.R;
 import org.springframework.web.bind.annotation.*;
 
 /**

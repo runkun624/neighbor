@@ -1,7 +1,7 @@
 package cn.mcug.communityProject.balanceService.interfaces.IController;
 
 import cn.mcug.communityProject.balanceService.interfaces.dto.TransactionDto;
-import cn.mcug.communityProject.common.core.response.R;
+import com.deeplove.community.common.core.response.R;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 

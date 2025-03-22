@@ -5,7 +5,7 @@ import cn.mcug.communityProject.userService.interfaces.dto.UserPhoneEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserProfileEditDto;
 import cn.mcug.communityProject.userService.interfaces.dto.UserRealProfileEditDto;
 import cn.mcug.communityProject.userService.interfaces.vo.UserSysInfoVo;
-import cn.mcug.communityProject.common.core.response.R;
+import com.deeplove.community.common.core.response.R;
 import org.springframework.web.bind.annotation.*;
 
 /**

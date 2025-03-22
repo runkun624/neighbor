@@ -1,4 +1,4 @@
-package cn.mcug.communityProject.common.core.constant;
+package com.deeplove.community.common.core.constant;
 
 /**
  * @Author wangxinran1
