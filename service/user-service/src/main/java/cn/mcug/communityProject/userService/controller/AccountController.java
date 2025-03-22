@@ -2,13 +2,12 @@ package cn.mcug.communityProject.userService.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.mcug.communityProject.userService.domain.aggregate.User;
 import cn.mcug.communityProject.userService.interfaces.IController.IAccountController;
 import cn.mcug.communityProject.userService.interfaces.dto.LoginDto;
 import cn.mcug.communityProject.userService.application.UserApplication;
 import cn.mcug.communityProject.userService.interfaces.vo.UserSysInfoVo;
-import cn.mcug.communityProject.utils.response.ApiResponse;
-import cn.mcug.communityProject.utils.response.R;
+import cn.mcug.communityProject.common.core.response.ApiResponse;
+import cn.mcug.communityProject.common.core.response.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 

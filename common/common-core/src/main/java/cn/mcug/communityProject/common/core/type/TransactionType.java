@@ -1,4 +1,4 @@
-package cn.mcug.communityProject.utils.type;
+package cn.mcug.communityProject.common.core.type;
 
 import lombok.Getter;
 

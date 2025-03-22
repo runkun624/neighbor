@@ -1,7 +1,7 @@
 package cn.mcug.communityProject.balanceService.domain.entity;
 
 import cn.mcug.communityProject.balanceService.interfaces.dto.TransactionDto;
-import cn.mcug.communityProject.utils.type.TransactionType;
+import cn.mcug.communityProject.common.core.type.TransactionType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.ruoyi.common.core.utils.uuid.IdUtils;
 import com.ruoyi.common.core.web.domain.BaseEntity;
@@ -10,7 +10,6 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @EqualsAndHashCode(callSuper = false) /* 目前设置为false，即比较对象时不会比较父类的内容 */
 @Data

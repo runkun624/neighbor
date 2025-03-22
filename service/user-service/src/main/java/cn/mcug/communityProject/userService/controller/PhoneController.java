@@ -4,8 +4,8 @@ import cn.dev33.satoken.temp.SaTempUtil;
 import cn.mcug.communityProject.userService.interfaces.IController.IPhoneController;
 import cn.mcug.communityProject.userService.domain.service.PhoneVerifyService;
 import cn.mcug.communityProject.userService.interfaces.dto.PhoneVerifyDto;
-import cn.mcug.communityProject.utils.response.R;
-import cn.mcug.communityProject.utils.response.ApiResponse;
+import cn.mcug.communityProject.common.core.response.R;
+import cn.mcug.communityProject.common.core.response.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 

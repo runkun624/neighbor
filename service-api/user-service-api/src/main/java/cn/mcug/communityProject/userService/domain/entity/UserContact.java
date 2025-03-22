@@ -1,6 +1,6 @@
 package cn.mcug.communityProject.userService.domain.entity;
 
-import cn.mcug.communityProject.utils.type.ContactRole;
+import cn.mcug.communityProject.common.core.type.ContactRole;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

@@ -5,8 +5,8 @@ import cn.mcug.communityProject.balanceService.application.WalletAndTransactionA
 import cn.mcug.communityProject.balanceService.domain.entity.TransactionRecord;
 import cn.mcug.communityProject.balanceService.interfaces.IController.IWalletUserController;
 import cn.mcug.communityProject.balanceService.interfaces.vo.BalanceVo;
-import cn.mcug.communityProject.utils.response.ApiResponse;
-import cn.mcug.communityProject.utils.response.R;
+import cn.mcug.communityProject.common.core.response.ApiResponse;
+import cn.mcug.communityProject.common.core.response.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 

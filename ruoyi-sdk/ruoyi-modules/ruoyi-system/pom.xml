@@ -72,7 +72,7 @@
         </dependency>
         <dependency>
             <groupId>cn.mcug.community-project</groupId>
-            <artifactId>utils</artifactId>
+            <artifactId>common-core</artifactId>
             <version>1.0-SNAPSHOT</version>
             <scope>compile</scope>
         </dependency>

@@ -3,7 +3,7 @@ package cn.mcug.communityProject.userService.interfaces.IController;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.mcug.communityProject.userService.interfaces.dto.LoginDto;
 import cn.mcug.communityProject.userService.interfaces.vo.UserSysInfoVo;
-import cn.mcug.communityProject.utils.response.R;
+import cn.mcug.communityProject.common.core.response.R;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
