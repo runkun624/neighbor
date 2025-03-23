@@ -1,7 +1,9 @@
 package com.deeplove.neighborhelp.orderservice.controller;
 
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.orderservice.service.IOrderService;
 import com.ruoyi.common.core.domain.R;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -12,6 +14,8 @@ import java.util.List;
  **/
 @Controller
 public class OrderServiceController {
+    @Autowired
+    IOrderService orderService;
     /**
      * 根据用户id获取定向订单
      *
@@ -20,7 +24,10 @@ public class OrderServiceController {
      */
     @GetMapping("/order/direct")
     R<List<CommunityOrder>> getDirectOrderList(long workerId) {
-        return null;
+        if (workerId <= 0) {
+            return R.fail("worker id invalid");
+        }
+        return R.ok(orderService.getDirectOrderListByWorkerId(workerId));
     }
 
     /**
