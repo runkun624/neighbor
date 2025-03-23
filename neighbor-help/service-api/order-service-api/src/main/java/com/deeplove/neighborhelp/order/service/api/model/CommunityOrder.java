@@ -33,7 +33,7 @@ public class CommunityOrder {
     private Integer preferMinRate;
     private LocalDateTime expectStartTime;
     private Integer expectDuration;
-    private Integer price;
+    private Double price;
     private Integer commented;
     private Integer voluntary;
     private Integer penalty;
