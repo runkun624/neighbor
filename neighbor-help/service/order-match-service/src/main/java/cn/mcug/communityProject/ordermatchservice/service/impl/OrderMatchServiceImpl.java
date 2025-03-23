@@ -1,12 +1,12 @@
 package cn.mcug.communityProject.ordermatchservice.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
-import cn.mcug.communityProject.order.service.api.RemoteOrderService;
-import cn.mcug.communityProject.order.service.api.model.CommunityOrder;
-import cn.mcug.communityProject.ordermatch.service.api.model.CommunityOrderVo;
 import cn.mcug.communityProject.ordermatchservice.service.IOrderMatchService;
-import cn.mcug.communityProject.userService.domain.aggregate.User;
-import cn.mcug.communityProject.userService.infrastructure.feignClient.IUserClient;
+import com.deeplove.neighborhelp.order.service.api.RemoteOrderService;
+import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.ordermatch.service.api.model.CommunityOrderVo;
+import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.ruoyi.common.redis.service.RedisService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,10 +15,10 @@ import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
-import static cn.mcug.communityProject.ordermatch.service.api.constant.OrderMatchConstant.ORDER_MATCH_GEO_PREFIX;
+import static com.deeplove.neighborhelp.ordermatch.service.api.constant.OrderMatchConstant.ORDER_MATCH_GEO_PREFIX;
+
 
 /**
  * @Author wangxinran1

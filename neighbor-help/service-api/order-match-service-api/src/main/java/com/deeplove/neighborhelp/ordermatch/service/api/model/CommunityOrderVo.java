@@ -1,7 +1,6 @@
 package com.deeplove.neighborhelp.ordermatch.service.api.model;
 
-import cn.mcug.communityProject.order.service.api.model.CommunityOrder;
-import cn.mcug.communityProject.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

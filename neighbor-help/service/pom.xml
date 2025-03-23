@@ -16,6 +16,7 @@
         <module>user-service</module>
         <module>balance-service</module>
         <module>order-match-service</module>
+        <module>order-service</module>
     </modules>
 
     <properties>

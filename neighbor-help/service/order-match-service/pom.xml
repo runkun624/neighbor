@@ -18,15 +18,21 @@
     </properties>
     <dependencies>
         <dependency>
-            <groupId>cn.mcug.community-project</groupId>
-            <artifactId>order-match-service-api</artifactId>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>ruoyi-common-redis</artifactId>
+            <version>3.6.5</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.deeplove.neighborhelp</groupId>
+            <artifactId>order-service-api</artifactId>
             <version>1.0-SNAPSHOT</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
-            <groupId>com.ruoyi</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
-            <version>3.6.5</version>
+            <groupId>com.deeplove.neighborhelp</groupId>
+            <artifactId>order-match-service-api</artifactId>
+            <version>1.0-SNAPSHOT</version>
             <scope>compile</scope>
         </dependency>
     </dependencies>
