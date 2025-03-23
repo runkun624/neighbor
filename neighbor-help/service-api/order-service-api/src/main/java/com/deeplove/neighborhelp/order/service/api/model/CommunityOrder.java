@@ -21,7 +21,7 @@ public class CommunityOrder {
     private String userAddress;
     private String addressName;
     private String address;
-    private String province;
+    private String provinceCode;
     private String cityCode;
     private String districtCode;
     private String street;
@@ -41,6 +41,7 @@ public class CommunityOrder {
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private LocalDateTime createTime;
+    private LocalDateTime updateTime;
     private LocalDateTime upLocalDateTime ;
     private LocalDateTime canceledTime;
     private LocalDateTime finishedTime;

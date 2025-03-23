@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:mysql://101.35.154.45:3306/neighbor_dev?useSSL=false&serverTimezone=UTC
+    username: neighbor
+    password: Cugcs@2025
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-timeout: 30000      # 连接超时时间（ms）
+      maximum-pool-size: 20

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.deeplove.neighborhelp.orderservice.mapper.OrderMapper">
+
+    <resultMap id="BaseResultMap" type="com.deeplove.neighborhelp.order.service.api.model.CommunityOrder">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="order_sn" property="orderSn" jdbcType="VARCHAR"/>
+        <result column="user_id" property="userId" jdbcType="BIGINT"/>
+        <result column="worker_id" property="workerId" jdbcType="BIGINT"/>
+        <result column="order_status" property="orderStatus" jdbcType="SMALLINT"/>
+        <result column="description" property="description" jdbcType="VARCHAR"/>
+        <result column="user_address" property="userAddress" jdbcType="VARCHAR"/>
+        <result column="address_name" property="addressName" jdbcType="VARCHAR"/>
+        <result column="address" property="address" jdbcType="VARCHAR"/>
+        <result column="province_code" property="provinceCode" jdbcType="VARCHAR"/>
+        <result column="city_code" property="cityCode" jdbcType="VARCHAR"/>
+        <result column="district_code" property="districtCode" jdbcType="VARCHAR"/>
+        <result column="street" property="street" jdbcType="VARCHAR"/>
+        <result column="lat_lon" property="latLon" jdbcType="VARCHAR"/>
+        <result column="prefer_gender" property="preferGender" jdbcType="VARCHAR"/>
+        <result column="prefer_min_age" property="preferMinAge" jdbcType="INTEGER"/>
+        <result column="prefer_max_age" property="preferMaxAge" jdbcType="INTEGER"/>
+        <result column="prefer_max_dist" property="preferMaxDist" jdbcType="INTEGER"/>
+        <result column="prefer_min_rate" property="preferMinRate" jdbcType="INTEGER"/>
+        <result column="expect_start_time" property="expectStartTime" jdbcType="TIMESTAMP"/>
+        <result column="expect_duration" property="expectDuration" jdbcType="INTEGER"/>
+        <result column="price" property="price" jdbcType="INTEGER"/>
+        <result column="commented" property="commented" jdbcType="TINYINT"/>
+        <result column="voluntary" property="voluntary" jdbcType="TINYINT"/>
+        <result column="penalty" property="penalty" jdbcType="TINYINT"/>
+        <result column="broadcast" property="broadcast" jdbcType="TINYINT"/>
+        <result column="start_time" property="startTime" jdbcType="TIMESTAMP"/>
+        <result column="end_time" property="endTime" jdbcType="TIMESTAMP"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+        <result column="canceled_time" property="canceledTime" jdbcType="TIMESTAMP"/>
+        <result column="finished_time" property="finishedTime" jdbcType="TIMESTAMP"/>
+        <result column="accepted_time" property="acceptedTime" jdbcType="TIMESTAMP"/>
+        <result column="editing" property="editing" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tb_order (
+            order_sn, user_id, worker_id, order_status, description,
+            user_address, address_name, address, province_code, city_code,
+            district_code, street, lat_lon, prefer_gender, prefer_min_age,
+            prefer_max_age, prefer_max_dist, prefer_min_rate, expect_start_time,
+            expect_duration, price, commented, voluntary, penalty, broadcast,
+            start_time, end_time, create_time, update_time, canceled_time,
+            finished_time, accepted_time, editing
+        )
+        VALUES (
+                   #{orderSn}, #{userId}, #{workerId}, #{orderStatus}, #{description},
+                   #{userAddress}, #{addressName}, #{address}, #{provinceCode}, #{cityCode},
+                   #{districtCode}, #{street}, #{latLon}, #{preferGender}, #{preferMinAge},
+                   #{preferMaxAge}, #{preferMaxDist}, #{preferMinRate}, #{expectStartTime},
+                   #{expectDuration}, #{price}, #{commented}, #{voluntary}, #{penalty}, #{broadcast},
+                   #{startTime}, #{endTime}, NOW(), NOW(), #{canceledTime},
+                   #{finishedTime}, #{acceptedTime}, #{editing}
+               )
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM tb_order WHERE id = #{id}
+    </select>
+
+    <update id="update">
+        UPDATE tb_order
+        SET
+        order_sn = #{orderSn,jdbcType=VARCHAR},
+        user_id = #{userId,jdbcType=BIGINT},
+        worker_id = #{workerId,jdbcType=BIGINT},
+        order_status = #{orderStatus,jdbcType=SMALLINT},
+        description = #{description,jdbcType=VARCHAR},
+        user_address = #{userAddress,jdbcType=VARCHAR},
+        address_name = #{addressName,jdbcType=VARCHAR},
+        address = #{address,jdbcType=VARCHAR},
+        province_code = #{provinceCode,jdbcType=VARCHAR},
+        city_code = #{cityCode,jdbcType=VARCHAR},
+        district_code = #{districtCode,jdbcType=VARCHAR},
+        street = #{street,jdbcType=VARCHAR},
+        lat_lon = #{latLon,jdbcType=VARCHAR},
+        prefer_gender = #{preferGender,jdbcType=VARCHAR},
+        prefer_min_age = #{preferMinAge,jdbcType=INTEGER},
+        prefer_max_age = #{preferMaxAge,jdbcType=INTEGER},
+        prefer_max_dist = #{preferMaxDist,jdbcType=INTEGER},
+        prefer_min_rate = #{preferMinRate,jdbcType=INTEGER},
+        expect_start_time = #{expectStartTime,jdbcType=TIMESTAMP},
+        expect_duration = #{expectDuration,jdbcType=INTEGER},
+        price = #{price,jdbcType=INTEGER},
+        commented = #{commented,jdbcType=TINYINT},
+        voluntary = #{voluntary,jdbcType=TINYINT},
+        penalty = #{penalty,jdbcType=TINYINT},
+        broadcast = #{broadcast,jdbcType=TINYINT},
+        start_time = #{startTime,jdbcType=TIMESTAMP},
+        end_time = #{endTime,jdbcType=TIMESTAMP},
+        canceled_time = #{canceledTime,jdbcType=TIMESTAMP},
+        finished_time = #{finishedTime,jdbcType=TIMESTAMP},
+        accepted_time = #{acceptedTime,jdbcType=TIMESTAMP},
+        editing = #{editing,jdbcType=TINYINT},
+        <!-- 更新时间自动填充为当前时间 -->
+        update_time = NOW()
+        WHERE
+        id = #{id,jdbcType=BIGINT}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM tb_order WHERE id = #{id}
+    </delete>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT * FROM tb_order
+    </select>
+
+</mapper>
