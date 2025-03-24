@@ -40,6 +40,6 @@ public class OrderServiceController {
      */
     @GetMapping("/order/matchgeo")
     R<List<CommunityOrder>> getNearbyOrderList(long workerId, String centGeoHash, int level) {
-        return null;
+        return R.ok(orderService.getNearbyOrderList(centGeoHash, level));
     }
 }

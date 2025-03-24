@@ -1,19 +1,24 @@
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import com.deeplove.neighborhelp.orderservice.OrderServiceApplication;
 import com.deeplove.neighborhelp.orderservice.mapper.OrderMapper;
+import com.deeplove.neighborhelp.orderservice.service.IOrderService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.TestPropertySource;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @SpringBootTest(classes = OrderServiceApplication.class)
-@TestPropertySource(locations = "classpath:../resources/application.yml")
 class OrderTableMapperTest {
     @Autowired
     private OrderMapper orderMapper;
+
+    @Autowired
+    private IOrderService orderService;
+
     @Test
     void insert() {
 
@@ -26,39 +31,70 @@ class OrderTableMapperTest {
 
     @Test
     void selectById() {
+        LambdaQueryWrapper<CommunityOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(CommunityOrder::getBroadcast, false)
+                .eq(CommunityOrder::getWorkerId, 200);
+        System.out.println(orderMapper.selectList(wrapper));
+
     }
 
     @Test
-    void update() {
+    void selectListByGeo() {
+        List<CommunityOrder> orders = orderService.getNearbyOrderList("123456789012", 3);
+        System.out.println(orders);
+
     }
 
-    @Test
-    void deleteById() {
-    }
-
-    @Test
-    void selectAll() {
-    }
 
     // 构建测试订单对象
-    private CommunityOrder buildSampleOrder() {
+    public CommunityOrder buildSampleOrder() {
         CommunityOrder order = new CommunityOrder();
-        order.setOrderSn("TEST_ORDER_123");
-        order.setUserId(1001L);
-        order.setOrderStatus((int) 1);
-        order.setDescription("Test Order Description");
-        order.setProvinceCode("PROV_001");
-        order.setCityCode("CITY_001");
-        order.setDistrictCode("DIST_001");
-        order.setStreet("Main Street");
-        order.setPreferGender(CommunityOrder.PreferGender.male);
-        order.setPreferMinAge(20);
-        order.setPreferMaxAge(50);
-        order.setPreferMaxDist(1000);
+        // 基本信息
+        order.setOrderSn("TEST_ORDER_002");
+        order.setUserId(100L);
+        order.setWorkerId(200L);
+        order.setOrderStatus(1);
+        order.setDescription("测试订单描述");
+
+        // 地址信息
+        order.setUserAddress("完整地址信息");
+        order.setAddressName("测试小区");
+        order.setAddress("详细地址");
+        order.setProvinceCode("110000");
+        order.setCityCode("110100");
+        order.setDistrictCode("110101");
+        order.setStreet("测试街道");
+        order.setLatLon("39.9,116.3");
+
+        // 偏好设置
+        order.setPreferGender(CommunityOrder.PreferGender.none);
+        order.setPreferMinAge(18);
+        order.setPreferMaxAge(60);
+        order.setPreferMaxDist(5);
         order.setPreferMinRate(4);
+
+        // 订单参数
         order.setExpectStartTime(LocalDateTime.now().plusHours(1));
-        order.setExpectDuration(60);
-        order.setPrice(5000.00); // 50元（单位为分）
+        order.setExpectDuration(120); // 单位可能是分钟
+        order.setPrice(100.0);
+        order.setCommented(true);
+        order.setVoluntary(false);
+        order.setPenalty(false);
+        order.setBroadcast(false);
+
+        // 时间信息
+        LocalDateTime now = LocalDateTime.now();
+        order.setStartTime(now);
+        order.setEndTime(now.plusHours(2));
+        order.setCreateTime(now);
+        order.setUpdateTime(now);
+        order.setCanceledTime(now);
+        order.setFinishedTime(now);
+        order.setAcceptedTime(now);
+
+        // 其他
+        order.setEditing(0);
+
         return order;
     }
 }
