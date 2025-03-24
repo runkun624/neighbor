@@ -1,17 +1,17 @@
-package com.deeplove.neighborhelp.orderservice.mapper;
-
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.orderservice.OrderServiceApplication;
+import com.deeplove.neighborhelp.orderservice.mapper.OrderMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.TestPropertySource;
 
 import java.time.LocalDateTime;
 
-@SpringBootTest
+@SpringBootTest(classes = OrderServiceApplication.class)
+@TestPropertySource(locations = "classpath:../resources/application.yml")
 class OrderTableMapperTest {
-
     @Autowired
     private OrderMapper orderMapper;
     @Test
