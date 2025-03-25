@@ -9,7 +9,7 @@
     </parent>
 
     <modelVersion>4.0.0</modelVersion>
-    <groupId>cn.mcug.community-project</groupId>
+    <groupId>com.deeplove.community-project</groupId>
     <artifactId>community-project</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
@@ -229,7 +229,6 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <version>${spring-boot.version}</version>
                 <configuration>
-                    <mainClass>cn.mcug.community_project.CommunityProjectApplication</mainClass>
                     <skip>true</skip>
                 </configuration>
                 <executions>

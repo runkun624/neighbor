@@ -83,7 +83,7 @@
             <version>${springdoc.version}</version>
         </dependency>
         <dependency>
-            <groupId>cn.mcug.community-project</groupId>
+            <groupId>com.deeplove.community-project</groupId>
             <artifactId>authentic-sdk</artifactId>
             <version>1.0-SNAPSHOT</version>
             <scope>compile</scope>
