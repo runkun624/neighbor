@@ -26,7 +26,7 @@ public interface RemoteOrderMatchService {
      * @param centGeoHash geohash
      * @return 订单列表
      */
-    @PostMapping("/match/order")
+    @GetMapping("/match/order")
     R<List<CommunityOrderVo>> getNearbyOrderList(@RequestParam("level") int level, @RequestParam String centGeoHash,
                                                  @RequestHeader String authorization);
 

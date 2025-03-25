@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.ordermatch.service.api.model;
 
+import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -18,7 +19,14 @@ public class CommunityOrderVo {
     private Double orderPrice;
     private Integer orderStatus;
     private String orderAddress;
-    private String age;
-    private String sex;
-    private Double score;
+
+    public CommunityOrderVo(CommunityOrder communityOrder, String userName) {
+        this.orderId = communityOrder.getId();
+        this.userName = userName;
+        // TODO
+        this.orderTag = communityOrder.getDescription();
+        this.orderPrice = communityOrder.getPrice();
+        this.orderStatus = communityOrder.getOrderStatus();
+        this.orderAddress = communityOrder.getAddress();
+    }
 }

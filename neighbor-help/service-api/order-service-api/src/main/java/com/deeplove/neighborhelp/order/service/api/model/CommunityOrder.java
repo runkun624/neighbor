@@ -1,5 +1,8 @@
 package com.deeplove.neighborhelp.order.service.api.model;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -11,7 +14,9 @@ import java.time.LocalDateTime;
  * @Date 2025/3/22 20:30
  **/
 @Data
+@TableName("tb_order")
 public class CommunityOrder {
+    @TableId(type = IdType.AUTO)  // 添加此注解，指定 id 为自增
     private Long id;
     private String orderSn;
     private Long userId;
@@ -21,7 +26,7 @@ public class CommunityOrder {
     private String userAddress;
     private String addressName;
     private String address;
-    private String province;
+    private String provinceCode;
     private String cityCode;
     private String districtCode;
     private String street;
@@ -33,15 +38,15 @@ public class CommunityOrder {
     private Integer preferMinRate;
     private LocalDateTime expectStartTime;
     private Integer expectDuration;
-    private Integer price;
-    private Integer commented;
-    private Integer voluntary;
-    private Integer penalty;
-    private Integer broadcast;
+    private Double price;
+    private Boolean commented;
+    private Boolean voluntary;
+    private Boolean penalty;
+    private Boolean broadcast;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private LocalDateTime createTime;
-    private LocalDateTime upLocalDateTime ;
+    private LocalDateTime updateTime;
     private LocalDateTime canceledTime;
     private LocalDateTime finishedTime;
     private LocalDateTime acceptedTime;
