@@ -8,6 +8,7 @@ import com.deeplove.neighborhelp.userService.application.UserApplication;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.community.common.core.response.R;
+import com.ruoyi.common.core.utils.uuid.IdUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -23,13 +24,11 @@ public class AccountController implements IAccountController {
                 loginDto.getPhone(),
                 loginDto.getAccessCode()
         );
-        if (userId == null) {
-            return R.bad(ApiResponse.PHONE_INVALID);
-        }
         UserSysInfoVo userSysInfoVo = userApplication.getUserSysInfo(userId);
         StpUtil.login(userId);
         userSysInfoVo.setLogin(true);
         userSysInfoVo.setAuthorization(StpUtil.getTokenValue());
+        userSysInfoVo.setAuthorization(IdUtils.randomUUID());
         return R.fine(userSysInfoVo);
     }
 

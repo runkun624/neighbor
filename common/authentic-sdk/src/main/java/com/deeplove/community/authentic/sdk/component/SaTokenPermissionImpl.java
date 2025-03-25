@@ -1,19 +1,22 @@
 package com.deeplove.community.authentic.sdk.component;
 
 import cn.dev33.satoken.stp.StpInterface;
-import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
-import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
+import com.ruoyi.system.api.RemoteUserService;
+import com.ruoyi.system.api.model.LoginUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * satoken相关的角色权限获取
+ */
 @Component
-public class StpInterfaceImpl implements StpInterface {
+public class SaTokenPermissionImpl implements StpInterface {
 
     @Autowired
-    IUserClient userClient;
+    RemoteUserService userClient;
 
     @Override
     public List<String> getPermissionList(Object loginId, String loginType) {
@@ -23,7 +26,7 @@ public class StpInterfaceImpl implements StpInterface {
 
     @Override
     public List<String> getRoleList(Object loginId, String loginType) {
-        UserSysInfoVo userSysInfoVo = Objects.requireNonNull(userClient.getSysInfo((Long) loginId).getBody()).getData();
-        return userSysInfoVo.getRoles();
+        LoginUser userSysInfoVo = Objects.requireNonNull(userClient.infoByUserId((Long) loginId).getData());
+        return userSysInfoVo.getSysUser().getRoleKeys();
     }
 }

@@ -15,7 +15,7 @@ public class VerifyController implements IVerifyController {
     @Override
     public R<String> checkVerified(FacialVerifyDto facialVerifyDto) {
         if (!verifyApplication.checkVerified(facialVerifyDto)) {
-            return R.bad(ApiResponse.VERIFY_FAILED);
+            return R.bad(ApiResponse.INVALID_ACCESS);
         }
         return R.fine(SaTempUtil.createToken("verify", 60000));
     }

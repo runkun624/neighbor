@@ -1,18 +1,23 @@
 package com.deeplove.neighborhelp.userService.infrastructure.repository;
 
+import com.baomidou.dynamic.datasource.annotation.DS;
 import com.deeplove.neighborhelp.userService.domain.IRepository.ISysUserRepository;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.infrastructure.mapper.SysUserMapper;
 import com.deeplove.neighborhelp.userService.infrastructure.redis.UserRedis;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.ruoyi.system.api.RemoteUserService;
 import com.ruoyi.system.api.model.LoginUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 @Repository
+@DS("ruoyi")
 public class SysUserRepository implements ISysUserRepository {
     @Autowired
     private SysUserMapper sysUserMapper;
@@ -20,7 +25,7 @@ public class SysUserRepository implements ISysUserRepository {
     @Autowired
     private UserRedis userRedis;
 
-// todo:   @Autowired
+    @Autowired
     private RemoteUserService remoteUserService;
 
     @Override
@@ -36,10 +41,24 @@ public class SysUserRepository implements ISysUserRepository {
         return user.getUserId();
     }
 
+    /**
+     * 根据用户信息获取用户资料（不包括用户地址和紧急联系人）
+     * @param userId
+     * @return
+     */
     @Override
     public User getSysUserById(Long userId) {
-
-        User user = sysUserMapper.selectById(userId);
+        Map<Object,Object> profileMap = userRedis.getUserProfile(userId);
+        User user = new User();
+        if(profileMap==null){
+            user = sysUserMapper.selectById(userId);
+            return  user;
+        }
+        user.setUserId((Long)profileMap.get("userId"));
+        user.setSex((String)profileMap.get("phone"));
+        user.setAvatar((String)profileMap.get("avatar"));
+        user.setRealName((String)profileMap.get("realName"));
+        user.setIdNumber((String)profileMap.get("idNumber"));
         return user;
     }
 
@@ -52,9 +71,10 @@ public class SysUserRepository implements ISysUserRepository {
     public User getUserSysInfo(Long userId) {
         LoginUser loginUser = remoteUserService.infoByUserId(userId).getData();
         User user = new User();
-        user.setUserId(loginUser.getUserid());
+        user.setUserId(loginUser.getSysUser().getUserId());
         user.setRoleKeys(loginUser.getRoles().stream().toList());
-        user.setLoginDate(new Date(loginUser.getLoginTime()));
+        user.setLoginDate(loginUser.getSysUser().getLoginDate());
+
         return user;
     }
 }

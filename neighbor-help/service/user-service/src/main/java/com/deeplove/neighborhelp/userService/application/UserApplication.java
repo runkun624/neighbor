@@ -10,17 +10,25 @@ import com.deeplove.neighborhelp.userService.domain.service.PhoneVerifyService;
 import com.deeplove.neighborhelp.userService.domain.service.UserProfileService;
 import com.deeplove.neighborhelp.userService.interfaces.dto.BaseDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.community.common.core.utils.GenericConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.ZoneId;
+import java.util.Date;
 import java.util.List;
 
 @Service
 public class UserApplication {
+    @Autowired
     private ISysUserRepository sysUserRepository;
+    @Autowired
     private IUserAddressRepository userAddressRepository;
+    @Autowired
     private IUserContactsRepository userContactsRepository;
 
     @Autowired
@@ -51,11 +59,34 @@ public class UserApplication {
         return user.getUserId();
     }
 
-    public User getUserPublicProfile(Long userId) {
+    /**
+     * 获取用户资料
+     * @param userId
+     * @return
+     */
+    public UserProfileVo getUserPublicProfile(Long userId) {
         User user = sysUserRepository.getSysUserById(userId);
-        if (user == null) return null;
+        if (user == null) {
+            return null;
+        }
+        Integer age=calculateAge(user.getBirthday());
+        List<UserContact> userContacts = userContactsRepository.getUserContactsByUserId(userId);
+        UserAddress userAddress = userAddressRepository.getUserAddressesByDeauft(userId);
+        //处理用户敏感信息
         user.desensitize();
-        return user;
+        UserProfileVo userProfileVo=new UserProfileVo().builder()
+                .userId(user.getUserId())
+                .phone(user.getPhonenumber())
+                .sex(user.getSex())
+                .age(age)
+                .avatar(user.getAvatar())
+                .realName(user.getRealName())
+                .idNumber(user.getIdNumber())
+                .addresses(userAddress)
+                .contacts(userContacts)
+                .build();
+
+        return userProfileVo;
     }
 
     public User getUserEditableProfile(Long id) {
@@ -108,6 +139,20 @@ public class UserApplication {
                 .loginTime(user.getLoginDate().getTime())
                 .roles(user.getRoleKeys())
                 .build();
+    }
+
+    /**
+     * 根据生日计算年龄
+     * @param birthday 生日
+     * @return 年龄
+     */
+    private Integer calculateAge(Date birthday) {
+        if (birthday == null) {
+            return null;
+        }
+        LocalDate birthDate = birthday.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDate currentDate = LocalDate.now();
+        return Period.between(birthDate, currentDate).getYears();
     }
 
 }

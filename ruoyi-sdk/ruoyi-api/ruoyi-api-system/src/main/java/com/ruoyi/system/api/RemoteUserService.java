@@ -35,7 +35,7 @@ public interface RemoteUserService
     /**
      * 获取用户当前信息byUserId
      */
-    @GetMapping("/info/id/{userId}")
+    @GetMapping("/user/infoById/{userId}")
     R<LoginUser> infoByUserId(@PathVariable("userId") Long userId);
 
     /**

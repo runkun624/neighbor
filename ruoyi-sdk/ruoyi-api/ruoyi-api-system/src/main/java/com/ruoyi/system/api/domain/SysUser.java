@@ -5,7 +5,9 @@ import java.util.Date;
 import java.util.List;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.ruoyi.common.core.utils.ip.IpUtils;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -27,6 +29,8 @@ import com.ruoyi.common.core.xss.Xss;
 @AllArgsConstructor
 @Getter
 @Setter
+@Builder
+@TableName("sys_user")
 public class SysUser extends BaseEntity {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -61,19 +65,25 @@ public class SysUser extends BaseEntity {
     protected String loginIp;
     @Excel(name = "最后登录时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss", type = Type.EXPORT)
     protected Date loginDate;
-
+    protected Date birthday; // 生日
     /**
      * 用户权限
      */
-
+    @TableField(exist = false)
     @Excels({@Excel(name = "部门名称", targetAttr = "deptName", type = Type.EXPORT), @Excel(name = "部门负责人", targetAttr = "leader", type = Type.EXPORT)})
     protected SysDept dept; // 部门对象
     @Excel(name = "部门编号", type = Type.IMPORT)
+    @TableField(exist = false)
     protected Long deptId;
+    @TableField(exist = false)
     protected List<String> roleKeys; // 角色keys
+    @TableField(exist = false)
     protected List<SysRole> roles; // 角色对象
+    @TableField(exist = false)
     protected Long[] roleIds; // 角色id组
+    @TableField(exist = false)
     protected Long[] postIds; // 岗位id组
+    @TableField(exist = false)
     protected Long roleId; // 角色id
 
     public SysUser(Long userId) {

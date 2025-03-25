@@ -12,26 +12,12 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserAddress {
+public class UserAddress extends StandardAddress{
     @TableId
     Long addressId;
     Long userId;
     String userAddress;
-    StandardAddress standardAddress;
     AddressRole urole;
+    Integer isDefault;
 
-    public UserAddress(Long addressId,
-                       Long userId,
-                       String userAddress,
-                       String addressName,
-                       String address,
-                       long latitude,
-                       long longitude,
-                       String urole) {
-        this.addressId = addressId;
-        this.userId = userId;
-        this.userAddress = userAddress;
-        this.standardAddress = new StandardAddress(addressName, address, latitude, longitude);
-        this.urole = AddressRole.valueOf(urole);
-    }
 }

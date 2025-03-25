@@ -19,7 +19,7 @@ public class PhoneController implements IPhoneController {
     public R<String> getPhoneCode(String phone) {
         String code = phoneVerifyService.sendPhoneCode(phone);
         if (code == null) {
-            return R.bad(ApiResponse.PHONE_CODE_NOT_EXPIRED);
+            return R.bad(ApiResponse.PHONE_VERIFY_LIMITED);
         }
         return R.fine(code);
     }
@@ -27,7 +27,7 @@ public class PhoneController implements IPhoneController {
     @Override
     public R<String> checkPhoneCode(PhoneVerifyDto phoneVerifyDto, String apiRequire) {
         if (!phoneVerifyService.checkPhoneCode(phoneVerifyDto.getPhone(), phoneVerifyDto.getAccessToken())) {
-            return R.bad(ApiResponse.PHONE_CODE_WRONG);
+            return R.bad(ApiResponse.INVALID_ACCESS);
         }
         return R.fine(SaTempUtil.createToken(apiRequire, 60000));
     }

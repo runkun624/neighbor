@@ -1,6 +1,7 @@
 package com.deeplove.neighborhelp.userService.domain.entity;
 
-import com.deeplove.community.common.core.type.ContactRole;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.deeplove.community.common.core.type.CRole;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,9 +12,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class UserContact {
-    private long contactId;
-    private long userId;
-    private String contactName;
-    private String contactPhone;
-    private ContactRole contactRole;
+    @TableId
+    private Long contactId;
+    private Long userId;
+    private String Name;
+    private String Phone;
+    private CRole crole;
 }

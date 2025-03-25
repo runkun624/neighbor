@@ -8,6 +8,7 @@ import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
 import com.deeplove.neighborhelp.userService.application.UserApplication;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserRealProfileEditDto;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.community.common.core.response.R;
@@ -22,19 +23,19 @@ public class UserController implements IUserController {
     private UserApplication userApplication;
 
     @Override
-    public R<User> getUserPublicProfile(long userId) {
-        User user = userApplication.getUserPublicProfile(userId);
-        if (user == null) {
-            return R.bad(ApiResponse.USER_NOT_EXIST);
+    public R<UserProfileVo> getUserPublicProfile(long userId) {
+        UserProfileVo userProfileVo = userApplication.getUserPublicProfile(userId);
+        if (userProfileVo == null) {
+            return R.bad(ApiResponse.USER_NOT_FOUND);
         }
-        return R.fine(user);
+        return R.fine(userProfileVo);
     }
 
     @Override
     public R<User> getUserSelfProfile() {
         User user = userApplication.getUserEditableProfile((Long) StpUtil.getLoginId());
         if (user == null) {
-            return R.bad(ApiResponse.USER_NOT_EXIST);
+            return R.bad(ApiResponse.USER_NOT_FOUND);
         }
         return R.fine(user);
     }
@@ -57,7 +58,7 @@ public class UserController implements IUserController {
     @Override
     public R<Object> deleteUser() {
         if(!userApplication.deleteUser((Long) StpUtil.getLoginId())){
-            return R.bad(ApiResponse.USER_NOT_EXIST);
+            return R.bad(ApiResponse.USER_NOT_FOUND);
         }
         return R.fine();
     }
@@ -69,6 +70,6 @@ public class UserController implements IUserController {
 
     private <T extends BaseDto, D> R<Object> handleUpdate(Function<T, D> updateFunc, T dto) {
         if (dto.getUserId() == null) dto.setUserId((Long) StpUtil.getLoginId());
-        return updateFunc.apply(dto) != null ? R.fine() : R.bad(ApiResponse.USER_NOT_EXIST);
+        return updateFunc.apply(dto) != null ? R.fine() : R.bad(ApiResponse.USER_NOT_FOUND);
     }
 }

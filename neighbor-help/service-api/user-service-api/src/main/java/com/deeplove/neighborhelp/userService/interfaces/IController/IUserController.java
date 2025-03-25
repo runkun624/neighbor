@@ -4,6 +4,7 @@ import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserRealProfileEditDto;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.community.common.core.response.R;
 import org.springframework.web.bind.annotation.*;
@@ -24,7 +25,7 @@ public interface IUserController {
      * @return UserBasicVo
      */
     @GetMapping(PUBLIC_API_PREFIX + "/profile/{userId}")
-    R<User> getUserPublicProfile(@PathVariable long userId);
+    R<UserProfileVo> getUserPublicProfile(@PathVariable long userId);
 
     /**
      * 获取用户自己的资料

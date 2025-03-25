@@ -10,6 +10,11 @@ import lombok.NoArgsConstructor;
 public class StandardAddress {
     private String addressName;
     private String address;
-    private long latitude;
-    private long longitude;
+    private String latitude;
+    private String longitude;
+    private String provinceCode;
+    private String cityCode;
+    private String areaCode;
+    private String streetCode;
+    private String villageCode;
 }

@@ -1,21 +1,24 @@
 spring:
-  application:
-    name: user-service
   config:
     import: optional:nacos
-  datasource:
-    url: jdbc:mysql://110.42.109.6:10097/community_db
-    username: root
-    password: 16345125
-    driver-class-name: com.mysql.cj.jdbc.Driver
   sql:
     init:
       platform: mysql
+  datasource:
+    dynamic:
+      primary: master  # 默认主数据源名称
+      datasource:
+        master: # 数据源名称（可自定义）
+          url: jdbc:mysql://101.35.154.45:3306/neighbor_dev?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+          username: neighbor
+          password: Cugcs@2025
+          driver-class-name: com.mysql.cj.jdbc.Driver
   data:
     redis:
       database: 0
-      host: localhost
+      host: 118.89.73.235
       port: 6379
+      password: Cugcs@2025
       timeout: 10s
       lettuce:
         pool:
@@ -31,7 +34,17 @@ spring:
     compatibility-verifier:
       enabled: false
     nacos:
+      discovery:
+        # 服务注册地址
+        server-addr: 1.15.14.41:8848
       config:
+        # 配置中心地址
+        server-addr: 1.15.14.41:8848
+        # 配置文件格式
+        file-extension: yml
+        # 共享配置
+        shared-configs:
+          - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
         import-check:
           enabled: false
 mybatis-plus:
@@ -44,6 +57,8 @@ sa-token:
   is-read-cookie: false
   alone-redis:
     database: 1
-    host: localhost
+    host: 118.89.73.235
     port: 6379
+    password: Cugcs@2025
     timeout: 10s
+#debug: true

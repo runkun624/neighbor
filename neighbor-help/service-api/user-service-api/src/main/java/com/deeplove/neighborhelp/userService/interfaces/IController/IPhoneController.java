@@ -18,7 +18,6 @@ public interface IPhoneController {
      * @param phone 手机号
      * @return code
      */
-    @GetMapping
     R<String> getPhoneCode(@RequestParam String phone);
 
     /**

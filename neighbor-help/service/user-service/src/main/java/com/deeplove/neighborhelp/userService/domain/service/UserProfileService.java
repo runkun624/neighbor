@@ -38,4 +38,5 @@ public class UserProfileService {
         userContactsRepository.saveUserContacts(user.getContacts());
         userContactsRepository.deleteUserContacts(user.getContactIds());
     }
+
 }
