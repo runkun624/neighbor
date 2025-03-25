@@ -7,7 +7,8 @@ import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserRealProfileEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
-import com.deeplove.community.common.core.response.R;
+
+import com.ruoyi.common.core.domain.R;
 import org.springframework.stereotype.Component;
 
 /**

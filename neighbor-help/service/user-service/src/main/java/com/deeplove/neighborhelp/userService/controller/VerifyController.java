@@ -5,18 +5,19 @@ import com.deeplove.neighborhelp.userService.application.VerifyApplication;
 import com.deeplove.neighborhelp.userService.interfaces.IController.IVerifyController;
 import com.deeplove.neighborhelp.userService.interfaces.dto.FacialVerifyDto;
 import com.deeplove.community.common.core.response.ApiResponse;
-import com.deeplove.community.common.core.response.R;
+import com.ruoyi.common.core.domain.R;
 import org.springframework.beans.factory.annotation.Autowired;
+
 
 public class VerifyController implements IVerifyController {
     @Autowired
     private VerifyApplication verifyApplication;
 
     @Override
-    public R<String> checkVerified(FacialVerifyDto facialVerifyDto) {
+    public R<?> checkVerified(FacialVerifyDto facialVerifyDto) {
         if (!verifyApplication.checkVerified(facialVerifyDto)) {
-            return R.bad(ApiResponse.INVALID_ACCESS);
+            return R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
         }
-        return R.fine(SaTempUtil.createToken("verify", 60000));
+        return R.ok(SaTempUtil.createToken("verify", 60000));
     }
 }

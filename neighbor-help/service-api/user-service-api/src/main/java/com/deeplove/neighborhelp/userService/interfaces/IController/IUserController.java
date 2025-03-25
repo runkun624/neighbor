@@ -6,7 +6,8 @@ import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserRealProfileEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
-import com.deeplove.community.common.core.response.R;
+
+import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -25,7 +26,7 @@ public interface IUserController {
      * @return UserBasicVo
      */
     @GetMapping(PUBLIC_API_PREFIX + "/profile/{userId}")
-    R<UserProfileVo> getUserPublicProfile(@PathVariable long userId);
+    R<?> getUserPublicProfile(@PathVariable long userId);
 
     /**
      * 获取用户自己的资料
@@ -33,7 +34,7 @@ public interface IUserController {
      * @return UserBasicVo
      */
     @GetMapping(PUBLIC_API_PREFIX + "/profile")
-    R<User> getUserSelfProfile();
+    R<?> getUserSelfProfile();
 
     /**
      * 修改用户资料

@@ -11,10 +11,9 @@ import com.deeplove.neighborhelp.userService.interfaces.dto.UserRealProfileEditD
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.community.common.core.response.ApiResponse;
-import com.deeplove.community.common.core.response.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
-
+import com.ruoyi.common.core.domain.R;
 import java.util.function.Function;
 
 @RestController
@@ -23,21 +22,25 @@ public class UserController implements IUserController {
     private UserApplication userApplication;
 
     @Override
-    public R<UserProfileVo> getUserPublicProfile(long userId) {
+    public R<?> getUserPublicProfile(long userId) {
         UserProfileVo userProfileVo = userApplication.getUserPublicProfile(userId);
         if (userProfileVo == null) {
-            return R.bad(ApiResponse.USER_NOT_FOUND);
+            return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
         }
-        return R.fine(userProfileVo);
+        return R.ok(userProfileVo);
     }
 
     @Override
-    public R<User> getUserSelfProfile() {
+    public R<?> getUserSelfProfile() {
+        //用户未登录或者token过期都会报错
+        if(!StpUtil.isLogin()){
+            return R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
+        }
         User user = userApplication.getUserEditableProfile((Long) StpUtil.getLoginId());
         if (user == null) {
-            return R.bad(ApiResponse.USER_NOT_FOUND);
+            return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
         }
-        return R.fine(user);
+        return R.ok(user);
     }
 
     @Override
@@ -58,9 +61,9 @@ public class UserController implements IUserController {
     @Override
     public R<Object> deleteUser() {
         if(!userApplication.deleteUser((Long) StpUtil.getLoginId())){
-            return R.bad(ApiResponse.USER_NOT_FOUND);
+            return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
         }
-        return R.fine();
+        return R.ok();
     }
 
     @Override
@@ -70,6 +73,6 @@ public class UserController implements IUserController {
 
     private <T extends BaseDto, D> R<Object> handleUpdate(Function<T, D> updateFunc, T dto) {
         if (dto.getUserId() == null) dto.setUserId((Long) StpUtil.getLoginId());
-        return updateFunc.apply(dto) != null ? R.fine() : R.bad(ApiResponse.USER_NOT_FOUND);
+        return updateFunc.apply(dto) != null ? R.ok() : R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
     }
 }

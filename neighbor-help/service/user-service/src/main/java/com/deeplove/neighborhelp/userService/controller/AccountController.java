@@ -6,8 +6,7 @@ import com.deeplove.neighborhelp.userService.interfaces.IController.IAccountCont
 import com.deeplove.neighborhelp.userService.interfaces.dto.LoginDto;
 import com.deeplove.neighborhelp.userService.application.UserApplication;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
-import com.deeplove.community.common.core.response.ApiResponse;
-import com.deeplove.community.common.core.response.R;
+import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.utils.uuid.IdUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
@@ -29,7 +28,7 @@ public class AccountController implements IAccountController {
         userSysInfoVo.setLogin(true);
         userSysInfoVo.setAuthorization(StpUtil.getTokenValue());
         userSysInfoVo.setAuthorization(IdUtils.randomUUID());
-        return R.fine(userSysInfoVo);
+        return R.ok(userSysInfoVo);
     }
 
     @Override
@@ -43,6 +42,6 @@ public class AccountController implements IAccountController {
     @SaCheckLogin
     public R<String> logout() {
         StpUtil.logout();
-        return R.fine("good bye");
+        return R.ok("good bye");
     }
 }

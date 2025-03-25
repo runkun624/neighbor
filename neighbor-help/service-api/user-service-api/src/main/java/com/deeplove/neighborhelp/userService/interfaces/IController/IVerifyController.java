@@ -1,7 +1,7 @@
 package com.deeplove.neighborhelp.userService.interfaces.IController;
 
 import com.deeplove.neighborhelp.userService.interfaces.dto.FacialVerifyDto;
-import com.deeplove.community.common.core.response.R;
+import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -18,5 +18,5 @@ public interface IVerifyController {
      * @return verifyResult 操作码
      */
     @PostMapping
-    R<String> checkVerified(@RequestBody FacialVerifyDto facialVerifyDto);
+    R<?> checkVerified(@RequestBody FacialVerifyDto facialVerifyDto);
 }
