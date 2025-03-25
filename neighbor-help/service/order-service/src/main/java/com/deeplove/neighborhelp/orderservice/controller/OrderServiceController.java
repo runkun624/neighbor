@@ -2,12 +2,14 @@ package com.deeplove.neighborhelp.orderservice.controller;
 
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
+import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,7 +31,7 @@ public class OrderServiceController {
      * @return
      */
     @GetMapping("/order/direct")
-    R<List<CommunityOrder>> getDirectOrderList(long workerId) {
+    R<List<OrderDetail>> getDirectOrderList(long workerId) {
         if (workerId <= 0) {
             return R.fail("worker id invalid");
         }
@@ -45,7 +47,7 @@ public class OrderServiceController {
      * @return
      */
     @GetMapping("/order/matchgeo")
-    R<List<CommunityOrder>> getNearbyOrderList(long workerId, String centGeoHash, int level) {
+    R<List<OrderDetail>> getNearbyOrderList(long workerId, String centGeoHash, int level) {
         return R.ok(orderService.getNearbyOrderList(centGeoHash, level));
     }
 
@@ -87,4 +89,69 @@ public class OrderServiceController {
         }
         return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
     }
+
+    /**
+     * 此接口需要实现缓存查询
+     *
+     * @param orderIdList
+     * @return
+     */
+    @PostMapping("/order/getbylist")
+    R<List<OrderDetail>> getOrderListByIdList(List<Long> orderIdList) {
+        return R.ok(orderService.getOrderListByIdList(orderIdList));
+    }
+
+    /**
+     * 用户发布定向订单
+     *
+     * @return 返回
+     */
+    @PostMapping("/order/user/{id}")
+    R cancelOrder(@PathVariable Long id) {
+        return R.ok(orderService.cancelOrder(id));
+    }
+
+    /**
+     * 用户发布定向订单
+     *
+     * @param orderDto 输入
+     * @return 返回
+     */
+    @PutMapping("/order/user/{id}/cancel")
+    R getOrderListByIdList(@RequestBody DirectOrderDto orderDto) {
+        return R.ok(orderService.addDirectOrder(orderDto));
+    }
+
+    /**
+     * 邻工查看订单详情
+     *
+     * @return 返回
+     */
+    @GetMapping("/order/worker/{id}")
+    R getOrderListByIdList(@PathVariable Long id) {
+        return R.ok(orderService.getOrderDetailForWorker(id));
+    }
+
+    /**
+     * 邻工开始订单
+     *
+     * @param id
+     * @return
+     */
+    @PutMapping("/order/worker/{id}/start")
+    R workerStartOrder(@PathVariable Long id) {
+        return R.ok(orderService.workerStartOrder(id));
+    }
+
+    /**
+     * 邻工完成订单
+     *
+     * @param id
+     * @return
+     */
+    @PutMapping("/order/worker/{id}/finish")
+    R workerFinishOrder(@PathVariable Long id) {
+        return R.ok(orderService.workerFinishOrder(id));
+    }
+
 }

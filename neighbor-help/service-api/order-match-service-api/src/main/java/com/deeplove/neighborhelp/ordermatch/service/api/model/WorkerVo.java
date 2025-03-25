@@ -20,4 +20,5 @@ public class WorkerVo {
     private String avatar;
     private Double comment;
     private Double[] distance;
+    private String geoHash;
 }

@@ -3,6 +3,7 @@ package com.deeplove.neighborhelp.order.service.api;
 import com.deeplove.neighborhelp.order.service.api.factory.RemoteOrderFallbackFactory;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
+import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import org.springframework.cloud.openfeign.FeignClient;
 import com.deeplove.community.common.core.constant.ServiceNameConstants;
 
@@ -14,7 +15,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-
 
 /**
  * 订单模块提供的远程调用接口
@@ -29,7 +29,7 @@ public interface RemoteOrderService {
      * @return
      */
     @GetMapping("/order/direct")
-    R<List<CommunityOrder>> getDirectOrderList(long workerId);
+    R<List<OrderDetail>> getDirectOrderList(long workerId);
 
     /**
      * 根据用户id获取附近订单，按照距离排序
@@ -40,7 +40,7 @@ public interface RemoteOrderService {
      * @return
      */
     @GetMapping("/order/matchgeo")
-    R<List<CommunityOrder>> getNearbyOrderList(long workerId, String centGeoHash, int level);
+    R<List<OrderDetail>> getNearbyOrderList(long workerId, String centGeoHash, int level);
 
     /**
      * 获取订单所有状态的统计
@@ -53,7 +53,7 @@ public interface RemoteOrderService {
     /**
      * 更新订单信息
      *
-     * @param id
+     * @param userId
      * @param order
      * @return
      */
@@ -68,4 +68,13 @@ public interface RemoteOrderService {
      */
     @PostMapping("/order/user")
     R<Void> sendBroadcastOrder(@RequestBody CommunityOrder order);
+
+    /**
+     * 此接口需要实现缓存查询
+     *
+     * @param orderIdList
+     * @return
+     */
+    @PostMapping("/order/getbylist")
+    R<List<OrderDetail>> getOrderListByIdList(List<Long> orderIdList);
 }

@@ -4,16 +4,20 @@ package com.deeplove.neighborhelp.ordermatchservice.controller;
 import com.deeplove.neighborhelp.ordermatchservice.service.IOrderMatchService;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.CommunityOrderVo;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.MatchWorkerInput;
-import com.deeplove.neighborhelp.ordermatch.service.api.model.MatchWorkerOutput;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.WorkerVo;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.utils.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @Author wangxinran1
@@ -48,9 +52,9 @@ public class OrderMatchController {
      * @return 邻工列表
      */
     @GetMapping("/match/worker/")
-    R<MatchWorkerOutput> getNearbyWorkerList(@RequestParam("level") int level, @RequestParam String centGeoHash,
-                                             @RequestHeader String authorization) {
-        return null;
+    R<Map<String, List<WorkerVo>>> getNearbyWorkerList(@RequestParam("level") int level, @RequestParam String centGeoHash,
+                                                       @RequestHeader String authorization) {
+        return R.ok(orderMatchService.getNearbyWorkerList(level, centGeoHash));
     }
 
     /**
