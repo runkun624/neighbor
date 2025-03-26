@@ -18,4 +18,6 @@ public class UserContact {
     private String Name;
     private String Phone;
     private CRole crole;
+    private Data createTime;
+    private Data updateTime;
 }

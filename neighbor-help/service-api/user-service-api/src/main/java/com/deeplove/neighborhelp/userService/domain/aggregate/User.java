@@ -1,15 +1,14 @@
 package com.deeplove.neighborhelp.userService.domain.aggregate;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.deeplove.neighborhelp.userService.domain.entity.SysRole;
-import com.deeplove.neighborhelp.userService.domain.entity.SysUser;
 import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import com.deeplove.neighborhelp.userService.domain.entity.UserContact;
 import com.deeplove.neighborhelp.userService.domain.enums.Gender;
 import com.deeplove.neighborhelp.userService.domain.enums.UserRole;
 import com.deeplove.neighborhelp.userService.domain.enums.UserStatus;
 import com.ruoyi.common.core.utils.uuid.IdUtils;
-
+import com.ruoyi.system.api.domain.SysRole;
+import com.ruoyi.system.api.domain.SysUser;
 import lombok.*;
 import java.util.ArrayList;
 import java.util.List;

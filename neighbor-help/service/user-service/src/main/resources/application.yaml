@@ -7,9 +7,15 @@ spring:
   datasource:
     dynamic:
       primary: master  # 默认主数据源名称
+      strict: false
       datasource:
         master: # 数据源名称（可自定义）
           url: jdbc:mysql://101.35.154.45:3306/neighbor_dev?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+          username: neighbor
+          password: Cugcs@2025
+          driver-class-name: com.mysql.cj.jdbc.Driver
+        ruoyi:
+          url: jdbc:mysql://101.35.154.45:3306/ry-cloud?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
           username: neighbor
           password: Cugcs@2025
           driver-class-name: com.mysql.cj.jdbc.Driver

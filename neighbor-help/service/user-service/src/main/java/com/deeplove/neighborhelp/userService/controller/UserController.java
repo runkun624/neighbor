@@ -27,6 +27,8 @@ public class UserController implements IUserController {
         if (userProfileVo == null) {
             return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
         }
+        System.out.println(userProfileVo.toString());
+        System.out.println(userId+"sex"+userProfileVo.getSex());
         return R.ok(userProfileVo);
     }
 

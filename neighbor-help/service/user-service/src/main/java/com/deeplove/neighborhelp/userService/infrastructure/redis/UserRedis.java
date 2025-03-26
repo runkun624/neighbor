@@ -60,7 +60,6 @@ public class UserRedis {
     public Map<Object, Object> getUserProfile(Long userId){
         String profileKey=RedisKeyConstants.USER_PROFILE + userId;
         HashOperations<String, Object, Object> hashOps = redisTemplate.opsForHash();
-
         return hashOps.entries(profileKey);
     }
 

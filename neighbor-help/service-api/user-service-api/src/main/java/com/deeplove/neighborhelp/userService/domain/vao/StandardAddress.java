@@ -12,6 +12,7 @@ public class StandardAddress {
     private String address;
     private String latitude;
     private String longitude;
+    private String geohash;
     private String provinceCode;
     private String cityCode;
     private String areaCode;

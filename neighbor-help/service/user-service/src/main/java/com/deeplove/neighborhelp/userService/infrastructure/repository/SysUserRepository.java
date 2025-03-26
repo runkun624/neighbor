@@ -50,7 +50,7 @@ public class SysUserRepository implements ISysUserRepository {
     public User getSysUserById(Long userId) {
         Map<Object,Object> profileMap = userRedis.getUserProfile(userId);
         User user = new User();
-        if(profileMap==null){
+        if(profileMap==null|| profileMap.isEmpty()){
             user = sysUserMapper.selectById(userId);
             return  user;
         }
