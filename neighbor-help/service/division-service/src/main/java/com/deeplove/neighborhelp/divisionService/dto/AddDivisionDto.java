@@ -1,6 +1,5 @@
 package com.deeplove.neighborhelp.divisionService.dto;
 
-import com.deeplove.neighborhelp.divisionService.divisionEnum.DivisionEnum;
 import lombok.Data;
 
 import java.util.List;
