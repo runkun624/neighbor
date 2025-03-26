@@ -17,7 +17,6 @@ import java.sql.Date;
 @Table(name = "division_rule")
 public class DivisionRule {
 
-    //TODO 更换成雪花ID
     @Id
     @GeneratedValue(generator = "snowflake-id")
 //    @GenericGenerator(name = "snowflake-id", strategy = "com.your.package11.SnowflakeIdGenerator")
