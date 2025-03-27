@@ -2,7 +2,6 @@ package com.deeplove.neighborhelp.userService.controller;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
-import com.deeplove.neighborhelp.userService.domain.entity.UserContact;
 import com.deeplove.neighborhelp.userService.domain.service.CheckVerifyService;
 import com.deeplove.neighborhelp.userService.interfaces.IController.IUserController;
 import com.deeplove.neighborhelp.userService.interfaces.dto.BaseDto;

@@ -1,4 +1,5 @@
 package com.deeplove.neighborhelp.userService.domain.aggregate;
+
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
