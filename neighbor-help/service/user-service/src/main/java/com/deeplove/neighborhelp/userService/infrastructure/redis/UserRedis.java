@@ -13,7 +13,6 @@ import java.util.Map;
 
 @Service
 public class UserRedis {
-
     @Autowired
     @Qualifier("stringObjectRedisTemplate")
     RedisTemplate<String,Object> redisTemplate;
