@@ -18,6 +18,7 @@
         <module>order-match-service</module>
         <module>order-service</module>
         <module>division-service</module>
+        <module>collection-service</module>
     </modules>
 
     <properties>

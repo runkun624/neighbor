@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.divisionService.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.deeplove.neighborhelp.divisionService.divisionEnum.DivisionRoleTypeEnum;
 import com.deeplove.neighborhelp.divisionService.dto.AddDivisionDto;
 import com.deeplove.neighborhelp.divisionService.dto.DivisionDto;
 import com.deeplove.neighborhelp.divisionService.dto.DivisionRateDto;
@@ -52,18 +53,20 @@ public class IDivisionRuleServiceImpl extends ServiceImpl<DivisionRuleMapper, Di
     public boolean addDivisionList(AddDivisionDto addDivisionDto) {
         List<DivisionRule> divisionRules = new ArrayList<>();
         double rateTotal = 0;
-        int count = addDivisionDto.getRates().size();
+        int count = addDivisionDto.getRateList().size();
         for (int i = 0; i < count; i++) {
-            DivisionRateDto divisionRateDto = addDivisionDto.getRates().get(i);
-            DivisionRule divisionRule = new DivisionRule();
-            divisionRule.setRate(divisionRateDto.getRate());
-            divisionRule.setName(addDivisionDto.getAreaName()+"分账规则");
-            divisionRule.setAreaCode(addDivisionDto.getAeraCode());
-            divisionRule.setWalletId(divisionRateDto.getWalletId());
-            rateTotal += divisionRateDto.getRate();
+            DivisionRateDto requestDto = addDivisionDto.getRateList().get(i);
+            DivisionRule insertDto = new DivisionRule();
+            insertDto.setRate(requestDto.getRate());
+            insertDto.setName(addDivisionDto.getAreaName() + DivisionRoleTypeEnum.getByCode(requestDto.getRoleType()).getDescription() + "分账规则");
+            insertDto.setAreaCode(addDivisionDto.getAeraCode());
+            insertDto.setWalletId(requestDto.getWalletId());
+            insertDto.setStatus(true);
+            rateTotal += requestDto.getRate();
+            divisionRules.add(insertDto);
         }
-        if (rateTotal != 100.0) {
-            log.error("各分账比例总和必须为100%！");
+        if (rateTotal >= 100.0) {
+            log.error("各分账比例(除去邻工)总和必须小于100%！");
             return false;
         }
         return saveBatch(divisionRules);

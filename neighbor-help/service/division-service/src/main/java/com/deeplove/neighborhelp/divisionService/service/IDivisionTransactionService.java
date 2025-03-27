@@ -6,5 +6,12 @@ import com.deeplove.neighborhelp.divisionService.entity.DivisionTransaction;
 import java.util.List;
 
 public interface IDivisionTransactionService {
+    /**
+     * 添加分账流水表操作
+     *
+     * @param divisionTransactionList
+     * @param userIds
+     * @return
+     */
     boolean addDivisionTransactionList(List<DivisionTransaction> divisionTransactionList, List<String> userIds);
 }
