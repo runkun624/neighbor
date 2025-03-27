@@ -1,37 +1,25 @@
 package com.deeplove.neighborhelp.userService.domain.entity;
 
-import com.deeplove.community.common.core.type.AddressRole;
 import com.deeplove.neighborhelp.userService.domain.vao.StandardAddress;
 import com.baomidou.mybatisplus.annotation.TableId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.util.Date;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserAddress {
+public class UserAddress extends StandardAddress  {
     @TableId
-    Long addressId;
-    Long userId;
-    String userAddress;
-    StandardAddress standardAddress;
-    AddressRole urole;
+    private Long addressId;
+    private Long userId;
+    private String userAddress;
+    private Integer urole;
+    private Integer isDefault;
+    private Date createTime;
+    private Date updateTime;
 
-    public UserAddress(Long addressId,
-                       Long userId,
-                       String userAddress,
-                       String addressName,
-                       String address,
-                       long latitude,
-                       long longitude,
-                       String urole) {
-        this.addressId = addressId;
-        this.userId = userId;
-        this.userAddress = userAddress;
-        this.standardAddress = new StandardAddress(addressName, address, latitude, longitude);
-        this.urole = AddressRole.valueOf(urole);
-    }
 }

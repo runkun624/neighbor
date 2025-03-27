@@ -136,7 +136,8 @@ public class SysUserController  extends BaseController implements ISysUserContro
         return R.ok(sysUserVo);
     }
 
-    @Override
+
+    @GetMapping("/infoById/{userId}")
     public R<LoginUser> infoByUserId(Long userId) {
         SysUser sysUser = userService.selectUserById(userId);
         // 角色集合

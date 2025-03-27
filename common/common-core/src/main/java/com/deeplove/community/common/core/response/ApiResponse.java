@@ -8,24 +8,17 @@ public enum ApiResponse {
     /**
      * 全局响应码
      */
-    SUCCESS(HttpStatus.OK, "00000", "成功"),
+    SUCCESS(HttpStatus.OK, "00000", "响应成功"),
     /**
      * Authentic Service
      */
-    USER_NOT_EXIST(HttpStatus.NOT_FOUND, "10001", "用户不存在"),
-    ROLE_NOT_EXIST(HttpStatus.NOT_FOUND, "10002", "角色不存在"),
-    PERMISSION_NOT_EXIST(HttpStatus.NOT_FOUND, "10003", "权限不存在"),
-    ROLE_DELETED_FAILED(HttpStatus.BAD_REQUEST, "10004", "删除角色失败"),
-    PERMISSION_DELETED_FAILED(HttpStatus.BAD_REQUEST, "10005", "删除权限失败"),
-    PHONE_INVALID(HttpStatus.BAD_REQUEST, "10006", "手机号格式错误"),
-
-    /**
-     * Phone Service
-     */
-    PHONE_CODE_NOT_EXPIRED(HttpStatus.BAD_REQUEST, "20001", "验证码未过期"),
-
-    PHONE_CODE_WRONG(HttpStatus.BAD_REQUEST, "20002", "验证码错误"),
-    VERIFY_FAILED(HttpStatus.BAD_REQUEST, "20003", "验证失败");
+    SYSTEM_ERROR(HttpStatus.NOT_FOUND, "00001", "系统错误"),
+    SMS_FAIL(HttpStatus.NOT_FOUND, "00002", "SMS服务发送错误"),
+    INVALID_ACCESS(HttpStatus.NOT_FOUND, "10000", "凭证无效"),
+    USER_NOT_FOUND(HttpStatus.NOT_FOUND, "20000", "用户未找到"),
+    PHONE_VERIFY_LIMITED(HttpStatus.BAD_REQUEST, "20001", "手机号验证受限"),
+    ACCOUNT_DELETE_UNFINISHED_ORDER(HttpStatus.BAD_REQUEST, "20002", "用户有未完成订单"),
+    ACCOUNT_DELETE_UNWITHDRAW(HttpStatus.BAD_REQUEST, "20003", "用户有未体现余额");
 
     private HttpStatus httpCode;
     private String code;

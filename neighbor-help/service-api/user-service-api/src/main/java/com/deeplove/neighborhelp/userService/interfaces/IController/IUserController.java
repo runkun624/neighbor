@@ -1,11 +1,11 @@
 package com.deeplove.neighborhelp.userService.interfaces.IController;
 
-import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.interfaces.dto.FacialVerifyDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserRealProfileEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
-import com.deeplove.community.common.core.response.R;
+import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -13,18 +13,19 @@ import org.springframework.web.bind.annotation.*;
  *
  * @author wenyuhang
  */
+
 public interface IUserController {
 
     String PUBLIC_API_PREFIX = "/user";
 
     /**
-     * 根据id获取用户介绍信息，隐藏敏感资料，用于普通用户查看其它用户时展示其基本资料
+     * 普通用户查看其它用户的基本资料
      *
      * @param userId Long
      * @return UserBasicVo
      */
     @GetMapping(PUBLIC_API_PREFIX + "/profile/{userId}")
-    R<User> getUserPublicProfile(@PathVariable long userId);
+    R<?> getUserPublicProfile(@PathVariable long userId);
 
     /**
      * 获取用户自己的资料
@@ -32,7 +33,7 @@ public interface IUserController {
      * @return UserBasicVo
      */
     @GetMapping(PUBLIC_API_PREFIX + "/profile")
-    R<User> getUserSelfProfile();
+    R<?> getUserSelfProfile();
 
     /**
      * 修改用户资料
@@ -40,7 +41,7 @@ public interface IUserController {
      * @param userProfileEditDto UserBasicVo
      * @return R
      */
-    @PutMapping(PUBLIC_API_PREFIX + "/profile")
+    @PutMapping(value=PUBLIC_API_PREFIX + "/profile",consumes = "application/json")
     R<Object> updateUserInfo(@RequestBody UserProfileEditDto userProfileEditDto);
 
     /**
@@ -71,4 +72,11 @@ public interface IUserController {
 
     @GetMapping(PUBLIC_API_PREFIX + "/sysinfo/{userId}")
     R<UserSysInfoVo> getSysInfo(@PathVariable Long userId);
+
+    /**
+     * 查询用户是否实名
+     * @return
+     */
+    @GetMapping("verify")
+    R<?> checkVerified();
 }

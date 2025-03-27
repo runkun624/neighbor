@@ -1,29 +1,44 @@
 package com.deeplove.neighborhelp.userService.domain.aggregate;
-
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import com.deeplove.neighborhelp.userService.domain.entity.UserContact;
+import com.deeplove.neighborhelp.userService.domain.enums.Gender;
+import com.deeplove.neighborhelp.userService.domain.enums.UserRole;
+import com.deeplove.neighborhelp.userService.domain.enums.UserStatus;
 import com.ruoyi.common.core.utils.uuid.IdUtils;
+import com.ruoyi.system.api.domain.SysRole;
 import com.ruoyi.system.api.domain.SysUser;
 import lombok.*;
-
 import java.util.ArrayList;
 import java.util.List;
 
 @Getter
 @Setter
-@Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@TableName("sys_user")
 public class User extends SysUser {
 
     /**
      * 用户地址和联系人
      */
-    private List<Long> addressIds = new ArrayList<>();
+    @TableField(exist = false)
+    private List<Long> deletedAddresses = new ArrayList<>();
+    @TableField(exist = false)
     private List<UserAddress> addresses = new ArrayList<>();
-    private List<Long> contactIds = new ArrayList<>();
+    @TableField(exist = false)
+    private List<Long> deletedContacts = new ArrayList<>();
+    @TableField(exist = false)
     private List<UserContact> contacts = new ArrayList<>();
-
+    @TableField(exist = false)
+    protected List<String> roleKeys; // 角色keys
+    @TableField(exist = false)
+    protected List<SysRole> roles; // 角色对象
+    @TableField(exist = false)
+    protected Long[] roleIds; // 角色id组
+    @TableField(exist = false)
+    protected Long roleId; // 角色id
     /**
      * 用户实名资料
      */
@@ -32,21 +47,26 @@ public class User extends SysUser {
     private String idNumber;
 
     public static User register(String phone) {
-        // todo:初始化用户信息，还差角色
         User user = new User();
         user.setUserId(IdUtils.snowflakeId());
         String userName = IdUtils.randomUUID();
         user.setUserName(userName);
-        user.setNickName(userName);
+        user.setNickName("");
         user.setPhonenumber(phone);
-        user.setSex("0");
-        user.setStatus("0");
+        user.setSex(Gender.UNDETERMINED.getCode());
+        user.setStatus(UserStatus.OK.getCode());
+        List<String> roleKeys = new ArrayList<>();
+        roleKeys.add(UserRole.USER.getInfo());
+        user.setRoleKeys(roleKeys);
+        // todo:初始化用户信息，角色id 初始值暂未定 2替代-user
+        user.setRoleId(UserRole.USER.getCode());
         return user;
     }
 
     @Override
     public void login(String loginIp) {
-        super.login(null);
+        // todo: 鉴权管理
+        super.login("");
     }
 
     public void delete() {

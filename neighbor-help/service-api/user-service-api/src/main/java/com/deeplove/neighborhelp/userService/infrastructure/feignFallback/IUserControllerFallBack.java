@@ -5,8 +5,10 @@ import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserCli
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserRealProfileEditDto;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
-import com.deeplove.community.common.core.response.R;
+
+import com.ruoyi.common.core.domain.R;
 import org.springframework.stereotype.Component;
 
 /**
@@ -18,7 +20,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class IUserControllerFallBack implements IUserClient {
     @Override
-    public R<User> getUserPublicProfile(long userId) {
+    public R<?> getUserPublicProfile(long userId) {
         return null;
     }
 
@@ -49,6 +51,11 @@ public class IUserControllerFallBack implements IUserClient {
 
     @Override
     public R<UserSysInfoVo> getSysInfo(Long userId) {
+        return null;
+    }
+
+    @Override
+    public R<?> checkVerified() {
         return null;
     }
 }

@@ -2,12 +2,13 @@ package com.deeplove.neighborhelp.userService.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.stp.StpUtil;
+import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.userService.interfaces.IController.IAccountController;
 import com.deeplove.neighborhelp.userService.interfaces.dto.LoginDto;
 import com.deeplove.neighborhelp.userService.application.UserApplication;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
-import com.deeplove.community.common.core.response.ApiResponse;
-import com.deeplove.community.common.core.response.R;
+import com.ruoyi.common.core.domain.R;
+import com.ruoyi.common.core.utils.uuid.IdUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -23,14 +24,16 @@ public class AccountController implements IAccountController {
                 loginDto.getPhone(),
                 loginDto.getAccessCode()
         );
-        if (userId == null) {
-            return R.bad(ApiResponse.PHONE_INVALID);
+        //手机号或者验证码为空 返回invalid_access
+        if(userId==null){
+            R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
         }
         UserSysInfoVo userSysInfoVo = userApplication.getUserSysInfo(userId);
         StpUtil.login(userId);
         userSysInfoVo.setLogin(true);
         userSysInfoVo.setAuthorization(StpUtil.getTokenValue());
-        return R.fine(userSysInfoVo);
+        userSysInfoVo.setAuthorization(IdUtils.randomUUID());
+        return R.ok(userSysInfoVo);
     }
 
     @Override
@@ -44,6 +47,6 @@ public class AccountController implements IAccountController {
     @SaCheckLogin
     public R<String> logout() {
         StpUtil.logout();
-        return R.fine("good bye");
+        return R.ok("good bye");
     }
 }

@@ -11,4 +11,6 @@ public interface IUserAddressRepository {
     void deleteUserAddresses(List<Long> deletedAddresses);
 
     List<UserAddress> getUserAddressesByUserId(Long id);
+
+    UserAddress getUserAddressesByDeauft(Long userId);
 }

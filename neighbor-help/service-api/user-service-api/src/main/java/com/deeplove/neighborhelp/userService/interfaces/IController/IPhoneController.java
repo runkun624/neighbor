@@ -1,7 +1,7 @@
 package com.deeplove.neighborhelp.userService.interfaces.IController;
 
 import com.deeplove.neighborhelp.userService.interfaces.dto.PhoneVerifyDto;
-import com.deeplove.community.common.core.response.R;
+import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -18,7 +18,6 @@ public interface IPhoneController {
      * @param phone 手机号
      * @return code
      */
-    @GetMapping
     R<String> getPhoneCode(@RequestParam String phone);
 
     /**
