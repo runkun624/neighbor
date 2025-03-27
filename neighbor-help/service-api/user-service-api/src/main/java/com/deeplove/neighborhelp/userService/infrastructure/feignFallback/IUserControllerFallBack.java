@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class IUserControllerFallBack implements IUserClient {
     @Override
-    public R<UserProfileVo> getUserPublicProfile(long userId) {
+    public R<?> getUserPublicProfile(long userId) {
         return null;
     }
 

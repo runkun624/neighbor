@@ -18,7 +18,7 @@ import com.ruoyi.common.core.domain.R;
 @RequestMapping("/account")
 public interface IAccountController {
     /**
-     * 通用登陆接口
+     * 手机号登录注册接口
      *
      * @param loginDto phone, verifyResult
      * @return accessToken
