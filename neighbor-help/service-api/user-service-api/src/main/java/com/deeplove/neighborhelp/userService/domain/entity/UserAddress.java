@@ -21,5 +21,4 @@ public class UserAddress extends StandardAddress  {
     private Integer isDefault;
     private Date createTime;
     private Date updateTime;
-
 }

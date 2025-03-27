@@ -18,7 +18,7 @@ public class R<T> implements Serializable
     /** 失败 */
     public static final int FAIL = Constants.FAIL;
 
-    private int code;
+    private String code;
 
     private String msg;
 
@@ -75,12 +75,12 @@ public class R<T> implements Serializable
 
     public int getCode()
     {
-        return code;
+        return Integer.parseInt(code);
     }
 
     public void setCode(int code)
     {
-        this.code = code;
+        this.code = String.valueOf(code);
     }
 
     public String getMsg()
