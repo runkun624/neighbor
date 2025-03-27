@@ -6,18 +6,19 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.util.Date;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserContact {
+public class UserContact  {
     @TableId
     private Long contactId;
     private Long userId;
-    private String Name;
-    private String Phone;
+    private String name;
+    private String phone;
     private CRole crole;
-    private Data createTime;
-    private Data updateTime;
+    private Date createTime;
+    private Date updateTime;
 }

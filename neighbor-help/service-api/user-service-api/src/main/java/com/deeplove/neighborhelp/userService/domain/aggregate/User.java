@@ -24,11 +24,11 @@ public class User extends SysUser {
      * 用户地址和联系人
      */
     @TableField(exist = false)
-    private List<Long> addressIds = new ArrayList<>();
+    private List<Long> deletedAddresses = new ArrayList<>();
     @TableField(exist = false)
     private List<UserAddress> addresses = new ArrayList<>();
     @TableField(exist = false)
-    private List<Long> contactIds = new ArrayList<>();
+    private List<Long> deletedContacts = new ArrayList<>();
     @TableField(exist = false)
     private List<UserContact> contacts = new ArrayList<>();
     @TableField(exist = false)

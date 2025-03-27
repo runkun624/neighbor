@@ -53,4 +53,9 @@ public class IUserControllerFallBack implements IUserClient {
     public R<UserSysInfoVo> getSysInfo(Long userId) {
         return null;
     }
+
+    @Override
+    public R<?> checkVerified() {
+        return null;
+    }
 }

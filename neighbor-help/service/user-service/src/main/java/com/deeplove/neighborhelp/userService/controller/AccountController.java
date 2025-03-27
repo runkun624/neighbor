@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.userService.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.stp.StpUtil;
+import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.userService.interfaces.IController.IAccountController;
 import com.deeplove.neighborhelp.userService.interfaces.dto.LoginDto;
 import com.deeplove.neighborhelp.userService.application.UserApplication;
@@ -23,6 +24,10 @@ public class AccountController implements IAccountController {
                 loginDto.getPhone(),
                 loginDto.getAccessCode()
         );
+        //手机号或者验证码为空 返回invalid_access
+        if(userId==null){
+            R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
+        }
         UserSysInfoVo userSysInfoVo = userApplication.getUserSysInfo(userId);
         StpUtil.login(userId);
         userSysInfoVo.setLogin(true);

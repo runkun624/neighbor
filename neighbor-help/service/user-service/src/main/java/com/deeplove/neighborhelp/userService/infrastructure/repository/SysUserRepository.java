@@ -11,6 +11,8 @@ import com.ruoyi.system.api.RemoteUserService;
 import com.ruoyi.system.api.model.LoginUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
 import java.util.HashMap;
@@ -52,6 +54,8 @@ public class SysUserRepository implements ISysUserRepository {
         User user = new User();
         if(profileMap==null|| profileMap.isEmpty()){
             user = sysUserMapper.selectById(userId);
+            //向redis缓存用户资料
+            userRedis.updateUserProfile(user);
             return  user;
         }
         user.setUserId((Long)profileMap.get("userId"));
@@ -62,6 +66,7 @@ public class SysUserRepository implements ISysUserRepository {
         return user;
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
     @Override
     public boolean updateOnly(User user) {
         return sysUserMapper.updateById(user) != 0;

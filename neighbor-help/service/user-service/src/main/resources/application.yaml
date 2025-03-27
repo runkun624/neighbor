@@ -14,11 +14,33 @@ spring:
           username: neighbor
           password: Cugcs@2025
           driver-class-name: com.mysql.cj.jdbc.Driver
+          # 明确指定 HikariCP 配置
+          hikari:
+              connection-timeout: 30000                 # 连接超时时间（默认 30s）
+              max-lifetime: 1800000                     # 单连接最大存活时间 < MySQL的wait_timeout（建议 1800s）
+              keepalive-time: 30000                     # 间隔 30s 触发保活检测
+              validation-timeout: 5000                  # 连接有效性检测超时时间
+              idle-timeout: 600000                      # 空闲连接超时时间（<= max-lifetime）
+              max-pool-size: 20                         # 连接池最大连接数
+              min-idle: 5                               # 最小空闲连接数
+              connection-test-query: SELECT 1           # 验证查询语句
+              leak-detection-threshold: 10000           # 连接泄漏检测阈值（10s）
         ruoyi:
           url: jdbc:mysql://101.35.154.45:3306/ry-cloud?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
           username: neighbor
           password: Cugcs@2025
           driver-class-name: com.mysql.cj.jdbc.Driver
+          # 明确指定 HikariCP 配置
+          hikari:
+            connection-timeout: 30000                 # 连接超时时间（默认 30s）
+            max-lifetime: 1800000                     # 单连接最大存活时间 < MySQL的wait_timeout（建议 1800s）
+            keepalive-time: 30000                     # 间隔 30s 触发保活检测
+            validation-timeout: 5000                  # 连接有效性检测超时时间
+            idle-timeout: 600000                      # 空闲连接超时时间（<= max-lifetime）
+            max-pool-size: 20                         # 连接池最大连接数
+            min-idle: 5                               # 最小空闲连接数
+            connection-test-query: SELECT 1           # 验证查询语句
+            leak-detection-threshold: 10000           # 连接泄漏检测阈值（10s）
   data:
     redis:
       database: 0

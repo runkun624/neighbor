@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.userService.infrastructure.repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.deeplove.neighborhelp.userService.domain.IRepository.IUserAddressRepository;
+import com.deeplove.neighborhelp.userService.domain.constant.AddressStateConstants;
 import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import com.deeplove.neighborhelp.userService.infrastructure.mapper.UserAddressMapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -41,7 +42,8 @@ public class UserAddressRepository implements IUserAddressRepository {
     @Override
     public UserAddress getUserAddressesByDeauft(Long userId){
         LambdaQueryWrapper<UserAddress> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-        lambdaQueryWrapper.eq(UserAddress::getIsDefault, userId);
+        lambdaQueryWrapper.eq(UserAddress::getUserId, userId)
+                          .eq(UserAddress::getIsDefault, AddressStateConstants.DEFAULT_ADDRESS);
         return userAddressMapper.selectOne(lambdaQueryWrapper);
 
     }

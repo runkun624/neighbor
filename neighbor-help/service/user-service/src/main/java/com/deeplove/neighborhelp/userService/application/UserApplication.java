@@ -15,6 +15,7 @@ import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.community.common.core.utils.GenericConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.Period;
@@ -41,12 +42,10 @@ public class UserApplication {
         if (phone == null || accessCode == null) {
             return null;
         }
-
         // 检查手机号和验证码
         if(!phoneVerifyService.checkPhoneCode(phone,accessCode)) {
             return null;
         }
-
         // 获取或新建用户
         User user = sysUserRepository.getSysUserByPhone(phone);
         if (user == null) {
@@ -60,7 +59,7 @@ public class UserApplication {
     }
 
     /**
-     * 获取用户资料
+     * 获取其他用户的个人资料
      * @param userId
      * @return
      */
@@ -89,6 +88,11 @@ public class UserApplication {
         return userProfileVo;
     }
 
+    /**
+     * 获取用户自己的个人资料
+     * @param id
+     * @return
+     */
     public User getUserEditableProfile(Long id) {
         User user = sysUserRepository.getSysUserById(id);
         if (user == null) {
@@ -126,8 +130,13 @@ public class UserApplication {
         return user;
     }
 
+    /**
+     * 更新用户表信息
+     * @param dto
+     * @return
+     * @param <T>
+     */
     public <T extends BaseDto> User updateUserProfile(T dto) {
-        if (dto.getUserId() == null) return null;
         User user = GenericConverter.of(User.class).convert(dto);
         return sysUserRepository.updateOnly(user) ? user : null;
     }
