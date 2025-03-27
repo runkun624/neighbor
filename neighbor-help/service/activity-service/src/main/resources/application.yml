@@ -1,0 +1,53 @@
+spring:
+    application:
+        name: activity-service
+    datasource:
+        dynamic:
+            primary: master # 明确主数据源名称
+            datasource:
+                master: # 主数据源配置
+                    driver-class-name: com.mysql.cj.jdbc.Driver
+                    url: jdbc:mysql://localhost:3306/neighbor?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+                    username: root
+                    password: root
+    cloud:
+        compatibility-verifier:
+            enabled: false
+        nacos:
+            discovery:
+                # 服务注册地址
+                server-addr: 127.0.0.1:8848
+            config:
+                # 配置中心地址
+                server-addr: 127.0.0.1:8848
+                # 配置文件格式
+                file-extension: yml
+                # 共享配置
+                shared-configs:
+                    - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+                import-check:
+                    enabled: false
+mybatis-plus:
+    mapper-locations: classpath*:/mapper/**/*.xml  # XML 文件路径
+    type-aliases-package: com.deeplove.neighborhelp.activityService.domain.*  # 实体类包路径
+    configuration:
+        map-underscore-to-camel-case: true # 自动驼峰转换
+        jdbc-type-for-null: null
+        log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 显示SQL日志（开发环境）
+    global-config:
+        db-config:
+            id-type: ASSIGN_ID # 雪花算法生成ID
+#sa-token:
+#    alone-redis:
+#        # 必须开启配置才会生效
+#        enable: false
+#        # Redis数据库索引（默认0）
+#        database: 0
+#        # Redis服务器地址
+#        host: 127.0.0.1
+#        # Redis服务器连接端口
+#        port: 6379
+#        # Redis服务器连接密码（默认为空）
+#        password:
+#        # 连接超时时间（单位：毫秒）
+#        timeout: 3000

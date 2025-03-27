@@ -6,7 +6,6 @@ import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
 import com.deeplove.neighborhlep.balanceService.interfaces.IController.IWalletUserController;
 import com.deeplove.neighborhlep.balanceService.interfaces.vo.BalanceVo;
 import com.deeplove.community.common.core.response.ApiResponse;
-import com.deeplove.community.common.core.response.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 

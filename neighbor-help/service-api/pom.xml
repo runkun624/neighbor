@@ -17,6 +17,7 @@
         <module>balance-service-api</module>
         <module>order-service-api</module>
         <module>order-match-service-api</module>
+        <module>activity-service-api</module>
     </modules>
 
     <artifactId>service-api</artifactId>

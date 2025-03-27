@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.3.5</version>
+        <version>3.4.0</version>
     </parent>
 
     <modelVersion>4.0.0</modelVersion>
@@ -186,11 +186,11 @@
                 <version>${spring-cloud.gateway}</version>
             </dependency>
             <!-- Sa-Token 整合 Redis （使用 jdk 默认序列化方式，正式环境下使用） -->
-            <dependency>
+            <!--<dependency>
                 <groupId>cn.dev33</groupId>
                 <artifactId>sa-token-redis</artifactId>
                 <version>${satoken.version}</version>
-            </dependency>
+            </dependency>-->
             <!-- springboot web -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>

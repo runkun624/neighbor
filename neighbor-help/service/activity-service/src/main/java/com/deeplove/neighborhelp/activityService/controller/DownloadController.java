@@ -1,0 +1,52 @@
+package com.deeplove.neighborhelp.activityService.controller;
+
+import com.deeplove.community.common.core.response.ApiResponse;
+import com.deeplove.neighborhelp.activityService.interfaces.IController.IDownloadController;
+import com.ruoyi.common.core.domain.R;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * @author 邹璞
+ * @className DownloadController
+ * @description
+ * @date 2025/3/28 上午12:52
+ * @Version 1.0
+ */
+@RestController
+public class DownloadController implements IDownloadController {
+	@Override
+	public ResponseEntity<?> downloadFile(Long activityId, String type) {
+		try {
+			byte[] excelBytes = downloadService.generateExcelFile(activityId, type);
+			String fileName = getFileNameByType(type);
+
+			// 成功响应：直接返回二进制流
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+			headers.setContentDisposition(ContentDisposition.attachment()
+					.filename(URLEncoder.encode(fileName, StandardCharsets.UTF_8))
+					.build());
+			return new ResponseEntity<>(excelBytes, headers, HttpStatus.OK);
+
+		}catch (Exception e) {
+			// 系统错误
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.contentType(MediaType.APPLICATION_JSON)
+					.body(R.fail(ApiResponse.FILE_FAILED.getCode(), ApiResponse.FILE_FAILED.getMsg()));
+		}
+	}
+	private String getFileNameByType(String type) {
+		// 根据type生成文件名逻辑（示例）
+		return "activity_" + type + "_" + System.currentTimeMillis() + ".xlsx";
+	}
+
+
+}

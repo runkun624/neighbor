@@ -1,0 +1,76 @@
+package com.deeplove.neighborhelp.activityService.service;
+
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.deeplove.neighborhelp.activityService.domain.dto.ActivityDto;
+import com.deeplove.neighborhelp.activityService.domain.dto.ReportDto;
+import com.deeplove.neighborhelp.activityService.domain.po.Activity;
+import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
+import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
+import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
+import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
+
+import java.io.File;
+
+/**
+ * @author 邹璞
+ * @className IActivityService
+ * @description 活动管理的公共接口以及社区特有接口  服务类
+ * @date 2025/3/26 上午12:38
+ * @Version 1.0
+ */
+public interface IActivityService extends IService<Activity> {
+
+    /**
+     * 获取活动详情
+     * @param activityId 活动ID
+     * @return ActivityDetailVo 活动详情
+     */
+    ActivityDetailVo getActivityDetail(Long activityId);
+
+    /**
+     *  获取活动简报信息
+     * @param activityId
+     * @return
+     */
+    ActivityReportVo getActivityReport(Long activityId);
+
+    /**
+     * 发布活动
+     *
+     * @param activityDto
+     * @return
+     */
+    String publishActivity(ActivityDto activityDto);
+
+    /**
+     * 上传简报
+     * @param reportDto
+     * @param activityId
+     * @return
+     */
+
+	ReportVo publishReport(ReportDto reportDto, Long activityId);
+
+    /**
+     * 查看活动评价详情
+     * @param activityId
+     * @return
+     */
+    CommentVo getActivityComments(Long activityId);
+
+    /**
+     * 开始活动
+     * @param activityId
+     * @return
+     */
+	String startActivity(Long activityId);
+
+    /**
+     * 结束活动
+     * @param activityId
+     * @return
+     */
+    String endActivity(Long activityId);
+
+
+}
