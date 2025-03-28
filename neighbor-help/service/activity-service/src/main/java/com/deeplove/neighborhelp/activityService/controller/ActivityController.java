@@ -53,7 +53,7 @@ public class ActivityController implements IActivityController {
     @Override
     public R<String> publishActivity(ActivityDto activityDto) {
         String activityId = activityService.publishActivity(activityDto);
-        if(StringUtils.isEmpty(activityId)){
+        if(activityId==null){
             return R.fail(ApiResponse.PUBLISH_ACTIVITY_FAILED.getCode(), ApiResponse.PUBLISH_ACTIVITY_FAILED.getMsg());
         }
         return R.ok(activityId);

@@ -1,3 +1,6 @@
+# Tomcat
+server:
+    port: 8081
 spring:
     application:
         name: activity-service
@@ -7,9 +10,9 @@ spring:
             datasource:
                 master: # 主数据源配置
                     driver-class-name: com.mysql.cj.jdbc.Driver
-                    url: jdbc:mysql://localhost:3306/neighbor?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-                    username: root
-                    password: root
+                    url: jdbc:mysql://101.35.154.45:3306/neighbor_dev?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+                    username: neighbor
+                    password: Cugcs@2025
     cloud:
         compatibility-verifier:
             enabled: false

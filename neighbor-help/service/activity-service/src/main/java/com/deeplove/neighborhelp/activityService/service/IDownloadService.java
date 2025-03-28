@@ -11,4 +11,11 @@ import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
  * @Version 1.0
  */
 public interface IDownloadService extends IService<ActivityUser> {
+	/**
+	 * 生成Excel文件
+	 * @param activityId
+	 * @param type
+	 * @return
+	 */
+	byte[] generateExcelFile(Long activityId, String type);
 }

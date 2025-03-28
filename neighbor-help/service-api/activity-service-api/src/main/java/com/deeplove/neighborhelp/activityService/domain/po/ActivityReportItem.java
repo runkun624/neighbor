@@ -37,7 +37,7 @@ public class ActivityReportItem implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @ApiModelProperty(value = "简报ID")
-    @TableId(value = "id", type = IdType.ASSIGN_UUID)
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
 
     @ApiModelProperty(value = "关联活动ID")

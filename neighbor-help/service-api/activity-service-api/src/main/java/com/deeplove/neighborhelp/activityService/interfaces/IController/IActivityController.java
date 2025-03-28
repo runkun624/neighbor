@@ -35,7 +35,7 @@ public interface IActivityController {
 
 	/**
 	 * 获取活动详情
-	 *
+	 * 除用户身份、登录token外接口测试成功
 	 * @param activityId 活动ID
 	 * @return R<ActivityDetailVo> R统一包装、活动详情Vo
 	 */
@@ -44,7 +44,7 @@ public interface IActivityController {
 
 	/**
 	 * 获取活动简报详情
-	 *
+	 * 除数据外接口测试成功
 	 * @param activityId
 	 * @return
 	 */
@@ -53,7 +53,7 @@ public interface IActivityController {
 
 	/**
 	 * 发布活动
-	 *
+	 * 除用户身份、登录token外接口测试成功
 	 * @param activityDto
 	 * @return
 	 */
@@ -62,6 +62,7 @@ public interface IActivityController {
 
     /**
      * 发布活动简报
+     * 接口测试结束
      * @param reportDto
      * @param activityId
      * @return
@@ -70,6 +71,7 @@ public interface IActivityController {
 	R<ReportVo> publishReport(@RequestBody ReportDto reportDto, @RequestParam("activityId") Long activityId);
 	/**
 	 * 查询活动评价详情
+	 * 设计多个库的表联合查询，接口测试失败
 	 * @param activityId 活动ID
 	 * @return 评价详情数据
 	 */
@@ -77,6 +79,7 @@ public interface IActivityController {
 	R<CommentVo> getActivityComments(@RequestParam("activityId") Long activityId);
 	/**
 	 * 社区组织开始活动
+	 * 接口测试完成
 	 * @param activityId 活动ID
 	 * @return 操作结果
 	 */
@@ -85,6 +88,7 @@ public interface IActivityController {
 
 	/**
 	 * 社区组织结束活动
+	 * 接口测试完成
 	 * @param activityId 活动ID
 	 * @return 操作结果
 	 */

@@ -41,6 +41,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 		// 获取用户身份，查询...表
 		//TODO 获取用户身份，查询...表，暂定为自定义
 		String userRole = UserRole.USER;
+
 		Long roleId = 1L;
 		activityUser.setRoleId(roleId);
 		activityUser.setRoleName(userRole);

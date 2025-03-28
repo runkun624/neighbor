@@ -2,7 +2,9 @@ package com.deeplove.neighborhelp.activityService.controller;
 
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.activityService.interfaces.IController.IDownloadController;
+import com.deeplove.neighborhelp.activityService.service.IDownloadService;
 import com.ruoyi.common.core.domain.R;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -22,11 +24,13 @@ import java.nio.charset.StandardCharsets;
  */
 @RestController
 public class DownloadController implements IDownloadController {
+	@Autowired
+	private IDownloadService downloadService;
 	@Override
 	public ResponseEntity<?> downloadFile(Long activityId, String type) {
 		try {
 			byte[] excelBytes = downloadService.generateExcelFile(activityId, type);
-			String fileName = getFileNameByType(type);
+			String fileName = getFileNameByTime();
 
 			// 成功响应：直接返回二进制流
 			HttpHeaders headers = new HttpHeaders();
@@ -43,9 +47,9 @@ public class DownloadController implements IDownloadController {
 					.body(R.fail(ApiResponse.FILE_FAILED.getCode(), ApiResponse.FILE_FAILED.getMsg()));
 		}
 	}
-	private String getFileNameByType(String type) {
-		// 根据type生成文件名逻辑（示例）
-		return "activity_" + type + "_" + System.currentTimeMillis() + ".xlsx";
+	private String getFileNameByTime() {
+		// 根据时间戳生成文件名逻辑（示例）
+		return "activity_" +  System.currentTimeMillis() + ".xlsx";
 	}
 
 

@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.activityService.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.deeplove.neighborhelp.activityService.domain.dto.ActivityDto;
@@ -94,24 +95,23 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
     @Override
     public ActivityReportVo getActivityReport(Long activityId) {
         ActivityReportVo activityReportVo = new ActivityReportVo();
-
-
         // 根据activiId获取活动详情
         Activity activity = baseMapper.selectById(activityId);
         //将activity 赋值给activityReportVo（无已报名字段）
         BeanUtils.copyProperties(activity,activityReportVo);
+        //处理活动id和activityId字段名不同问题
+        activityReportVo.setActivityId(activity.getId());
         //处理时间复制问题
         activityReportVo.setStartTime(activity.getStartTime().toString());
         //不处于已结束状态的活动其endtime字段为null，转换为空字符串
         activityReportVo.setEndTime(ConvertUtils.safeToString(activity.getEndTime()));
         //获取活动用时字段
         if(activity.getEndTime() != null){
-            activityReportVo.setUsedTime(Math.toIntExact(Duration.between(activity.getEndTime(), activity.getStartTime()).toHours()));
+            activityReportVo.setUsedTime(Math.toIntExact(Duration.between(activity.getStartTime(),activity.getEndTime()).toHours()));
         }else{
             //当前系统时间-开始时间
-            activityReportVo.setUsedTime(Math.toIntExact(Duration.between(LocalDateTime.now(), activity.getStartTime()).toHours()));
+            activityReportVo.setUsedTime(Math.toIntExact(Duration.between(activity.getStartTime(),LocalDateTime.now()).toHours()));
         }
-
         // 获取已报名人数字段
         activityReportVo.setSigApplicants(Math.toIntExact(activityUserMapper.selectCount(
                 Wrappers.<ActivityUser>lambdaQuery()
@@ -152,8 +152,11 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         // 获取好评率字段
         activityReportVo.setPositiveRating(calculatePositiveRating(activityId));
         // 获取参与率字段
-        activityReportVo.setParticipationRate((double) (activityReportVo.getAttApplicants() / activityReportVo.getSigApplicants() * 100));
-
+        if(activityReportVo.getSigApplicants() == 0) {
+            activityReportVo.setParticipationRate(0.0);
+        } else {
+            activityReportVo.setParticipationRate((double) (activityReportVo.getAttApplicants() / activityReportVo.getSigApplicants() * 100));
+        }
         //获取简报列表
         LambdaQueryWrapper<ActivityReportItem> wrapper = new LambdaQueryWrapper<>();
         wrapper.select(
@@ -184,21 +187,22 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 
     @Override
     public String publishActivity(ActivityDto activityDto) {
-        //实现发布活动业务需求
+        // 实现发布活动业务需求
         // 1. 创建活动实体
         Activity activity = new Activity();
-
-        // 2. 复制基础字段（使用 BeanUtils 或手动映射）
+        // 2. 复制基础字段
         BeanUtils.copyProperties(activityDto, activity);
-
         // 3. 补充系统字段
         activity.setStatus("published"); // 活动状态
         activity.setEndTime(null);
         activity.setCreateTime(LocalDateTime.now());
         activity.setUpdateTime(LocalDateTime.now());
+        //补充签到二维码url
+        //TODO 目前这个字段无用
+        activity.setQrcode("http");
         //TODO userid暂定为5
         activity.setCreatedUserid(5L);
-        //activity.setCreatedUserid((Long) StpUtil.getLoginId()); // 获取当前登录用户（社区账号）ID
+        activity.setCreatedUserid((Long) StpUtil.getLoginId()); // 获取当前登录用户（社区账号）ID
 
         // 4. 插入数据库
         try {
@@ -207,9 +211,11 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
                 return String.valueOf(activity.getId());
             }
         } catch (Exception e) {
-            log.error("活动创建失败");
+            //打印activity中的数据
+            log.error(activity.toString());
+            log.error("活动创建失败",e);
         }
-//TODO 实现异步删除OSS数据
+        //TODO 实现异步删除OSS数据
         // 6. 失败处理 - 异步清理 OSS 数据
         asyncDeleteOssData(activityDto.getPicture());
 
@@ -254,9 +260,10 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
                 return reportVo;
             }
         } catch (Exception e) {
-            log.error("简报发布失败");
+            //log.error("简报发布失败",e);
+            e.printStackTrace();
         }
-//TODO 实现异步删除OSS数据
+        //TODO 实现异步删除OSS数据
         // 失败时清理OSS数据（同步删除）
         deleteAttachmentsFromOSS(attachments);
         return null;
