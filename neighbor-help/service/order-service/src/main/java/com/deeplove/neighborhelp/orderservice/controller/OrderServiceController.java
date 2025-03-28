@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.orderservice.controller;
 
+import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
@@ -69,7 +70,6 @@ public class OrderServiceController {
         if(orderService.updateOrderDetail(userId, order)) {
             return R.ok();
         }
-        //todo code msg--更新失败
-        return R.fail(0x30003,"订单已被邻工接取");
+        return R.fail(ApiResponse.ORDER_ACCEPTED.getCode(),ApiResponse.ORDER_ACCEPTED.getMsg());
     }
 }

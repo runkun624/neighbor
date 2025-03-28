@@ -13,10 +13,10 @@ public class R<T> implements Serializable
     private static final long serialVersionUID = 1L;
 
     /** 成功 */
-    public static final int SUCCESS = Constants.SUCCESS;
+    public static final String SUCCESS = String.valueOf(Constants.SUCCESS);
 
     /** 失败 */
-    public static final int FAIL = Constants.FAIL;
+    public static final String FAIL = String.valueOf(Constants.FAIL);
 
     private String code;
 
@@ -61,10 +61,13 @@ public class R<T> implements Serializable
 
     public static <T> R<T> fail(int code, String msg)
     {
-        return restResult(null, code, msg);
+        return restResult(null, String.valueOf(code), msg);
     }
-
-    private static <T> R<T> restResult(T data, int code, String msg)
+    public static <T> R<T> fail(String code, String msg)
+    {
+        return restResult(null, String.valueOf(code), msg);
+    }
+    private static <T> R<T> restResult(T data, String code, String msg)
     {
         R<T> apiResult = new R<>();
         apiResult.setCode(code);
@@ -78,7 +81,7 @@ public class R<T> implements Serializable
         return Integer.parseInt(code);
     }
 
-    public void setCode(int code)
+    public void setCode(String code)
     {
         this.code = String.valueOf(code);
     }
@@ -110,6 +113,6 @@ public class R<T> implements Serializable
 
     public static <T> Boolean isSuccess(R<T> ret)
     {
-        return R.SUCCESS == ret.getCode();
+        return Integer.parseInt(R.SUCCESS) == ret.getCode();
     }
 }

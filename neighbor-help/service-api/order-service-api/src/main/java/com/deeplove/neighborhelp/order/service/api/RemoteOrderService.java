@@ -9,7 +9,11 @@ import com.deeplove.community.common.core.constant.ServiceNameConstants;
 import java.util.List;
 
 import com.ruoyi.common.core.domain.R;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
 
 /**
  * 订单模块提供的远程调用接口

@@ -56,18 +56,24 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     public OrderStatusStats getOrderStatusStats() {
-        Long userId = (Long) StpUtil.getLoginId();
-        return orderMapper.selectOrderStatusStats(userId);
+        if(!(StpUtil.getLoginId() instanceof Long userId)){
+            return new OrderStatusStats();
+        }
+        OrderStatusStats stats = orderMapper.selectOrderStatusStats(userId);
+        if (stats == null) {
+            return new OrderStatusStats();
+        }
+        return stats;
     }
 
     @Override
     @Transactional
     public Boolean updateOrderDetail(Long orderId, CommunityOrder order) {
         CommunityOrder orderDetail = orderMapper.selectById(orderId);
-        if(orderDetail.getOrderStatus()==1){
+        if(orderDetail.getOrderStatus()==OrderStatus.PUBLISHED.getStatus()){
             order.setUserId(orderId);
             int rows = orderMapper.updateById(order);
-            String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY,orderId);
+            String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT,orderId);
             redisTemplate.opsForValue().set(key, orderDetail);
             return rows != 0;
         }
