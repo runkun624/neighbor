@@ -29,20 +29,15 @@ public enum ApiResponse {
     COMMENT_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000C", "点评失败"),
     DUPLICATE_SUGGESTION(HttpStatus.INTERNAL_SERVER_ERROR, "0D000F", "用户重复建议"),
     SUGGEST_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000D", "提交建议失败"),
-    FILE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000E", "文件下载失败");
+    FILE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000E", "文件下载失败"),
 
 
 
 
 
-    SYSTEM_ERROR(HttpStatus.NOT_FOUND, "000001", "系统错误"),
-    SMS_FAIL(HttpStatus.NOT_FOUND, "000002", "SMS服务发送错误"),
-    INVAILD_PARAMETER(HttpStatus.NOT_FOUND, "000003", "参数不合法"),
-    INVALID_ACCESS(HttpStatus.NOT_FOUND, "010000", "凭证无效"),
-    USER_NOT_FOUND(HttpStatus.NOT_FOUND, "020000", "用户未找到"),
-    PHONE_VERIFY_LIMITED(HttpStatus.BAD_REQUEST, "020001", "手机号验证码达到限制"),
-    ACCOUNT_DELETE_UNFINISHED_ORDER(HttpStatus.BAD_REQUEST, "020002", "用户有未完成订单"),
-    ACCOUNT_DELETE_UNWITHDRAW(HttpStatus.BAD_REQUEST, "020003", "用户有未体现余额");
+
+    INVAILD_PARAMETER(HttpStatus.NOT_FOUND, "000003", "参数不合法");
+
 
     private HttpStatus httpCode;
     private String code;
