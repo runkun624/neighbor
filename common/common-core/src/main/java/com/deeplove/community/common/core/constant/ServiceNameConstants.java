@@ -14,4 +14,12 @@ public class ServiceNameConstants {
      * 订单匹配服务的serviceid
      */
     public static final String ORDER_MATCH_SERVICE = "order-match-service";
+
+    /**
+     * 腾讯IM聊天服务的serviceid
+     */
+    public static final String CHATROOM_SERVICE = "chatroom-service";
+
+
+
 }
