@@ -5,10 +5,9 @@ import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Table;
 import lombok.Data;
-import org.hibernate.annotations.GenericGenerator;
 import org.springframework.data.annotation.Id;
 
-import java.sql.Date;
+import java.time.LocalDateTime;
 
 /**
  * 分账规则实体类
@@ -34,11 +33,11 @@ public class DivisionRule {
     @Column(name = "area_code")
     private Long areaCode;
 
-    @Column(name = "insert_time")
-    private Date insertTime;
+    @Column(name = "create_time")
+    private LocalDateTime createTime;
 
     @Column(name = "update_time")
-    private Date updateTime;
+    private LocalDateTime updateTime;
 
     /**
      * 当前分账规则是否生效的状态，true表示生效，false表示不生效
