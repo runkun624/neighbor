@@ -1,5 +1,8 @@
-package com.deeplove.neighborhelp.divisionService.dto;
+package com.deeplove.neighborhelp.divisionService.domain.vao;
 
+import lombok.Data;
+
+@Data
 public class UpdateDivisionRuleDto {
     /**
      * 邻工的walletId

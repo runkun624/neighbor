@@ -1,4 +1,4 @@
-package com.deeplove.neighborhelp.divisionService.entity;
+package com.deeplove.neighborhelp.divisionService.domain.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
