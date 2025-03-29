@@ -2,4 +2,60 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.deeplove.neighborhelp.activityService.mapper.ActivityMapper">
 
+    <select id="selectCreateActivities"
+            resultType="com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief">
+        SELECT a.id                             AS activityId,
+               a.title,
+               SUBSTRING(a.description, 1, 100) AS description,
+               a.start_time                     AS startTime,
+               a.location,
+               a.status,
+               true                             AS signed,
+               COUNT(DISTINCT au.user_id)       AS registerAmount
+        FROM activity a
+                 LEFT JOIN activity_user au ON a.id = au.activity_id
+        WHERE a.created_userid = #{userId}
+                <if test='status != null'>
+                    AND a.status = #{status}
+                </if>
+        GROUP BY a.id, a.title, a.description, a.start_time, a.location
+        ORDER BY a.start_time DESC
+    </select>
+    <select id="selectSquareActivities"
+            resultType="com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief">
+        SELECT a.id                               AS activityId,
+               a.title,
+               SUBSTRING(a.description, 1, 100)   AS description,
+               COUNT(DISTINCT au.user_id)         AS registerAmount,
+               a.start_time                       AS startTime,
+               a.location,
+               a.status,
+               (SELECT COUNT(*)
+                FROM activity_user au_sub
+                WHERE au_sub.activity_id = a.id
+                  AND au_sub.user_id = #{userId}) AS signed
+        FROM activity a
+                 LEFT JOIN activity_user au ON a.id = au.activity_id
+        WHERE a.status = #{status}
+          AND a.village_code = #{villageCode}
+        GROUP BY a.id, a.title, a.description, a.start_time, a.location
+        ORDER BY a.start_time DESC
+    </select>
+    <select id="selectMyActivities"
+            resultType="com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief">
+        SELECT a.id                             AS activityId,
+               a.title,
+               SUBSTRING(a.description, 1, 100) AS description,
+               a.start_time                     AS startTime,
+               a.location,
+               COUNT(DISTINCT au_all.user_id)   AS registerAmount,
+               true                                AS signed
+        FROM activity a
+                 LEFT JOIN activity_user au_all ON a.id = au_all.activity_id
+                 INNER JOIN activity_user au_user ON a.id = au_user.activity_id AND au_user.user_id = #{userId}
+        WHERE a.status = #{status}
+        GROUP BY a.id, a.title, a.description, a.start_time, a.location
+        ORDER BY a.start_time DESC
+
+    </select>
 </mapper>

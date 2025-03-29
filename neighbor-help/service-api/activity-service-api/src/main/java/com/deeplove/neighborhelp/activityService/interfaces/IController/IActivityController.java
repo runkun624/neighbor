@@ -3,13 +3,10 @@ package com.deeplove.neighborhelp.activityService.interfaces.IController;
 import com.deeplove.neighborhelp.activityService.domain.dto.ActivityDto;
 import com.deeplove.neighborhelp.activityService.domain.dto.ReportDto;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
+import com.deeplove.neighborhelp.activityService.domain.vo.ActivityListVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
-
-import org.springframework.core.io.Resource;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,8 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.core.domain.R;
-
-import java.util.Map;
 
 /**
  * @author 邹璞
@@ -95,6 +90,17 @@ public interface IActivityController {
 	@PutMapping("/end")
 	R<String> endActivity(@RequestParam("activityId") Long activityId);
 
-
-
+	/**
+	 * 查看活动列表
+	 * @param tab
+	 * @param status
+	 * @param villageCode
+	 * @return
+	 */
+	@GetMapping()
+	R<ActivityListVo> getActivityList(
+			@RequestParam Integer tab,
+			@RequestParam String status,
+			@RequestParam String villageCode
+			) throws Exception;
 }

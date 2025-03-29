@@ -1,5 +1,7 @@
 package com.deeplove.neighborhelp.activityService.enums;
 
+import lombok.Getter;
+
 /**
  * @author 邹璞
  * @className FailEnum
@@ -7,6 +9,7 @@ package com.deeplove.neighborhelp.activityService.enums;
  * @date 2025/3/29 下午2:08
  * @Version 1.0
  */
+@Getter
 public enum FailEnum {
 	FAIL("fail");
 
@@ -16,7 +19,4 @@ public enum FailEnum {
 		this.value = value;
 	}
 
-	public String getValue() {
-		return value;
-	}
 }

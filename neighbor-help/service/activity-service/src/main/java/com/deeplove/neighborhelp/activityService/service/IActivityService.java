@@ -5,6 +5,7 @@ import com.deeplove.neighborhelp.activityService.domain.dto.ActivityDto;
 import com.deeplove.neighborhelp.activityService.domain.dto.ReportDto;
 import com.deeplove.neighborhelp.activityService.domain.po.Activity;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
+import com.deeplove.neighborhelp.activityService.domain.vo.ActivityListVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
@@ -72,5 +73,12 @@ public interface IActivityService extends IService<Activity> {
      */
     String endActivity(Long activityId);
 
-
+    /**
+     * 获取活动列表
+     * @param tab
+     * @param status
+     * @param villageCode
+     * @return
+     */
+    ActivityListVo getActivityList(Integer tab, String status, String villageCode) throws Exception;
 }

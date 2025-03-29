@@ -2,11 +2,13 @@ package com.deeplove.neighborhelp.activityService.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.deeplove.neighborhelp.activityService.domain.po.Activity;
-import com.deeplove.neighborhelp.activityService.domain.query.PositiveRatingResult;
+import com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
 
 /**
  * @author 邹璞
@@ -18,4 +20,25 @@ import org.apache.ibatis.annotations.Select;
 
 @Mapper
 public interface ActivityMapper extends BaseMapper<Activity> {
+	// Tab=0: 根据 village_code 和 status 查询社区活动
+	List<ActivityBrief> selectSquareActivities(
+			@Param("status") String status,
+			@Param("villageCode") String villageCode,
+			@Param("userId") Long userId
+	);
+
+	// Tab=1: 查询当前用户参与的活动（关联活动表和参与表）
+	List<ActivityBrief> selectMyActivities(
+			@Param("status") String status,
+			@Param("userId") Long userId // 当前用户ID
+	);
+
+	// Tab=2: 查询当前用户发布的活动
+	List<ActivityBrief> selectCreateActivities(
+			@Param("status") String status,
+			@Param("userId") Long userId
+	);
+	//根据活动id查询活动参与人数
+	@Select("select count(*) from activity_user where activity_id = #{activityId}")
+	Integer selectRegisterAmountByActivityId(Long activityId);
 }
