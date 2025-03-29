@@ -77,6 +77,12 @@
             <scope>compile</scope>
         </dependency>
 
+        <!-- redis pools  -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-pool2</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>
