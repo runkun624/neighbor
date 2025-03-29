@@ -12,6 +12,7 @@ import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 
@@ -58,4 +59,13 @@ public interface RemoteOrderService {
      */
     @PutMapping("/order/user/{orderId}")
     R<Void> updateOrderDetail(@PathVariable("orderId") Long userId, @RequestBody CommunityOrder order);
+
+    /**
+     * 发送广播订单
+     *
+     * @param order
+     * @return
+     */
+    @PostMapping("/order/user")
+    R<Void> sendBroadcastOrder(@RequestBody CommunityOrder order);
 }
