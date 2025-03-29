@@ -80,9 +80,4 @@ public class Activity implements Serializable {
 
     @ApiModelProperty(value = "更新时间")
     private LocalDateTime updateTime;
-
-
-
-
-
 }

@@ -21,7 +21,7 @@ public class CommentVo {
 	private Double reviewRate;
 
 	/**
-	 * 好评率（
+	 * 好评率
 	 */
 	private Double positiveRating;
 

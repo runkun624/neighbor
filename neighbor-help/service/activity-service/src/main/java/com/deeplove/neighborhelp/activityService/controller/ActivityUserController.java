@@ -3,7 +3,7 @@ package com.deeplove.neighborhelp.activityService.controller;
 
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.activityService.domain.vo.UserActivityVo;
-import com.deeplove.neighborhelp.activityService.enums.SuggestSuccessAndFail;
+import com.deeplove.neighborhelp.activityService.enums.SuggestionResultEnum;
 import com.deeplove.neighborhelp.activityService.enums.UserRegistration;
 import com.deeplove.neighborhelp.activityService.interfaces.IController.IActivityUserController;
 import com.ruoyi.common.core.domain.R;
@@ -72,12 +72,11 @@ public class ActivityUserController implements IActivityUserController {
 	@Override
 	public R<Void> submitSuggestion(Long activityId, String suggestion) {
         //接收service返回的是否成功以及错误类型
-		String result = activityUserService.submitSuggestion(activityId, suggestion);
+		SuggestionResultEnum result = activityUserService.submitSuggestion(activityId, suggestion);
 		return switch (result) {
-			case SuggestSuccessAndFail.SUGGEST_SUCCESS -> R.ok();
-			case SuggestSuccessAndFail.DUPLICATE_SUGGESTION -> R.fail(ApiResponse.DUPLICATE_SUGGESTION.getCode(), ApiResponse.DUPLICATE_SUGGESTION.getMsg());
-			case SuggestSuccessAndFail.SUGGEST_FAILED -> R.fail(ApiResponse.SUGGEST_FAILED.getCode(), ApiResponse.SUGGEST_FAILED.getMsg());
-			default -> null;
+			case SUGGEST_SUCCESS -> R.ok();
+			case DUPLICATE_SUGGESTION -> R.fail(ApiResponse.DUPLICATE_SUGGESTION.getCode(), ApiResponse.DUPLICATE_SUGGESTION.getMsg());
+			case SUGGEST_FAILED -> R.fail(ApiResponse.SUGGEST_FAILED.getCode(), ApiResponse.SUGGEST_FAILED.getMsg());
 		};
 	}
 }

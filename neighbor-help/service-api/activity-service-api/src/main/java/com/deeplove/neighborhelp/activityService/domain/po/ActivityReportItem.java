@@ -78,12 +78,24 @@ public class ActivityReportItem implements Serializable {
     // 合并附件字段到 List
     public List<String> getAttachmentUrls() {
         List<String> urls = new ArrayList<>();
-        if (StringUtils.isNotBlank(attachment1)) urls.add(attachment1);
-        if (StringUtils.isNotBlank(attachment2)) urls.add(attachment2);
-        if (StringUtils.isNotBlank(attachment3)) urls.add(attachment3);
-        if (StringUtils.isNotBlank(attachment4)) urls.add(attachment4);
-        if (StringUtils.isNotBlank(attachment5)) urls.add(attachment5);
-        if (StringUtils.isNotBlank(attachment6)) urls.add(attachment6);
+        if (StringUtils.isNotBlank(attachment1)) {
+            urls.add(attachment1);
+        }
+        if (StringUtils.isNotBlank(attachment2)) {
+            urls.add(attachment2);
+        }
+        if (StringUtils.isNotBlank(attachment3)) {
+            urls.add(attachment3);
+        }
+        if (StringUtils.isNotBlank(attachment4)) {
+            urls.add(attachment4);
+        }
+        if (StringUtils.isNotBlank(attachment5)) {
+            urls.add(attachment5);
+        }
+        if (StringUtils.isNotBlank(attachment6)) {
+            urls.add(attachment6);
+        }
         return urls;
     }
 

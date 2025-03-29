@@ -15,13 +15,13 @@ import java.time.format.DateTimeFormatter;
  * @date 2025/3/27 下午5:03
  * @Version 1.0
  */
-@Configuration
-public class JacksonConfig {
-	@Bean
-	public Jackson2ObjectMapperBuilderCustomizer jsonCustomizer() {
-		return builder -> {
-			builder.serializers(new LocalDateTimeSerializer(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
-			builder.deserializers(new LocalDateTimeDeserializer(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
-		};
-	}
-}
+//@Configuration
+//public class JacksonConfig {
+//	@Bean
+//	public Jackson2ObjectMapperBuilderCustomizer jsonCustomizer() {
+//		return builder -> {
+//			builder.serializers(new LocalDateTimeSerializer(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+//			builder.deserializers(new LocalDateTimeDeserializer(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+//		};
+//	}
+//}

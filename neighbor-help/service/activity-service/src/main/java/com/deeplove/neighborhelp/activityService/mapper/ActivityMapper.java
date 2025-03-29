@@ -18,7 +18,4 @@ import org.apache.ibatis.annotations.Select;
 
 @Mapper
 public interface ActivityMapper extends BaseMapper<Activity> {
-
-
-
 }

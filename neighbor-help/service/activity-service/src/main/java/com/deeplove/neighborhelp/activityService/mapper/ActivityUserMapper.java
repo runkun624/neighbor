@@ -19,7 +19,7 @@ import java.util.List;
  * @Version 1.0
  */
 public interface ActivityUserMapper extends BaseMapper<ActivityUser> {
-	List<CommentItem> selectSuggestions(@Param("activityId") Long activityId);
+	//List<CommentItem> selectSuggestions(@Param("activityId") Long activityId);
 
 	@Select("SELECT " +
 			"  (SELECT COUNT(*) FROM activity_user WHERE comment = 'perfect' AND activity_id = #{activityId}) AS positiveCount, " +

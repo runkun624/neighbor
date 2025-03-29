@@ -68,6 +68,4 @@ public interface IActivityUserController {
 			@RequestParam("activityId") Long activityId,
 			@RequestParam("suggestion") String suggestion
 	);
-
-
 }

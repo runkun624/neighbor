@@ -15,6 +15,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/activity")
 public interface IDownloadController {
+	/**
+	 * 下载评价信息、报名或签到的不同类型用户的数据
+	 * 涉及模块间接口调用
+	 * @param activityId
+	 * @param type
+	 * @return
+	 */
 	@RequestMapping("/download")
 	ResponseEntity<?> downloadFile(@RequestParam("activityId") Long activityId,
 	                                    @RequestParam("type") String type);

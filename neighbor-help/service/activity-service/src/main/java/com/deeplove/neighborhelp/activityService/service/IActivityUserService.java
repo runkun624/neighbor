@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.activityService.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
+import com.deeplove.neighborhelp.activityService.enums.SuggestionResultEnum;
 
 /**
  * @author 邹璞
@@ -43,9 +44,10 @@ public interface IActivityUserService extends IService<ActivityUser> {
 
 	/**
 	 * 用户提交建议
+	 *
 	 * @param activityId
 	 * @param suggestion
 	 * @return
 	 */
-	String submitSuggestion(Long activityId, String suggestion);
+	SuggestionResultEnum submitSuggestion(Long activityId, String suggestion);
 }

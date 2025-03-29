@@ -1,9 +1,8 @@
 package com.deeplove.neighborhelp.activityService.service.impl;
 
-import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.deeplove.neighborhelp.activityService.enums.SuggestSuccessAndFail;
+import com.deeplove.neighborhelp.activityService.enums.SuggestionResultEnum;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRegistration;
 import com.deeplove.neighborhelp.activityService.enums.UserRole;
@@ -132,7 +131,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 	}
 
 	@Override
-	public String submitSuggestion(Long activityId, String suggestion) {
+	public SuggestionResultEnum submitSuggestion(Long activityId, String suggestion) {
 		// 获取当前用户（示例伪代码）
 		//TODO 获取当前用户，调用stpUtils工具类,
 		//Long userId = StpUtil.getLoginIdAsLong();
@@ -143,7 +142,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 				.eq(ActivityUser::getActivityId, activityId)
 				.eq(ActivityUser::getUserId, userId));
 		if (activityUser != null && activityUser.getSuggestion() != null) {
-			return SuggestSuccessAndFail.DUPLICATE_SUGGESTION;
+			return SuggestionResultEnum.DUPLICATE_SUGGESTION;
 		}
 
 		boolean success = update(Wrappers.<ActivityUser>lambdaUpdate()
@@ -152,6 +151,6 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 				.eq(ActivityUser::getActivityId, activityId)
 				.eq(ActivityUser::getUserId, userId));
 
-		return success ? SuggestSuccessAndFail.SUGGEST_SUCCESS : SuggestSuccessAndFail.SUGGEST_FAILED;
+		return success ? SuggestionResultEnum.SUGGEST_SUCCESS : SuggestionResultEnum.SUGGEST_FAILED;
 	}
 }

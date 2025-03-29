@@ -2,12 +2,12 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper">
 
-    <select id="selectSuggestions"
-            resultType="com.deeplove.neighborhelp.activityService.domain.query.CommentItem">
-        SELECT au.user_id, u.user_name, au.suggestion, u.avatar, au.create_time
-        FROM activity_user au
-                 LEFT JOIN sys_user u ON au.user_id = u.user_id
-        WHERE au.activity_id = #{activityId} AND au.suggestion IS NOT NULL
-    </select>
+<!--    <select id="selectSuggestions"-->
+<!--            resultType="com.deeplove.neighborhelp.activityService.domain.query.CommentItem">-->
+<!--        SELECT au.user_id, u.user_name, au.suggestion, u.avatar, au.create_time-->
+<!--        FROM activity_user au-->
+<!--                 LEFT JOIN sys_user u ON au.user_id = u.user_id-->
+<!--        WHERE au.activity_id = #{activityId} AND au.suggestion IS NOT NULL-->
+<!--    </select>-->
 
 </mapper>

@@ -71,7 +71,7 @@ public interface IActivityController {
 	R<ReportVo> publishReport(@RequestBody ReportDto reportDto, @RequestParam("activityId") Long activityId);
 	/**
 	 * 查询活动评价详情
-	 * 设计多个库的表联合查询，接口测试失败
+	 * 涉及模块间接口调用，接口测试失败
 	 * @param activityId 活动ID
 	 * @return 评价详情数据
 	 */
@@ -94,6 +94,7 @@ public interface IActivityController {
 	 */
 	@PutMapping("/end")
 	R<String> endActivity(@RequestParam("activityId") Long activityId);
+
 
 
 }

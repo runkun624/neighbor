@@ -1,6 +1,5 @@
 package com.deeplove.neighborhelp.activityService.service.impl;
 
-import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.deeplove.neighborhelp.activityService.domain.dto.ActivityDto;
@@ -16,7 +15,7 @@ import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
-import com.deeplove.neighborhelp.activityService.enums.ActivityStatus;
+import com.deeplove.neighborhelp.activityService.enums.ActivityStatusEnum;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRole;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityMapper;
@@ -27,14 +26,16 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.neighborhelp.activityService.service.OssService;
 import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
 import com.ruoyi.common.core.utils.bean.BeanUtils;
+import lombok.extern.slf4j.XSlf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-
-import java.io.File;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -44,6 +45,7 @@ import java.util.stream.Collectors;
  * @date 2025/3/26 上午12:38
  * @Version 1.0
  */
+
 @Service
 public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> implements IActivityService {
     @Autowired
@@ -59,7 +61,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         //TODO 暂定3
         long userId=3;
         // 获取用户身份，查询...表
-        //TODO 获取用户身份，查询...表，暂定为自定义
+        //TODO 获取用户身份，调用其他模块接口，暂定为自定义
         String userRole = UserRole.USER;
         activityDetailVo.setUserRole(userRole);
 
@@ -202,8 +204,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         activity.setQrcode("http");
         //TODO userid暂定为5
         activity.setCreatedUserid(5L);
-        activity.setCreatedUserid((Long) StpUtil.getLoginId()); // 获取当前登录用户（社区账号）ID
-
+        //activity.setCreatedUserid((Long) StpUtil.getLoginId()); // 获取当前登录用户（社区账号）ID
         // 4. 插入数据库
         try {
             if (baseMapper.insert(activity) > 0) {
@@ -211,14 +212,11 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
                 return String.valueOf(activity.getId());
             }
         } catch (Exception e) {
-            //打印activity中的数据
-            log.error(activity.toString());
-            log.error("活动创建失败",e);
+            log.error("ERROR", e);
         }
         //TODO 实现异步删除OSS数据
         // 6. 失败处理 - 异步清理 OSS 数据
         asyncDeleteOssData(activityDto.getPicture());
-
         // 7. 返回空
         return null;
     }
@@ -275,12 +273,12 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 
         // 第一部分：查询优化建议数据
         List<CommentItem> suggestions = getActivitySuggestions(activityId);
-        commentVo.setTotal(suggestions.size());
-        commentVo.setList(suggestions);
-
-        // 第二部分：计算评价率
+	    if (suggestions != null) {
+		    commentVo.setTotal(suggestions.size());
+            commentVo.setList(suggestions);
+	    }
+        // 第二部分：计算评价率和好评率
         calculateRatingRates(activityId, commentVo);
-
         return commentVo;
     }
 
@@ -291,11 +289,11 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
             return null;
         }
         // 状态校验
-        if (!ActivityStatus.PUBLISHED.equals(activity.getStatus())) {
+        if (!ActivityStatusEnum.PUBLISHED.getValue().equals(activity.getStatus())) {
             return null;
         }
         // 更新状态
-        activity.setStatus(ActivityStatus.STARTED);
+        activity.setStatus(ActivityStatusEnum.STARTED.getValue());
         activity.setUpdateTime(LocalDateTime.now());
 
         if (baseMapper.updateById(activity) > 0) {
@@ -311,11 +309,11 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
             return null;
         }
         // 状态校验
-        if (!ActivityStatus.STARTED.equals(activity.getStatus())) {
+        if (!ActivityStatusEnum.STARTED.getValue().equals(activity.getStatus())) {
             return null;
         }
         // 更新状态
-        activity.setStatus(ActivityStatus.ENDED);
+        activity.setStatus(ActivityStatusEnum.ENDED.getValue());
         activity.setUpdateTime(LocalDateTime.now());
 
         if (baseMapper.updateById(activity) > 0) {
@@ -323,8 +321,6 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         }
         return null;
     }
-
-
 
     private void calculateRatingRates(Long activityId, CommentVo commentVo) {
         // 获取统计结果
@@ -346,13 +342,31 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
     }
 
     private List<CommentItem> getActivitySuggestions(Long activityId) {
-        return activityUserMapper.selectSuggestions(activityId).stream()
-                .map(item -> {
-                    CommentItem vo = new CommentItem();
-                    BeanUtils.copyProperties(item, vo);
-                    // 直接使用数据库查询的LocalDateTime
-                    return vo;
-                }).collect(Collectors.toList());
+        //TODO 联表查询不可取，后续换成模块接口调用
+//        return activityUserMapper.selectSuggestions(activityId).stream()
+//                .map(item -> {
+//                    CommentItem vo = new CommentItem();
+//                    BeanUtils.copyProperties(item, vo);
+//                    // 直接使用数据库查询的LocalDateTime
+//                    return vo;
+//                }).collect(Collectors.toList());
+        // 1. 从 activity-user 表查询原始数据（含 userid）
+        List<ActivityUser> activityUsers = activityUserMapper.selectList(
+                new LambdaQueryWrapper<ActivityUser>()
+                        .eq(ActivityUser::getActivityId, activityId)
+                        .select(
+                                ActivityUser::getUserId,  // 确保查询包含 userid
+                                ActivityUser::getSuggestion,
+                                ActivityUser::getCreateTime
+                        )
+        );
+        // 2. 提取所有 userid 并去重
+        Set<Long> userIds = activityUsers.stream()
+                .map(ActivityUser::getUserId)
+                .collect(Collectors.toSet());
+        //根据userid调用用户模块接口查询用户名和头像
+
+        return null;
     }
 
     @Async
@@ -362,7 +376,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
             try {
                 ossService.delete(attachment);
             } catch (Exception e) {
-                log.error("OSS附件删除失败");
+                log.error("OSS附件删除失败",e);
             }
         }
     }
@@ -388,6 +402,36 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
             log.error("OSS 数据清理失败");
         }
     }
-
-
+    private Map<Long, String> getUserInfoMap(Set<Long> userIds) {
+        if (userIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        //TODO user-service模块或ruoyi-api-system模块没有提供批量查询用户名和头像的接口
+        //2. 调用用户服务批量接口
+//        List<UserInfo> userInfos = userServiceClient.batchGetUserInfo(new ArrayList<>(userIds));
+//
+//// 3. 转换为 Map<userId, UserInfo>
+//        Map<Long, UserInfo> userInfoMap = userInfos.stream()
+//                .collect(Collectors.toMap(UserInfo::getUserId, Function.identity()));
+//
+//// 4. 合并数据到 ActivityUser 对象
+//        List<CommentItem> commentItems = activityUsers.stream()
+//                .map(activityUser -> {
+//                    CommentItem item = new CommentItem();
+//                    BeanUtils.copyProperties(activityUser, item);
+//
+//                    // 填充用户信息
+//                    UserInfo userInfo = userInfoMap.get(activityUser.getUserId());
+//                    if (userInfo != null) {
+//                        item.setUsername(userInfo.getUsername());
+//                        item.setAvatar(userInfo.getAvatar());
+//                    } else {
+//                        item.setUsername("未知用户");
+//                        item.setAvatar("default-avatar.png");
+//                    }
+//                    return item;
+//                })
+//                .collect(Collectors.toList());
+        return null;
+    }
 }

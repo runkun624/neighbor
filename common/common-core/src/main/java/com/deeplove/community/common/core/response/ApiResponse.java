@@ -30,14 +30,7 @@ public enum ApiResponse {
     DUPLICATE_SUGGESTION(HttpStatus.INTERNAL_SERVER_ERROR, "0D000F", "用户重复建议"),
     SUGGEST_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000D", "提交建议失败"),
     FILE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000E", "文件下载失败"),
-
-
-
-
-
-
     INVAILD_PARAMETER(HttpStatus.NOT_FOUND, "000003", "参数不合法");
-
 
     private HttpStatus httpCode;
     private String code;

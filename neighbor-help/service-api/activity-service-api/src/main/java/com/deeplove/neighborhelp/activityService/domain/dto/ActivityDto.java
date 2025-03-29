@@ -27,9 +27,9 @@ public class ActivityDto {
 	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
 	private LocalDateTime startTime;
 
-	private Integer predictDuration; // 单位：分钟
+	private Integer predictDuration; // 预期时间、单位：分钟
 
-	private Integer registrationDeadline; // 单位：分钟（相对于开始时间）
+	private Integer registrationDeadline; // 报名截止时间、单位：分钟（相对于开始时间）
 
 	private String picture;
 

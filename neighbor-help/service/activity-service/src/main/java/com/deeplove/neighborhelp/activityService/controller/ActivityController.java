@@ -92,8 +92,4 @@ public class ActivityController implements IActivityController {
         }
         return R.fail(ApiResponse.STARTED_ACTIVITY_FAILED.getCode(), ApiResponse.STARTED_ACTIVITY_FAILED.getMsg());
     }
-
-
-
-
 }
