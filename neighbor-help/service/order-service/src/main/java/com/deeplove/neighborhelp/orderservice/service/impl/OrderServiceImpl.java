@@ -82,6 +82,12 @@ public class OrderServiceImpl implements IOrderService {
         return rows != 0;
     }
 
+    @Override
+    public Boolean createBroadcastOrder(CommunityOrder order) {
+        order.setBroadcast(true);
+        return orderMapper.insert(order)!=0;
+    }
+
     private int getMatchLength(String orderGeo, String geohash) {
         if (StringUtils.isEmpty(orderGeo) || StringUtils.isEmpty(geohash)) {
             return 0;

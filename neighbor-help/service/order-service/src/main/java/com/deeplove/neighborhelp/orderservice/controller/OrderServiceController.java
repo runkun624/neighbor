@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PostMapping;
 
 import java.util.List;
 
@@ -71,5 +72,19 @@ public class OrderServiceController {
             return R.ok();
         }
         return R.fail(ApiResponse.ORDER_ACCEPTED.getCode(),ApiResponse.ORDER_ACCEPTED.getMsg());
+    }
+
+    /**
+     * 发送广播订单
+     *
+     * @param order
+     * @return
+     */
+    @PostMapping("/order/user")
+    R<Void> sendBroadcastOrder(@RequestBody CommunityOrder order){
+        if(orderService.createBroadcastOrder(order)){
+            return R.ok();
+        }
+        return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
     }
 }

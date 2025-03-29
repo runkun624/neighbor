@@ -32,4 +32,6 @@ public interface IOrderService {
     OrderStatusStats getOrderStatusStats();
 
     Boolean updateOrderDetail(Long orderId, CommunityOrder order);
+
+    Boolean createBroadcastOrder(CommunityOrder order);
 }
