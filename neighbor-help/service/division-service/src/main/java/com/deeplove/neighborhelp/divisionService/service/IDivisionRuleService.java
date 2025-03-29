@@ -1,12 +1,10 @@
 package com.deeplove.neighborhelp.divisionService.service;
 
 
-import com.deeplove.neighborhelp.divisionService.dto.AddDivisionDto;
-import com.deeplove.neighborhelp.divisionService.dto.DivisionDto;
-import com.deeplove.neighborhelp.divisionService.dto.DivisionRateDto;
-import com.deeplove.neighborhelp.divisionService.entity.DivisionRule;
-
-import java.util.List;
+import com.deeplove.neighborhelp.divisionService.domain.vao.AddDivisionDto;
+import com.deeplove.neighborhelp.divisionService.domain.vao.DivisionDto;
+import com.deeplove.neighborhelp.divisionService.interfaces.vo.DivisionListVo;
+import com.ruoyi.common.core.domain.R;
 
 public interface IDivisionRuleService {
     /**
@@ -15,7 +13,7 @@ public interface IDivisionRuleService {
      * @param aeraCode 区id
      * @return 返回分账规则list
      */
-    List<DivisionRule> getDivisionList(long aeraCode);
+    R<DivisionListVo> getDivisionList(long aeraCode);
 
     /**
      * 新增分账规则
@@ -23,7 +21,7 @@ public interface IDivisionRuleService {
      * @param addDivisionDto 分账规则
      * @return
      */
-    boolean addDivisionList(AddDivisionDto addDivisionDto);
+    R addDivisionList(AddDivisionDto addDivisionDto);
 
     /**
      * 分账（订单完成之后调用）
@@ -31,5 +29,5 @@ public interface IDivisionRuleService {
      * @param divisionDto
      * @return
      */
-    boolean division(DivisionDto divisionDto);
+    R division(DivisionDto divisionDto);
 }

@@ -1,4 +1,4 @@
-package com.deeplove.neighborhelp.divisionService.divisionEnum;
+package com.deeplove.neighborhelp.divisionService.domain.enums;
 
 
 /**

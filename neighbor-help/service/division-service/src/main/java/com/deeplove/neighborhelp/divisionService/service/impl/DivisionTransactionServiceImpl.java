@@ -1,7 +1,7 @@
 package com.deeplove.neighborhelp.divisionService.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.deeplove.neighborhelp.divisionService.entity.DivisionTransaction;
+import com.deeplove.neighborhelp.divisionService.domain.entity.DivisionTransaction;
 import com.deeplove.neighborhelp.divisionService.mapper.DivisionTransactionMapper;
 import com.deeplove.neighborhelp.divisionService.service.IDivisionTransactionService;
 import org.springframework.beans.factory.annotation.Autowired;

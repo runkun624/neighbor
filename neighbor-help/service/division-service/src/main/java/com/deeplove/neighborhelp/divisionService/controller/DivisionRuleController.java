@@ -1,19 +1,20 @@
 package com.deeplove.neighborhelp.divisionService.controller;
 
-import com.deeplove.neighborhelp.divisionService.dto.AddDivisionDto;
-import com.deeplove.neighborhelp.divisionService.dto.DivisionDto;
-import com.deeplove.neighborhelp.divisionService.dto.UpdateDivisionRuleDto;
-import com.deeplove.neighborhelp.divisionService.entity.DivisionRule;
+
+import com.deeplove.neighborhelp.divisionService.domain.vao.AddDivisionDto;
+import com.deeplove.neighborhelp.divisionService.domain.vao.DivisionDto;
+import com.deeplove.neighborhelp.divisionService.domain.vao.UpdateDivisionRuleDto;
+import com.deeplove.neighborhelp.divisionService.interfaces.IController.IDivisionRuleController;
+import com.deeplove.neighborhelp.divisionService.interfaces.vo.DivisionListVo;
 import com.deeplove.neighborhelp.divisionService.service.IDivisionRuleService;
-import com.ruoyi.common.core.web.controller.BaseController;
+import com.ruoyi.common.core.domain.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
-@RequestMapping("/division")
-public class DivisionRuleController extends BaseController {
+public class DivisionRuleController implements IDivisionRuleController {
+
     @Autowired
     private IDivisionRuleService divisionRuleService;
 
@@ -24,7 +25,7 @@ public class DivisionRuleController extends BaseController {
      * @return
      */
     @GetMapping("/getDivisionRule/{areaCode}")
-    public List<DivisionRule> getDivisionRuleListByAeracode(@PathVariable long areaCode) {
+    public R<DivisionListVo> getDivisionRuleListByAeracode(@PathVariable long areaCode) {
         return divisionRuleService.getDivisionList(areaCode);
     }
 
@@ -34,8 +35,8 @@ public class DivisionRuleController extends BaseController {
      * @param addDivisionDto
      * @return
      */
-    @PostMapping("/addDivisionRule")
-    public boolean addDivisionRule(@RequestBody AddDivisionDto addDivisionDto) {
+    @Override
+    public R addDivisionRule(AddDivisionDto addDivisionDto) {
         return divisionRuleService.addDivisionList(addDivisionDto);
     }
 
@@ -45,8 +46,8 @@ public class DivisionRuleController extends BaseController {
      * @param divisionDto
      * @return
      */
-    @PostMapping("")
-    public boolean division(@RequestBody DivisionDto divisionDto) {
+    @Override
+    public R division(DivisionDto divisionDto) {
         return divisionRuleService.division(divisionDto);
     }
 
@@ -56,9 +57,10 @@ public class DivisionRuleController extends BaseController {
      * @param updateDivisionRuleDto
      * @return
      */
-    @PostMapping("/updateDivisionRule")
-    public boolean updateDivisionRule(@RequestBody UpdateDivisionRuleDto updateDivisionRuleDto) {
-        //根据当前区号查询
-        return false;
+    @Override
+    public R updateDivisionRule(UpdateDivisionRuleDto updateDivisionRuleDto) {
+        return R.ok();
     }
+
+
 }

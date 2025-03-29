@@ -1,7 +1,7 @@
-package com.deeplove.neighborhelp.divisionService.dto;
+package com.deeplove.neighborhelp.divisionService.domain.vao;
 
 
-import com.deeplove.neighborhelp.divisionService.divisionEnum.DivisionEnum;
+import com.deeplove.neighborhelp.divisionService.domain.enums.DivisionEnum;
 
 public class DivisionDto {
     /**
