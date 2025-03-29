@@ -83,9 +83,13 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     @Override
+    @Transactional
     public Boolean createBroadcastOrder(CommunityOrder order) {
         order.setBroadcast(true);
-        return orderMapper.insert(order)!=0;
+        int rows = orderMapper.insert(order);
+        String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT,order.getId());
+        redisTemplate.opsForValue().set(key, order);
+        return rows != 0;
     }
 
     private int getMatchLength(String orderGeo, String geohash) {
