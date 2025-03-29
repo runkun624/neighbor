@@ -75,7 +75,7 @@ public class SysLoginService
         // 查询用户信息
         R<LoginUser> userResult = remoteUserService.getUserInfo(username, SecurityConstants.INNER);
 
-        if (R.FAIL == userResult.getCode())
+        if (R.FAIL.equals(userResult.getCode()))
         {
             throw new ServiceException(userResult.getMsg());
         }
@@ -148,7 +148,7 @@ public class SysLoginService
         sysUser.setPassword(SecurityUtils.encryptPassword(password));
         R<?> registerResult = remoteUserService.registerUserInfo(sysUser, SecurityConstants.INNER);
 
-        if (R.FAIL == registerResult.getCode())
+        if (R.FAIL.equals(registerResult.getCode()))
         {
             throw new ServiceException(registerResult.getMsg());
         }

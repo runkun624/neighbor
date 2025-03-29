@@ -66,6 +66,7 @@ public class SysUser extends BaseEntity {
     @Excel(name = "最后登录时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss", type = Type.EXPORT)
     protected Date loginDate;
     protected Date birthday; // 生日
+    protected String volunteer;// 社工认证照片地址
     /**
      * 用户权限
      */
