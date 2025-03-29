@@ -6,7 +6,7 @@ import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
 import com.deeplove.neighborhlep.balanceService.interfaces.IController.IWalletUserController;
 import com.deeplove.neighborhlep.balanceService.interfaces.vo.BalanceVo;
 import com.deeplove.community.common.core.response.ApiResponse;
-import com.deeplove.community.common.core.response.R;
+import com.ruoyi.common.core.domain.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -23,9 +23,9 @@ public class WalletUserController implements IWalletUserController {
                 .userWallets(walletAndTransactionApplication.getUserBalance((Long) StpUtil.getLoginId()))
                 .build();
         if (balanceVo.getUserWallets() == null) {
-            return R.bad(ApiResponse.USER_NOT_EXIST);
+            return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
         }
-        return R.fine(balanceVo);
+        return R.ok(balanceVo);
     }
 
     @Override
@@ -35,9 +35,9 @@ public class WalletUserController implements IWalletUserController {
                 walletId
         );
         if (userTransactionsList == null) {
-            return R.bad(ApiResponse.USER_NOT_EXIST);
+            return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
         }
-        return R.fine(userTransactionsList);
+        return R.ok(userTransactionsList);
     }
 
     @Override
