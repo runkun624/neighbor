@@ -19,7 +19,12 @@ public enum ApiResponse {
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "020000", "用户未找到"),
     PHONE_VERIFY_LIMITED(HttpStatus.BAD_REQUEST, "020001", "手机号验证码达到限制"),
     ACCOUNT_DELETE_UNFINISHED_ORDER(HttpStatus.BAD_REQUEST, "020002", "用户有未完成订单"),
-    ACCOUNT_DELETE_UNWITHDRAW(HttpStatus.BAD_REQUEST, "020003", "用户有未体现余额");
+    ACCOUNT_DELETE_UNWITHDRAW(HttpStatus.BAD_REQUEST, "020003", "用户有未体现余额"),
+    /**
+     * Order Service
+     */
+    ORDER_ACCEPTED(HttpStatus.OK, "30003", "订单已被邻工接取");
+
 
     private HttpStatus httpCode;
     private String code;

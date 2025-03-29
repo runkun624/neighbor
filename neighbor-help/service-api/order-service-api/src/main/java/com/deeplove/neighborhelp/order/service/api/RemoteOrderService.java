@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.order.service.api;
 
 import com.deeplove.neighborhelp.order.service.api.factory.RemoteOrderFallbackFactory;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 import org.springframework.cloud.openfeign.FeignClient;
 import com.deeplove.community.common.core.constant.ServiceNameConstants;
 
@@ -9,6 +10,11 @@ import java.util.List;
 
 import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
 
 /**
  * 订单模块提供的远程调用接口
@@ -35,4 +41,31 @@ public interface RemoteOrderService {
      */
     @GetMapping("/order/matchgeo")
     R<List<CommunityOrder>> getNearbyOrderList(long workerId, String centGeoHash, int level);
+
+    /**
+     * 获取订单所有状态的统计
+     *
+     * @return
+     */
+    @GetMapping("/orders/statistics/status")
+    R<OrderStatusStats> getStatisticsOrderList();
+
+    /**
+     * 更新订单信息
+     *
+     * @param id
+     * @param order
+     * @return
+     */
+    @PutMapping("/order/user/{orderId}")
+    R<Void> updateOrderDetail(@PathVariable("orderId") Long userId, @RequestBody CommunityOrder order);
+
+    /**
+     * 发送广播订单
+     *
+     * @param order
+     * @return
+     */
+    @PostMapping("/order/user")
+    R<Void> sendBroadcastOrder(@RequestBody CommunityOrder order);
 }

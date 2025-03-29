@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.deeplove.neighborhelp.orderservice.mapper.OrderMapper">
+
+    <select id="selectOrderStatusStats"
+            resultType="com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats">
+        SELECT
+        COUNT(CASE WHEN order_status = 1 THEN 1 END) AS published,
+        COUNT(CASE WHEN order_status = 2 THEN 1 END) AS canceled,
+        COUNT(CASE WHEN order_status = 3 THEN 1 END) AS accepted,
+        COUNT(CASE WHEN order_status = 4 THEN 1 END) AS started,
+        COUNT(CASE WHEN order_status = 5 THEN 1 END) AS ended,
+        COUNT(CASE WHEN order_status = 6 THEN 1 END) AS finisheds
+        FROM tb_order
+        WHERE user_id = #{id}
+    </select>
+</mapper>
