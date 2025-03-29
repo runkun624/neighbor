@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 public interface IActivityUserController {
 	/**
 	 * 用户报名活动
-	 *
+	 * 除获取用户id和身份外，接口测试完成
 	 * @param activityId 活动ID
 	 * @return 报名结果（包含用户参与状态）
 	 */
@@ -31,7 +31,7 @@ public interface IActivityUserController {
 
 	/**
 	 * 用户取消报名活动
-	 *
+	 * 除获取用户id和身份外，接口测试完成
 	 * @param activityId
 	 * @return
 	 */

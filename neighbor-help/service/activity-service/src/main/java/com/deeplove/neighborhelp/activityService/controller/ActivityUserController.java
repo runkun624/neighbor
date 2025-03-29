@@ -9,6 +9,7 @@ import com.deeplove.neighborhelp.activityService.interfaces.IController.IActivit
 import com.ruoyi.common.core.domain.R;
 import com.deeplove.neighborhelp.activityService.service.IActivityUserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * @author 邹璞
@@ -17,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
  * @date 2025/3/26 上午12:27
  * @Version 1.0
  */
+@RestController
 public class ActivityUserController implements IActivityUserController {
 	@Autowired
 	private IActivityUserService activityUserService;
@@ -35,11 +37,12 @@ public class ActivityUserController implements IActivityUserController {
 
 	@Override
 	public R<UserActivityVo> cancelRegistrationForActivity(Long activityId) {
-		//报名操作是否成功
+		//取消报名操作是否成功
 		boolean signed = activityUserService.cancelRegistrationForActivity(activityId);
 		if (signed) {
 			UserActivityVo userActivityVo = new UserActivityVo();
-			userActivityVo.setJoined(true);
+			userActivityVo.setSigned(false);
+			userActivityVo.setJoined(false);
 			return R.ok(userActivityVo);
 		}
 		return R.fail(ApiResponse.REGISTER_ACTIVITY_FAILED.getCode(), ApiResponse.REGISTER_ACTIVITY_FAILED.getMsg());
