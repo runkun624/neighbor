@@ -4,7 +4,7 @@ import com.deeplove.neighborhelp.balanceService.application.TransactionApplicati
 import com.deeplove.neighborhlep.balanceService.interfaces.IController.IWalletSysController;
 import com.deeplove.neighborhlep.balanceService.interfaces.dto.TransactionDto;
 import com.deeplove.community.common.core.response.ApiResponse;
-import com.deeplove.community.common.core.response.R;
+import com.ruoyi.common.core.domain.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,8 +21,8 @@ public class WalletSysController implements IWalletSysController {
     @Override
     public R<Object> createTransactions(List<TransactionDto> transactionDtos) {
         if (!transactionApplication.createTransaction(transactionDtos)) {
-            return R.bad(ApiResponse.USER_NOT_EXIST);
+            return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
         }
-        return R.fine();
+        return R.ok();
     }
 }

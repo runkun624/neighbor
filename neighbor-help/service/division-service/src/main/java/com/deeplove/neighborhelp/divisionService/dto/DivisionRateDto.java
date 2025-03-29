@@ -8,7 +8,7 @@ public class DivisionRateDto {
     /**
      * 分账角色类型
      */
-    private DivisionRoleTypeEnum roleType;
+    private int roleType;
     /**
      * 钱包id
      */

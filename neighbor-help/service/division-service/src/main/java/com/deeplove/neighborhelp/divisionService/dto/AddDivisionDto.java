@@ -17,5 +17,5 @@ public class AddDivisionDto {
     /**
      * 当前区的分账列表list
      */
-    private List<DivisionRateDto> rates;
+    private List<DivisionRateDto> rateList;
 }

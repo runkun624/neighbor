@@ -1,25 +1,24 @@
+# Tomcat
+#server:
+#  port: 9601
+
 spring:
   application:
-    name: order-service  # 应用名，用于匹配Nacos Data ID前缀
+    # 应用名称
+    name: order-service
   profiles:
-    active: dev  # 默认环境（可被启动参数覆盖）
+    # 环境配置
+    active: dev
 
   cloud:
     nacos:
       discovery:
-        server-addr: 1.15.14.41:8848  # 注册中心地址
-        namespace: dev-env  # 命名空间（按需）
+        # 服务注册地址
+        server-addr: 1.15.14.41:8848
       config:
-        server-addr: 1.15.14.41:8848  # 配置中心地址
-        file-extension: yml  # 配置文件后缀
-
-        # 共享配置（优先级低）
+        # 配置中心地址
+        server-addr: 1.15.14.41:8848
+        # 配置文件格式
+        file-extension: yml
         shared-configs:
-          - optional:nacos:common-config.yml  # 全局共享配置
-          - optional:nacos:application-${spring.profiles.active}.yml  # 按环境加载
-
-        # 扩展配置（优先级高）
-        extension-configs:
-          - data-id: order-service-${spring.profiles.active}.yml
-            group: DEFAULT_GROUP
-            refresh: true  # 允许动态刷新
+        - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
