@@ -118,11 +118,6 @@
             <artifactId>spring-boot-starter-jdbc</artifactId>
 <!--            <version>${spring-boot.jdbc.version}</version>-->
         </dependency>
-        <dependency>
-            <groupId>com.baomidou</groupId>
-            <artifactId>dynamic-datasource-spring-boot3-starter</artifactId>
-            <version>4.3.1</version>
-        </dependency>
 
         <!-- Sa-Token 权限认证，在线文档：https://sa-token.cc -->
         <dependency>
