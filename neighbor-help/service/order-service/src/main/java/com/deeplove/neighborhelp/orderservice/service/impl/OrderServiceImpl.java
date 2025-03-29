@@ -1,13 +1,19 @@
 package com.deeplove.neighborhelp.orderservice.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 import com.deeplove.neighborhelp.orderservice.mapper.OrderMapper;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
 import com.ruoyi.common.core.utils.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import com.deeplove.community.common.core.constant.RedisKeyConstants;
+import com.deeplove.community.common.core.type.OrderStatus;
 
 import java.util.Collections;
 import java.util.Comparator;
@@ -20,7 +26,8 @@ import java.util.List;
 public class OrderServiceImpl implements IOrderService {
     @Autowired
     OrderMapper orderMapper;
-
+    @Autowired
+    private RedisTemplate<String, Object> redisTemplate;
     @Override
     public List<CommunityOrder> getDirectOrderListByWorkerId(long workerId) {
         LambdaQueryWrapper<CommunityOrder> wrapper = new LambdaQueryWrapper<>();
@@ -45,6 +52,40 @@ public class OrderServiceImpl implements IOrderService {
                 getMatchLength(order.getLatLon(), geohash)));
         Collections.reverse(result);
         return result;
+    }
+
+    @Override
+    public OrderStatusStats getOrderStatusStats() {
+        if(!(StpUtil.getLoginId() instanceof Long userId)){
+            return new OrderStatusStats();
+        }
+        OrderStatusStats stats = orderMapper.selectOrderStatusStats(userId);
+        if (stats == null) {
+            return new OrderStatusStats();
+        }
+        return stats;
+    }
+
+    @Override
+    @Transactional
+    public Boolean updateOrderDetail(Long orderId, CommunityOrder order) {
+        CommunityOrder orderDetail = orderMapper.selectById(orderId);
+        if(orderDetail.getOrderStatus()==OrderStatus.PUBLISHED.getStatus()){
+            order.setUserId(orderId);
+            int rows = orderMapper.updateById(order);
+            String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT,orderId);
+            redisTemplate.opsForValue().set(key, orderDetail);
+            return rows != 0;
+        }
+        order.setUserId(orderId);
+        int rows = orderMapper.updateById(order);
+        return rows != 0;
+    }
+
+    @Override
+    public Boolean createBroadcastOrder(CommunityOrder order) {
+        order.setBroadcast(true);
+        return orderMapper.insert(order)!=0;
     }
 
     private int getMatchLength(String orderGeo, String geohash) {

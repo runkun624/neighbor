@@ -1,6 +1,7 @@
 package com.deeplove.neighborhelp.orderservice.service;
 
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 
 import java.util.List;
 
@@ -22,4 +23,15 @@ public interface IOrderService {
      * @return 附近的订单
      */
     List<CommunityOrder> getNearbyOrderList(String centGeoHash, int level);
+
+    /**
+     * 获取订单统计信息
+     *
+     * @return
+     */
+    OrderStatusStats getOrderStatusStats();
+
+    Boolean updateOrderDetail(Long orderId, CommunityOrder order);
+
+    Boolean createBroadcastOrder(CommunityOrder order);
 }
