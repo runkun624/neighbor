@@ -66,6 +66,8 @@
 
         <!--swagger-->
         <swagger.version>3.0.0</swagger.version>
+        <geohash.version>1.4.0</geohash.version>
+        <redison.version>3.23.4</redison.version>
     </properties>
 
     <dependencies>
@@ -118,11 +120,6 @@
             <artifactId>spring-boot-starter-jdbc</artifactId>
 <!--            <version>${spring-boot.jdbc.version}</version>-->
         </dependency>
-        <dependency>
-            <groupId>com.baomidou</groupId>
-            <artifactId>dynamic-datasource-spring-boot3-starter</artifactId>
-            <version>4.3.1</version>
-        </dependency>
 
         <!-- Sa-Token 权限认证，在线文档：https://sa-token.cc -->
         <dependency>
@@ -159,6 +156,7 @@
             <artifactId>sa-token-redis-jackson</artifactId>
             <version>${satoken.version}</version>
         </dependency>
+
     </dependencies>
     <dependencyManagement>
         <dependencies>
@@ -196,6 +194,17 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-starter-web</artifactId>
                 <version>${spring-boot.version}</version>
+            </dependency>
+            <!-- https://mvnrepository.com/artifact/ch.hsr/geohash -->
+            <dependency>
+                <groupId>ch.hsr</groupId>
+                <artifactId>geohash</artifactId>
+                <version>${geohash.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.redisson</groupId>
+                <artifactId>redisson-spring-boot-starter</artifactId>
+                <version>${redison.version}</version> <!-- 根据Spring Boot版本选择 -->
             </dependency>
 
             <!-- spring redis -->

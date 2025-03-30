@@ -1,9 +1,11 @@
 package com.deeplove.neighborhelp.ordermatch.service.api.model;
 
-import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.List;
 
 /**
  * 订单匹配接口输出的对象
@@ -13,20 +15,19 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class CommunityOrderVo {
     private Long orderId;
+    // 用户姓名
     private String userName;
-    // TODO 枚举
-    private String orderTag;
-    private Double orderPrice;
-    private Integer orderStatus;
+    private List<String> orderTag;
+    private Integer orderPrice;
     private String orderAddress;
+    private Integer orderStatus;
 
-    public CommunityOrderVo(CommunityOrder communityOrder, String userName) {
-        this.orderId = communityOrder.getId();
-        this.userName = userName;
-        // TODO
-        this.orderTag = communityOrder.getDescription();
-        this.orderPrice = communityOrder.getPrice();
-        this.orderStatus = communityOrder.getOrderStatus();
-        this.orderAddress = communityOrder.getAddress();
+    public CommunityOrderVo(OrderDetail orderDetail) {
+        this.orderId = orderDetail.getId();
+        this.userName = orderDetail.getUserName();
+        this.orderTag = orderDetail.getTagName();
+        this.orderPrice = orderDetail.getPrice();
+        this.orderStatus = orderDetail.getOrderStatus();
+        this.orderAddress = orderDetail.getUserAddress();
     }
 }

@@ -17,6 +17,11 @@
         <module>balance-service-api</module>
         <module>order-service-api</module>
         <module>order-match-service-api</module>
+        <module>chatroom-service-api</module>
+        <module>credit-score-service-api</module>
+        <module>division-service-api</module>
+        <module>recommend-service-api</module>
+        <module>collection-service-api</module>
         <module>activity-service-api</module>
     </modules>
 

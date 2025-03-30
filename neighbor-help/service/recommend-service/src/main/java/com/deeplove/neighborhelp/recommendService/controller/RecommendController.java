@@ -1,40 +1,48 @@
 package com.deeplove.neighborhelp.recommendService.controller;
 
-import com.deeplove.neighborhelp.recommendService.entity.Recommend;
+import com.deeplove.neighborhelp.recommendService.domain.entity.Recommend;
+import com.deeplove.neighborhelp.recommendService.interfaces.IController.IRecommendController;
+import com.deeplove.neighborhelp.recommendService.interfaces.vo.RecommendListVo;
 import com.deeplove.neighborhelp.recommendService.service.RecommendService;
-import com.ruoyi.common.core.web.controller.BaseController;
+import com.ruoyi.common.core.domain.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/recommend")
-public class RecommendController extends BaseController {
+public class RecommendController implements IRecommendController {
     @Autowired
     private RecommendService collectionService;
 
     @GetMapping("/getRecommend")
-    public List<Recommend> getCollection() {
+    public R<RecommendListVo> getCollection() {
         //TODO 认证模块获取用户id
         long userid = 1123;
         return collectionService.getRecommend(userid);
     }
 
-
-    @PostMapping("/addRecommend")
-    public boolean addCollection(@RequestBody Recommend collection) {
+    @Override
+    public R addCollection(Recommend collection) {
         //TODO 认证模块获取用户id
         long userid = 1123;
         collection.setUserId(userid);
-        return collectionService.addRecommend(collection);
+        if (collectionService.addRecommend(collection)) {
+            return R.ok();
+        } else {
+            return R.fail();
+        }
     }
 
     @PostMapping("/cancelRecommend")
-    public boolean cancelCollection(@RequestBody Recommend collection) {
+    public R cancelCollection(@RequestBody Recommend collection) {
         //TODO 认证模块获取用户id
         long userid = 1123;
         collection.setUserId(userid);
-        return collectionService.cancelRecommend(collection);
+        if (collectionService.cancelRecommend(collection)) {
+            return R.ok();
+        } else {
+            return R.fail();
+        }
     }
 }

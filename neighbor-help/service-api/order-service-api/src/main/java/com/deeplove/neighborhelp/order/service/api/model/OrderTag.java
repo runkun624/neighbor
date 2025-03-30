@@ -1,0 +1,50 @@
+package com.deeplove.neighborhelp.order.service.api.model;
+
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+/**
+ * @Author wangxinran1
+ * @Date 2025/3/25 20:12
+ **/
+@Data
+@TableName("order_tag")
+public class OrderTag {
+    /**
+     * 唯一主键（雪花ID）
+     */
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    private Long id;
+
+    /**
+     * 订单ID
+     */
+    @TableField("order_id")
+    private Long orderId;
+
+    /**
+     * 技能标签ID
+     */
+    @TableField("tag_id")
+    private Long tagId;
+
+    /**
+     * 标签名称（冗余存储）
+     */
+    @TableField("tag_name")
+    private String tagName;
+
+    /**
+     * 创建时间
+     */
+    @TableField(fill = FieldFill.INSERT)
+    private LocalDateTime createTime;
+
+    /**
+     * 更新时间
+     */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private LocalDateTime updateTime;
+}

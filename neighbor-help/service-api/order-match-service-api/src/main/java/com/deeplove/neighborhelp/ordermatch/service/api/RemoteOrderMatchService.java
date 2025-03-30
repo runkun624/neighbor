@@ -3,12 +3,12 @@ package com.deeplove.neighborhelp.ordermatch.service.api;
 import com.deeplove.community.common.core.constant.ServiceNameConstants;
 import com.deeplove.neighborhelp.ordermatch.service.api.factory.RemoteOrderMatchFallbackFactory;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.CommunityOrderVo;
-import com.deeplove.neighborhelp.ordermatch.service.api.model.MatchWorkerOutput;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.WorkerVo;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.MatchWorkerInput;
 import org.springframework.cloud.openfeign.FeignClient;
 
 import java.util.List;
+import java.util.Map;
 
 import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
@@ -38,8 +38,8 @@ public interface RemoteOrderMatchService {
      * @return 邻工列表
      */
     @GetMapping("/match/worker/")
-    R<MatchWorkerOutput> getNearbyWorkerList(@RequestParam("level") int level, @RequestParam String centGeoHash,
-                                             @RequestHeader String authorization);
+    R<Map<String, List<WorkerVo>>> getNearbyWorkerList(@RequestParam("level") int level, @RequestParam String centGeoHash,
+                                                       @RequestHeader String authorization);
 
     /**
      * 用户匹配的邻工列表

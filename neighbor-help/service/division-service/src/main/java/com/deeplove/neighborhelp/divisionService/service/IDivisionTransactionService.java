@@ -1,7 +1,8 @@
 package com.deeplove.neighborhelp.divisionService.service;
 
 
-import com.deeplove.neighborhelp.divisionService.entity.DivisionTransaction;
+
+import com.deeplove.neighborhelp.divisionService.domain.entity.DivisionTransaction;
 
 import java.util.List;
 

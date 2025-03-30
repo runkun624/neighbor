@@ -1,5 +1,7 @@
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.order.service.api.model.Gender;
+import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.orderservice.OrderServiceApplication;
 import com.deeplove.neighborhelp.orderservice.mapper.OrderMapper;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
@@ -27,6 +29,7 @@ class OrderTableMapperTest {
 
         // 执行插入
         int insertResult = orderMapper.insert(order);
+        System.out.println(order.getId());
     }
 
     @Test
@@ -40,7 +43,7 @@ class OrderTableMapperTest {
 
     @Test
     void selectListByGeo() {
-        List<CommunityOrder> orders = orderService.getNearbyOrderList("123456789012", 3);
+        List<OrderDetail> orders = orderService.getNearbyOrderList("123456789012", 3);
         System.out.println(orders);
 
     }
@@ -63,11 +66,11 @@ class OrderTableMapperTest {
         order.setProvinceCode("110000");
         order.setCityCode("110100");
         order.setDistrictCode("110101");
-        order.setStreet("测试街道");
+        order.setStreetCode("测试街道");
         order.setLatLon("39.9,116.3");
 
         // 偏好设置
-        order.setPreferGender(CommunityOrder.PreferGender.none);
+        order.setPreferGender(Gender.male);
         order.setPreferMinAge(18);
         order.setPreferMaxAge(60);
         order.setPreferMaxDist(5);
@@ -76,7 +79,7 @@ class OrderTableMapperTest {
         // 订单参数
         order.setExpectStartTime(LocalDateTime.now().plusHours(1));
         order.setExpectDuration(120); // 单位可能是分钟
-        order.setPrice(100.0);
+        order.setPrice(100);
         order.setCommented(true);
         order.setVoluntary(false);
         order.setPenalty(false);
@@ -93,7 +96,7 @@ class OrderTableMapperTest {
         order.setAcceptedTime(now);
 
         // 其他
-        order.setEditing(0);
+        order.setEditing(true);
 
         return order;
     }

@@ -1,13 +1,15 @@
 package com.deeplove.neighborhelp.recommendService.service;
 
 
-import com.deeplove.neighborhelp.recommendService.entity.Recommend;
+import com.deeplove.neighborhelp.recommendService.domain.entity.Recommend;
+import com.deeplove.neighborhelp.recommendService.interfaces.vo.RecommendListVo;
+import com.ruoyi.common.core.domain.R;
 
 import java.util.List;
 
 public interface RecommendService {
 
-    List<Recommend> getRecommend(long userId);
+    R<RecommendListVo> getRecommend(long userId);
 
     boolean addRecommend(Recommend collection);
 
