@@ -24,21 +24,26 @@ public interface ActivityMapper extends BaseMapper<Activity> {
 	List<ActivityBrief> selectSquareActivities(
 			@Param("status") String status,
 			@Param("villageCode") String villageCode,
-			@Param("userId") Long userId
+			@Param("userId") Long userId,
+			@Param("offset") int offset,
+			@Param("pageSize") int pageSize
 	);
 
 	// Tab=1: 查询当前用户参与的活动（关联活动表和参与表）
 	List<ActivityBrief> selectMyActivities(
 			@Param("status") String status,
-			@Param("userId") Long userId // 当前用户ID
+			@Param("userId") Long userId, // 当前用户ID
+			@Param("offset") int offset,
+			@Param("pageSize") int pageSize
 	);
 
 	// Tab=2: 查询当前用户发布的活动
 	List<ActivityBrief> selectCreateActivities(
 			@Param("status") String status,
-			@Param("userId") Long userId
+			@Param("userId") Long userId,
+			@Param("offset") int offset,
+			@Param("pageSize") int pageSize
 	);
-	//根据活动id查询活动参与人数
-	@Select("select count(*) from activity_user where activity_id = #{activityId}")
-	Integer selectRegisterAmountByActivityId(Long activityId);
+
+	int selectActivityCount(Integer tab, String status, String villageCode, Long userId);
 }

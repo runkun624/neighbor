@@ -23,7 +23,7 @@
         <module>collection-service</module>
         <module>recommend-service</module>
         <module>pay-service</module>
-        <module>activity-service-api</module>
+        <module>activity-service</module>
     </modules>
 
     <properties>

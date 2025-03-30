@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.activityService.interfaces.IController;
 
 import com.deeplove.neighborhelp.activityService.domain.dto.ActivityDto;
 import com.deeplove.neighborhelp.activityService.domain.dto.ReportDto;
+import com.deeplove.neighborhelp.activityService.domain.query.PageResult;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityListVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
@@ -92,15 +93,18 @@ public interface IActivityController {
 
 	/**
 	 * 查看活动列表
+	 *
 	 * @param tab
 	 * @param status
 	 * @param villageCode
 	 * @return
 	 */
 	@GetMapping()
-	R<ActivityListVo> getActivityList(
+	R<PageResult<ActivityListVo>> getActivityList(
 			@RequestParam Integer tab,
 			@RequestParam String status,
-			@RequestParam String villageCode
+			@RequestParam String villageCode,
+			@RequestParam(defaultValue = "1") Integer page,
+			@RequestParam(defaultValue = "100") Integer pageSize
 			) throws Exception;
 }

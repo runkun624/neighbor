@@ -20,6 +20,7 @@
                 </if>
         GROUP BY a.id, a.title, a.description, a.start_time, a.location
         ORDER BY a.start_time DESC
+        LIMIT #{offset}, #{pageSize}
     </select>
     <select id="selectSquareActivities"
             resultType="com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief">
@@ -40,6 +41,7 @@
           AND a.village_code = #{villageCode}
         GROUP BY a.id, a.title, a.description, a.start_time, a.location
         ORDER BY a.start_time DESC
+        LIMIT #{offset}, #{pageSize}
     </select>
     <select id="selectMyActivities"
             resultType="com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief">
@@ -56,6 +58,35 @@
         WHERE a.status = #{status}
         GROUP BY a.id, a.title, a.description, a.start_time, a.location
         ORDER BY a.start_time DESC
-
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <select id="selectActivityCount" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT a.id)
+        FROM activity a
+        <where>
+            <choose>
+                <!-- Tab 0: 活动广场 -->
+                <when test="tab == 0">
+                    a.status = #{status}
+                    AND a.village_code = #{villageCode}
+                </when>
+                <!-- Tab 1: 我的活动 -->
+                <when test="tab == 1">
+                    a.status = #{status}
+                    AND EXISTS (
+                    SELECT 1 FROM activity_user au
+                    WHERE au.activity_id = a.id
+                    AND au.user_id = #{userId}
+                    )
+                </when>
+                <!-- Tab 2: 创建的活动 -->
+                <when test="tab == 2">
+                    a.created_userid = #{userId}
+                    <if test='status != null'>
+                        AND a.status = #{status}
+                    </if>
+                </when>
+            </choose>
+        </where>
     </select>
 </mapper>

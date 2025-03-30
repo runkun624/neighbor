@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.deeplove.neighborhelp.activityService.domain.dto.ActivityDto;
 import com.deeplove.neighborhelp.activityService.domain.dto.ReportDto;
 import com.deeplove.neighborhelp.activityService.domain.po.Activity;
+import com.deeplove.neighborhelp.activityService.domain.query.PageResult;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityListVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
@@ -73,10 +74,11 @@ public interface IActivityService extends IService<Activity> {
 
     /**
      * 获取活动列表
+     *
      * @param tab
      * @param status
      * @param villageCode
      * @return
      */
-    ActivityListVo getActivityList(Integer tab, String status, String villageCode) throws Exception;
+    PageResult<ActivityListVo> getActivityList(Integer tab, String status, String villageCode, Integer page, Integer pageSize) throws Exception;
 }

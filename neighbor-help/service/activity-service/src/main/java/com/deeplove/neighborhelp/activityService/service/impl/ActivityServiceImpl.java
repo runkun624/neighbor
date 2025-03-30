@@ -1,7 +1,6 @@
 package com.deeplove.neighborhelp.activityService.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.deeplove.neighborhelp.activityService.domain.dto.ActivityDto;
 import com.deeplove.neighborhelp.activityService.domain.dto.ReportDto;
@@ -11,6 +10,7 @@ import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
 import com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief;
 import com.deeplove.neighborhelp.activityService.domain.query.CommentItem;
 import com.deeplove.neighborhelp.activityService.domain.query.CommentStats;
+import com.deeplove.neighborhelp.activityService.domain.query.PageResult;
 import com.deeplove.neighborhelp.activityService.domain.query.PositiveRatingResult;
 import com.deeplove.neighborhelp.activityService.domain.query.ReportItem;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
@@ -340,7 +340,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	}
 
 	@Override
-	public ActivityListVo getActivityList(Integer tab, String status, String villageCode) throws Exception {
+	public PageResult<ActivityListVo> getActivityList(Integer tab, String status, String villageCode, Integer page, Integer pageSize) throws Exception {
 		//TODO 获取当前登录用户的ID，身份，调用其他模块的接口，目前写死
 		Long userId = 5L;
 		String userRole = UserRoleEnum.USER.getValue();
@@ -348,26 +348,34 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		if (tab != null && (tab < 0 || tab > 2)) {
 			throw new Exception("无效的标签类型");
 		}
+		// 3. 分页参数计算
+		int offset = (page - 1) * pageSize;
 		List<ActivityBrief> activityBriefList = new ArrayList<>();
 		if (tab == 0) {
 			// 活动广场
 			activityBriefList = activityMapper.selectSquareActivities(
-					status, villageCode, userId
+					status, villageCode, userId,offset, pageSize
 			);
 		} else if (tab == 1) {
 			// 我的活动
 			activityBriefList = activityMapper.selectMyActivities(
-					status, userId
+					status, userId,offset, pageSize
 			);
 		} else if (tab == 2) {
 			// 社区账号创建的活动
 			activityBriefList = activityMapper.selectCreateActivities(
-					status, userId
+					status, userId,offset, pageSize
 			);
 		} else {
 			throw new IllegalArgumentException("无效的标签类型");
 		}
-		return new ActivityListVo(activityBriefList.size(), userRole, activityBriefList);
+		// 5. 查询总数（需新增Mapper方法）
+		int total = activityMapper.selectActivityCount(tab, status, villageCode, userId);
+		// 6. 构建分页结果
+		ActivityListVo data = new ActivityListVo(
+				activityBriefList.size(), userRole, activityBriefList
+		);
+		return new PageResult<>(total, page, pageSize, data);
 	}
 
 	private void calculateRatingRates(Long activityId, CommentVo commentVo) {

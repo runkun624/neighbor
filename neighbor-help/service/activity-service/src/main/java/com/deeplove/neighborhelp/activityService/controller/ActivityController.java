@@ -3,6 +3,7 @@ package com.deeplove.neighborhelp.activityService.controller;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.activityService.domain.dto.ActivityDto;
 import com.deeplove.neighborhelp.activityService.domain.dto.ReportDto;
+import com.deeplove.neighborhelp.activityService.domain.query.PageResult;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityListVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
@@ -81,9 +82,12 @@ public class ActivityController implements IActivityController {
     }
 
     @Override
-    public R<ActivityListVo> getActivityList(Integer tab, String status, String villageCode) throws Exception {
+    public R<PageResult<ActivityListVo>> getActivityList(Integer tab, String status, String villageCode, Integer page, Integer pageSize) throws Exception {
+        if (page < 1 || pageSize < 1) {
+            throw new IllegalArgumentException("分页参数非法");
+        }
         return R.ok(
-                activityService.getActivityList(tab, status, villageCode)
+                activityService.getActivityList(tab, status, villageCode, page, pageSize)
         );
     }
 }
