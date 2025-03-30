@@ -1,37 +1,41 @@
 package com.deeplove.neighborhelp.collectionService.controller;
 
-import com.deeplove.neighborhelp.collectionService.entity.Collection;
+import com.deeplove.neighborhelp.collectionService.domain.entity.Collection;
+import com.deeplove.neighborhelp.collectionService.interfaces.IController.ICollectionController;
+import com.deeplove.neighborhelp.collectionService.interfaces.vo.CollectionListVo;
 import com.deeplove.neighborhelp.collectionService.service.CollectionService;
-import com.ruoyi.common.core.web.controller.BaseController;
+import com.ruoyi.common.core.domain.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/collection")
-public class CollectionController extends BaseController {
+public class CollectionController implements ICollectionController {
     @Autowired
     private CollectionService collectionService;
 
+    @Override
     @GetMapping("/getCollection")
-    public List<Collection> getCollection() {
+    public R<CollectionListVo> getCollection() {
         //TODO 认证模块获取用户id
         long userid = 1123;
         return collectionService.getCollection(userid);
     }
 
 
+    @Override
     @PostMapping("/addCollection")
-    public boolean addCollection(@RequestBody Collection collection) {
+    public R addCollection(@RequestBody Collection collection) {
         //TODO 认证模块获取用户id
         long userid = 1123;
         collection.setUserId(userid);
         return collectionService.addCollection(collection);
     }
 
+    @Override
     @PostMapping("/cancelCollection")
-    public boolean cancelCollection(@RequestBody Collection collection) {
+    public R cancelCollection(@RequestBody Collection collection) {
         //TODO 认证模块获取用户id
         long userid = 1123;
         collection.setUserId(userid);

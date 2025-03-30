@@ -21,6 +21,7 @@
         <module>credit-score-service-api</module>
         <module>division-service-api</module>
         <module>recommend-service-api</module>
+        <module>collection-service-api</module>
     </modules>
 
     <artifactId>service-api</artifactId>

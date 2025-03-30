@@ -1,14 +1,15 @@
 package com.deeplove.neighborhelp.collectionService.service;
 
-import com.deeplove.neighborhelp.collectionService.entity.Collection;
+import com.deeplove.neighborhelp.collectionService.domain.entity.Collection;
+import com.deeplove.neighborhelp.collectionService.interfaces.vo.CollectionListVo;
+import com.ruoyi.common.core.domain.R;
 
-import java.util.List;
 
 public interface CollectionService {
 
-    List<Collection> getCollection(long userId);
+    R<CollectionListVo> getCollection(long userId);
 
-    boolean addCollection(Collection collection);
+    R addCollection(Collection collection);
 
-    boolean cancelCollection(Collection collection);
+    R cancelCollection(Collection collection);
 }
