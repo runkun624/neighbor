@@ -29,6 +29,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.neighborhelp.activityService.service.OssService;
 import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
 import com.ruoyi.common.core.utils.bean.BeanUtils;
+import jakarta.annotation.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -40,7 +41,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * @author 邹璞
@@ -119,67 +122,21 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 			//当前系统时间-开始时间
 			activityReportVo.setUsedTime(Math.toIntExact(Duration.between(activity.getStartTime(), LocalDateTime.now()).toHours()));
 		}
-		// 获取已报名人数字段
-		activityReportVo.setSigApplicants(Math.toIntExact(activityUserMapper.selectCount(
-				Wrappers.<ActivityUser>lambdaQuery()
-						.eq(ActivityUser::getActivityId, activityReportVo.getActivityId())
-		)));
-		// 获取已报名社工字段
-		activityReportVo.setSigWorkers(Math.toIntExact(activityUserMapper.selectCount(
-				Wrappers.<ActivityUser>lambdaQuery()
-						.eq(ActivityUser::getActivityId, activityReportVo.getActivityId())
-						.eq(ActivityUser::getRoleName, UserRoleEnum.WORKER.getValue())
-		)));
-		// 获取已报名爱心企业字段
-		activityReportVo.setSigEnterprises(Math.toIntExact(activityUserMapper.selectCount(
-				Wrappers.<ActivityUser>lambdaQuery()
-						.eq(ActivityUser::getActivityId, activityReportVo.getActivityId())
-						.eq(ActivityUser::getRoleName, UserRoleEnum.ORGANIZATION.getValue())
-		)));
-		// 获取已参与人员字段
-		activityReportVo.setAttApplicants(Math.toIntExact(activityUserMapper.selectCount(
-				Wrappers.<ActivityUser>lambdaQuery()
-						.eq(ActivityUser::getActivityId, activityReportVo.getActivityId())
-						.eq(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN.getValue())
-		)));
-		// 获取已参与社工字段
-		activityReportVo.setAttWorkers(Math.toIntExact(activityUserMapper.selectCount(
-				Wrappers.<ActivityUser>lambdaQuery()
-						.eq(ActivityUser::getActivityId, activityReportVo.getActivityId())
-						.eq(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN.getValue())
-						.eq(ActivityUser::getRoleName, UserRoleEnum.WORKER.getValue())
-		)));
-		// 获取已参与爱心企业字段
-		activityReportVo.setAttEnterprises(Math.toIntExact(activityUserMapper.selectCount(
-				Wrappers.<ActivityUser>lambdaQuery()
-						.eq(ActivityUser::getActivityId, activityReportVo.getActivityId())
-						.eq(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN.getValue())
-						.eq(ActivityUser::getRoleName, UserRoleEnum.ORGANIZATION.getValue())
-		)));
-		// 获取好评率字段
+		activityReportVo.setSigApplicants(getSignedApplicantsCount(activityId));
+		activityReportVo.setSigWorkers(getRoleBasedSignedCount(activityId, UserRoleEnum.WORKER.getValue()));
+		activityReportVo.setSigEnterprises(getRoleBasedSignedCount(activityId, UserRoleEnum.ORGANIZATION.getValue()));
+
+		activityReportVo.setAttApplicants(getAttendedUsersCount(activityId, null));
+		activityReportVo.setAttWorkers(getAttendedRoleBasedCount(activityId, UserRoleEnum.WORKER.getValue()));
+		activityReportVo.setAttEnterprises(getAttendedRoleBasedCount(activityId, UserRoleEnum.ORGANIZATION.getValue()));
+
 		activityReportVo.setPositiveRating(calculatePositiveRating(activityId));
-		// 获取参与率字段
-		if (activityReportVo.getSigApplicants() == 0) {
-			activityReportVo.setParticipationRate(0.0);
-		} else {
-			activityReportVo.setParticipationRate((double) (activityReportVo.getAttApplicants() / activityReportVo.getSigApplicants() * 100));
-		}
+		activityReportVo.setParticipationRate(calculateParticipationRate(
+				activityReportVo.getAttApplicants(),
+				activityReportVo.getSigApplicants()
+		));
 		//获取简报列表
-		LambdaQueryWrapper<ActivityReportItem> wrapper = new LambdaQueryWrapper<>();
-		wrapper.select(
-						ActivityReportItem::getActivityId,
-						ActivityReportItem::getRecordTime,
-						ActivityReportItem::getType,
-						ActivityReportItem::getDescription,
-						ActivityReportItem::getAttachment1,
-						ActivityReportItem::getAttachment2,
-						ActivityReportItem::getAttachment3,
-						ActivityReportItem::getAttachment4,
-						ActivityReportItem::getAttachment5,
-						ActivityReportItem::getAttachment6
-				).eq(ActivityReportItem::getActivityId, activityId)
-				.orderByDesc(ActivityReportItem::getRecordTime);
-		List<ActivityReportItem> reports = activityReportMapper.selectList(wrapper);
+		List<ActivityReportItem> reports = getActivityReports(activityId);
 		// 3. 转换为 ReportItem 并合并附件
 		List<ReportItem> items = reports.stream().map(report -> {
 			ReportItem item = new ReportItem();
@@ -229,43 +186,31 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	@Override
 	public ReportVo publishReport(ReportDto reportDto, Long activityId) {
 		ActivityReportItem reportItem = new ActivityReportItem();
-
 		// 设置基础字段
 		reportItem.setActivityId(activityId);
 		reportItem.setDescription(reportDto.getDescription());
 		reportItem.setType(reportDto.getType());
-
 		// 设置时间字段（统一用当前时间）
 		LocalDateTime now = LocalDateTime.now();
 		reportItem.setRecordTime(now);
 		reportItem.setCreateTime(now);
 		reportItem.setUpdateTime(now);
-
 		// 注入附件URL（根据total数量循环注入）
 		List<String> attachments = reportDto.getAttachmentUrls();
-		for (int i = 0; i < reportDto.getTotal() && i < 6; i++) { // 最多支持6个附件
-			switch (i) {
-				case 0:
-					reportItem.setAttachment1(attachments.get(i));
-					break;
-				case 1:
-					reportItem.setAttachment2(attachments.get(i));
-					break;
-				case 2:
-					reportItem.setAttachment3(attachments.get(i));
-					break;
-				case 3:
-					reportItem.setAttachment4(attachments.get(i));
-					break;
-				case 4:
-					reportItem.setAttachment5(attachments.get(i));
-					break;
-				case 5:
-					reportItem.setAttachment6(attachments.get(i));
-					break;
-			}
+		if (attachments != null && !attachments.isEmpty()) {
+			// 生成索引流（最多6个）
+			IntStream.range(0, Math.min(attachments.size(), 6))
+					.forEach(i -> {
+						switch (i) {
+							case 0 -> reportItem.setAttachment1(attachments.get(i));
+							case 1 -> reportItem.setAttachment2(attachments.get(i));
+							case 2 -> reportItem.setAttachment3(attachments.get(i));
+							case 3 -> reportItem.setAttachment4(attachments.get(i));
+							case 4 -> reportItem.setAttachment5(attachments.get(i));
+							case 5 -> reportItem.setAttachment6(attachments.get(i));
+						}
+					});
 		}
-
 		try {
 			// 插入数据库
 			if (activityReportMapper.insert(reportItem) > 0) {
@@ -275,12 +220,13 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 				return reportVo;
 			}
 		} catch (Exception e) {
-			//log.error("简报发布失败",e);
-			e.printStackTrace();
+			log.error("简报发布失败",e);
 		}
 		//TODO 实现异步删除OSS数据
 		// 失败时清理OSS数据（同步删除）
-		deleteAttachmentsFromOSS(attachments);
+		if (attachments != null) {
+			deleteAttachmentsFromOSS(attachments);
+		}
 		return null;
 	}
 
@@ -354,17 +300,17 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		if (tab == 0) {
 			// 活动广场
 			activityBriefList = activityMapper.selectSquareActivities(
-					status, villageCode, userId,offset, pageSize
+					status, villageCode, userId, offset, pageSize
 			);
 		} else if (tab == 1) {
 			// 我的活动
 			activityBriefList = activityMapper.selectMyActivities(
-					status, userId,offset, pageSize
+					status, userId, offset, pageSize
 			);
 		} else if (tab == 2) {
 			// 社区账号创建的活动
 			activityBriefList = activityMapper.selectCreateActivities(
-					status, userId,offset, pageSize
+					status, userId, offset, pageSize
 			);
 		} else {
 			throw new IllegalArgumentException("无效的标签类型");
@@ -413,7 +359,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 				.map(ActivityUser::getUserId)
 				.collect(Collectors.toSet());
 		//根据userid调用用户模块接口查询用户名和头像
-        //TODO 调用用户模块
+		//TODO 调用用户模块
 		return null;
 	}
 
@@ -428,8 +374,6 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 			}
 		}
 	}
-
-
 	public Double calculatePositiveRating(Long activityId) {
 		PositiveRatingResult result = activityUserMapper.getPositiveRatingResult(activityId);
 		if (result.getTotalCount() == 0) {
@@ -437,7 +381,6 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		}
 		return (result.getPositiveCount().doubleValue() / result.getTotalCount().doubleValue()) * 100;
 	}
-
 	/**
 	 * 异步删除 OSS 数据
 	 */
@@ -451,7 +394,6 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 			log.error("OSS 数据清理失败");
 		}
 	}
-
 	private Map<Long, String> getUserInfoMap(Set<Long> userIds) {
 		if (userIds.isEmpty()) {
 			return Collections.emptyMap();
@@ -483,5 +425,62 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 //                })
 //                .collect(Collectors.toList());
 		return null;
+	}
+	// 获取总报名人数
+	private int getSignedApplicantsCount(Long activityId) {
+		return executeCountQuery(
+				new LambdaQueryWrapper<ActivityUser>()  // 显式创建LambdaQueryWrapper
+						.eq(ActivityUser::getActivityId, activityId)
+		);
+	}
+	// 获取按角色筛选的报名人数（社工/企业）
+	private int getRoleBasedSignedCount(Long activityId, String roleName) {
+		return executeCountQuery(
+				new LambdaQueryWrapper<ActivityUser>()
+						.eq(ActivityUser::getActivityId, activityId)
+						.eq(ActivityUser::getRoleName, roleName)
+		);
+	}
+	// 获取已参与人数（可传角色过滤）
+	private int getAttendedUsersCount(Long activityId, @Nullable String roleName) {
+		LambdaQueryWrapper<ActivityUser> wrapper = new LambdaQueryWrapper<>(); // 显式实例化
+		wrapper.eq(ActivityUser::getActivityId, activityId)
+				.eq(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN.getValue());
+
+		if (roleName != null) {
+			wrapper.eq(ActivityUser::getRoleName, roleName);
+		}
+		return executeCountQuery(wrapper);
+	}
+	// 获取角色分类的已参与人数（社工/企业）
+	private int getAttendedRoleBasedCount(Long activityId, String roleName) {
+		return getAttendedUsersCount(activityId, roleName);
+	}
+	// 通用计数查询方法
+	private int executeCountQuery(LambdaQueryWrapper<ActivityUser> wrapper) {
+		return Math.toIntExact(activityUserMapper.selectCount(wrapper));
+	}
+	// 计算参与率
+	private double calculateParticipationRate(int attended, int signed) {
+		return signed == 0 ? 0.0 : (double) attended / signed * 100;
+	}
+	private List<ActivityReportItem> getActivityReports(Long activityId) {
+		LambdaQueryWrapper<ActivityReportItem> wrapper = new LambdaQueryWrapper<>();
+		wrapper.select(
+						ActivityReportItem::getActivityId,
+						ActivityReportItem::getRecordTime,
+						ActivityReportItem::getType,
+						ActivityReportItem::getDescription,
+						ActivityReportItem::getAttachment1,
+						ActivityReportItem::getAttachment2,
+						ActivityReportItem::getAttachment3,
+						ActivityReportItem::getAttachment4,
+						ActivityReportItem::getAttachment5,
+						ActivityReportItem::getAttachment6
+				)
+				.eq(ActivityReportItem::getActivityId, activityId)
+				.orderByDesc(ActivityReportItem::getRecordTime);
+
+		return activityReportMapper.selectList(wrapper);
 	}
 }
