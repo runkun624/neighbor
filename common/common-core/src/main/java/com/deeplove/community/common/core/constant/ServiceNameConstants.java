@@ -20,6 +20,11 @@ public class ServiceNameConstants {
      */
     public static final String CHATROOM_SERVICE = "chatroom-service";
 
+    /**
+     * 信誉积分服务的serviceid
+     */
+    public static final String CREDIT_SCORE_SERVICE = "credit-score-service";
+
 
 
 }
