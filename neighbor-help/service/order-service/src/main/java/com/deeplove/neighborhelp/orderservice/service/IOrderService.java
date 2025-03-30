@@ -1,6 +1,8 @@
 package com.deeplove.neighborhelp.orderservice.service;
 
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
+import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 
 import java.util.List;
@@ -13,7 +15,7 @@ public interface IOrderService {
      * @param workerId
      * @return
      */
-    List<CommunityOrder> getDirectOrderListByWorkerId(long workerId);
+    List<OrderDetail> getDirectOrderListByWorkerId(long workerId);
 
     /**
      * 获取附近订单，根据距离排序，不需要分页
@@ -22,7 +24,25 @@ public interface IOrderService {
      * @param level 级别，0~3
      * @return 附近的订单
      */
-    List<CommunityOrder> getNearbyOrderList(String centGeoHash, int level);
+    List<OrderDetail> getNearbyOrderList(String centGeoHash, int level);
+
+    /**
+     * 根据订单id获取订单detail，优先查缓存
+     *
+     * @param orderIdList idList
+     * @return detail list
+     */
+    List<OrderDetail> getOrderListByIdList(List<Long> orderIdList);
+
+    boolean addDirectOrder(DirectOrderDto orderDto);
+
+    boolean cancelOrder(Long id);
+
+    OrderDetail getOrderDetailForWorker(Long id);
+
+    boolean workerStartOrder(Long id);
+
+    boolean workerFinishOrder(Long id);
 
     /**
      * 获取订单统计信息
