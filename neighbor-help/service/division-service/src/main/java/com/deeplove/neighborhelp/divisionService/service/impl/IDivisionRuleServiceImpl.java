@@ -90,7 +90,7 @@ public class IDivisionRuleServiceImpl extends ServiceImpl<DivisionRuleMapper, Di
         List<DivisionTransaction> divisionTransactions = new ArrayList<>();
         List<String> userIds = new ArrayList<>();
         if (divisionTransactionService.addDivisionTransactionList(divisionTransactions, userIds)) {
-            //TODO 返回订单完成成功
+            //返回订单完成成功
             return R.ok();
         }
         return R.fail();
