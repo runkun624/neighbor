@@ -24,12 +24,6 @@
             <artifactId>hutool-all</artifactId>
             <version>5.8.26</version>
         </dependency>
-        <!--IM聊天-->
-        <dependency>
-            <groupId>com.github.tencentyun</groupId>
-            <artifactId>tls-sig-api-v2</artifactId>
-            <version>2.0</version>
-        </dependency>
 
         <!-- Nacos依赖 -->
         <dependency>
@@ -72,11 +66,7 @@
             <artifactId>commons-pool2</artifactId>
         </dependency>
 
-        <dependency>
-            <groupId>com.ruoyi</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
-            <version>3.6.5</version>
-        </dependency>
+
         <dependency>
             <groupId>com.deeplove.neighborhelp</groupId>
             <artifactId>credit-score-service-api</artifactId>

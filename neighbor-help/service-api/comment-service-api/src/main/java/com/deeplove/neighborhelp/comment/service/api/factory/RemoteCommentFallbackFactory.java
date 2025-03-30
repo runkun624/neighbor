@@ -1,6 +1,7 @@
-package com.deeplove.neighborhelp.commentservice.factory;
+package com.deeplove.neighborhelp.comment.service.api.factory;
 
-import com.deeplove.neighborhelp.commentservice.RemoteCommentService;
+
+import com.deeplove.neighborhelp.comment.service.api.RemoteCommentService;
 import org.springframework.cloud.openfeign.FallbackFactory;
 
 /**
