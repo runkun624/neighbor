@@ -1,21 +1,20 @@
 package com.deeplove.neighborhelp.ordermatchservice.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.deeplove.neighborhelp.order.service.api.model.OrderSelect;
+import com.deeplove.community.common.core.type.Gender;
 import com.deeplove.neighborhelp.ordermatchservice.service.IOrderMatchService;
 import com.deeplove.neighborhelp.order.service.api.RemoteOrderService;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.CommunityOrderVo;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
-import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.redis.service.RedisService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -112,19 +111,39 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
 
         // age 和 rate 如果滤完没有了，需要回退
         // TODO 依赖其他模块接口
-        List<OrderDetail> result = nearbyOrderList.stream().toList();
+        List<OrderDetail> result = nearbyOrderList.stream().filter(
+                orderDetail -> filterAgeAndRate(orderDetail, user)
+        ).toList();
         if (CollectionUtils.isEmpty(result)) {
             result = nearbyOrderList;
         }
-
         return result;
     }
 
-    // TODO 依赖其他模块接口
+
+    private boolean filterAgeAndRate(OrderDetail orderDetail, User user) {
+        // 过滤年龄
+        if (user.getBirthday() != null) {
+            int age = LocalDateTime.now().getYear() - user.getBirthday().getYear();
+            if (age < orderDetail.getPreferMinAge() || age > orderDetail.getPreferMaxAge()) {
+                return false;
+            }
+        }
+        // 过滤好评 TODO
+        return true;
+    }
+
+
     private boolean filterTagAndSex(OrderDetail orderDetail, User user) {
         if (orderDetail.getBroadcast() != null && !orderDetail.getBroadcast()) {
             return true;
         }
+        if (orderDetail.getPreferGender() != null || orderDetail.getPreferGender() != Gender.unknow) {
+            if (orderDetail.getPreferGender().getValue() == Integer.parseInt(user.getSex())) {
+                return false;
+            }
+        }
+        // TODO 过滤tag
         return false;
     }
 

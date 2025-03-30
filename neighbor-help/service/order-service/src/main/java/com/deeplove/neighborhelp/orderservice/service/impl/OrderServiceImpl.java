@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.deeplove.community.common.core.type.UserOrderNotifyEvent;
 import com.deeplove.community.common.core.service.KafkaProducerService;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.order.service.api.model.OrderSelect;
 import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
@@ -16,14 +17,18 @@ import com.deeplove.neighborhelp.orderservice.mapper.OrderMapper;
 import com.deeplove.neighborhelp.orderservice.mapper.OrderSelectMapper;
 import com.deeplove.neighborhelp.orderservice.mapper.OrderTagMapper;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
+import com.deeplove.neighborhelp.orderservice.util.OrderSnUtil;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
+import com.ruoyi.common.core.utils.SpringUtils;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.redis.service.RedisService;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.deeplove.community.common.core.constant.RedisKeyConstants;
@@ -33,6 +38,7 @@ import org.springframework.util.CollectionUtils;
 
 import ch.hsr.geohash.GeoHash;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -58,7 +64,7 @@ public class OrderServiceImpl implements IOrderService {
     @Autowired
     OrderSelectMapper orderSelectMapper;
 
-    @Autowired(required = false)
+    @Autowired
     IUserClient userClient;
 
     @Autowired
@@ -115,13 +121,8 @@ public class OrderServiceImpl implements IOrderService {
             log.error("Invalid orderDto {}", JSON.toJSONString(orderDto));
             return false;
         }
-        User user = (User) userClient.getUserPublicProfile(StpUtil.getLoginIdAsLong()).getData();
-        CommunityOrder order = orderDto.getOrderDto();
-        order.setUserId(user.getUserId());
-        order.setOrderStatus(OrderStatus.PUBLISHED.getStatus());
-        // TODO编号生成规则缺失
-        order.setOrderSn(getOrderSn(orderDto));
-        order.setLatLon(getLatlon(orderDto));
+        CommunityOrder order = createOrder(orderDto.getOrderDto());
+        order.setBroadcast(false);
         orderMapper.insert(order);
         List<Long> workerIdList = orderDto.getWorkerIdList();
         for (Long workerId : workerIdList) {
@@ -132,6 +133,26 @@ public class OrderServiceImpl implements IOrderService {
             orderSelectMapper.insert(orderSelect);
         }
         return false;
+    }
+
+    private CommunityOrder createOrder(CommunityOrderDto orderDto) {
+        User user;
+        if (SpringUtils.getBean(Environment.class).getActiveProfiles()[0].equals("dev")) {
+            user = new User();
+            user.setUserId(123L);
+        } else {
+            user = (User) userClient.getUserPublicProfile(StpUtil.getLoginIdAsLong()).getData();
+        }
+        CommunityOrder order = new CommunityOrder();
+        BeanUtils.copyProperties(orderDto, order);
+        order.setUserId(user.getUserId());
+        order.setOrderStatus(OrderStatus.PUBLISHED.getStatus());
+        order.setOrderSn(OrderSnUtil.getOrderSn(user.getUserId()));
+        order.setLatLon(getLatlon(orderDto));
+        LocalDateTime now = LocalDateTime.now();
+        order.setCreateTime(now);
+        order.setUpdateTime(now);
+        return order;
     }
 
     @Override
@@ -155,7 +176,6 @@ public class OrderServiceImpl implements IOrderService {
                 return updateOrderStatus(order);
             }
             if (order.getOrderStatus() == OrderStatus.ACCEPTED.getStatus()) {
-
                 String payStatus = getPayStatus(orderId);
                 if (StringUtils.isNotBlank(payStatus)) {
                     throw new OrderOperateFailException("已被接单，无法取消");
@@ -246,16 +266,9 @@ public class OrderServiceImpl implements IOrderService {
         }
     }
 
-
-
-    private String getOrderSn(DirectOrderDto orderDto) {
-        return "";
-    }
-
-    // TODO经纬度输入
-    private String getLatlon(DirectOrderDto orderDto) {
-        double lat = 30.549608; // 纬度坐标
-        double lon = 114.376971; // 经度坐标
+    private String getLatlon(CommunityOrderDto orderDto) {
+        double lat = orderDto.getLatitude(); // 纬度坐标
+        double lon = orderDto.getLongitude(); // 经度坐标
 
         int precision = GEO_HASH_LENGTH; // Geohash编码字符的长度（最大为12）
         GeoHash geoHash = GeoHash.withCharacterPrecision(lat, lon, precision);
@@ -307,9 +320,9 @@ public class OrderServiceImpl implements IOrderService {
     public Boolean updateOrderDetail(Long orderId, CommunityOrder order) {
         CommunityOrder orderDetail = orderMapper.selectById(orderId);
         if(orderDetail.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()){
-            order.setUserId(orderId);
+            order.setUserId(StpUtil.getLoginIdAsLong());
             int rows = orderMapper.updateById(order);
-            String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT,orderId);
+            String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT, orderId);
             redisService.setCacheObject(key, orderDetail);
             return rows != 0;
         }
@@ -320,10 +333,12 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     @Transactional
-    public Boolean createBroadcastOrder(CommunityOrder order) {
-        order.setBroadcast(true);
-        int rows = orderMapper.insert(order);
-        String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT,order.getId());
+    public Boolean createBroadcastOrder(CommunityOrderDto order) {
+        CommunityOrder communityOrder = createOrder(order);
+        communityOrder.setBroadcast(false);
+        communityOrder.setBroadcast(true);
+        int rows = orderMapper.insert(communityOrder);
+        String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT, order.getId());
         redisService.setCacheObject(key, order);
         return rows != 0;
     }

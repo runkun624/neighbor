@@ -12,13 +12,11 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 @Slf4j
 @ControllerAdvice
 public class ControllerExceptionHandler {
-    private static final String DEAFULT_ERROR_MSG = "unknow exception";
-    @ExceptionHandler(Exception.class)
-    public R handleOrderNotFound(Exception ex) {
-        if (ex instanceof OrderOperateFailException orderOperateFailException) {
-            return R.fail(orderOperateFailException.getMsg());
-        }
-        log.error(DEAFULT_ERROR_MSG, ex);
-        return R.fail(DEAFULT_ERROR_MSG);
+
+    // 1. 处理自定义业务异常
+    @ExceptionHandler(OrderOperateFailException.class)
+    public R handleOrderOperateFail(OrderOperateFailException ex) {
+        log.warn("业务操作失败: code={}, msg={}", 400, ex.getMsg(), ex);
+        return R.fail(500, ex.getMsg());
     }
 }

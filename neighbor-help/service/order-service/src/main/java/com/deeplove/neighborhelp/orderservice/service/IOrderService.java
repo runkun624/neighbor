@@ -1,6 +1,7 @@
 package com.deeplove.neighborhelp.orderservice.service;
 
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
@@ -53,5 +54,5 @@ public interface IOrderService {
 
     Boolean updateOrderDetail(Long orderId, CommunityOrder order);
 
-    Boolean createBroadcastOrder(CommunityOrder order);
+    Boolean createBroadcastOrder(CommunityOrderDto order);
 }

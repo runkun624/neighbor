@@ -1,6 +1,6 @@
 package com.deeplove.neighborhelp.orderservice.dto;
 
-import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,6 +15,6 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class DirectOrderDto {
-    private CommunityOrder orderDto;
+    private CommunityOrderDto orderDto;
     private List<Long> workerIdList;
 }
