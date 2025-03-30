@@ -10,8 +10,6 @@ import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
 
-import java.io.File;
-
 /**
  * @author 邹璞
  * @className IActivityService

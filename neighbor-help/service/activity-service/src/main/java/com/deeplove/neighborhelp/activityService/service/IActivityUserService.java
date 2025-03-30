@@ -3,6 +3,7 @@ package com.deeplove.neighborhelp.activityService.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
 import com.deeplove.neighborhelp.activityService.enums.SuggestionResultEnum;
+import com.deeplove.neighborhelp.activityService.enums.UserRegistration;
 
 /**
  * @author 邹璞
@@ -28,10 +29,11 @@ public interface IActivityUserService extends IService<ActivityUser> {
 
 	/**
 	 * 用户扫描二维码签到
+	 *
 	 * @param activityId
 	 * @return
 	 */
-	String signInByQRCode(Long activityId);
+	UserRegistration signInByQRCode(Long activityId);
 
 	/**
 	 * 用户评论活动

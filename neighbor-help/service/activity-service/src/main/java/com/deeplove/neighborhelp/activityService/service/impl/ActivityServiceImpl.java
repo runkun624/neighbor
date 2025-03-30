@@ -28,7 +28,6 @@ import com.deeplove.neighborhelp.activityService.service.IActivityService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.neighborhelp.activityService.service.OssService;
 import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
-import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.bean.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
@@ -71,7 +70,6 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		//TODO 获取用户身份，调用其他模块接口，暂定为自定义
 		String userRole = UserRoleEnum.USER.getValue();
 		activityDetailVo.setUserRole(userRole);
-
 		// 查询活动基本信息，查activity表，调用activityMapper方法
 		Activity activity = baseMapper.selectById(activityId);
 		//将activity 赋值给activityDetailVo（无已报名字段）
@@ -97,7 +95,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 
 		// 设置实际参与状态（仅在已报名基础上判断）
 		activityDetailVo.setJoined(activityUser != null
-				&& UserPartStatus.CHECKED_IN.equals(activityUser.getUserStatus()));
+				&& UserPartStatus.CHECKED_IN.getValue().equals(activityUser.getUserStatus()));
 		return activityDetailVo;
 	}
 
@@ -142,20 +140,20 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		activityReportVo.setAttApplicants(Math.toIntExact(activityUserMapper.selectCount(
 				Wrappers.<ActivityUser>lambdaQuery()
 						.eq(ActivityUser::getActivityId, activityReportVo.getActivityId())
-						.eq(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN)
+						.eq(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN.getValue())
 		)));
 		// 获取已参与社工字段
 		activityReportVo.setAttWorkers(Math.toIntExact(activityUserMapper.selectCount(
 				Wrappers.<ActivityUser>lambdaQuery()
 						.eq(ActivityUser::getActivityId, activityReportVo.getActivityId())
-						.eq(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN)
+						.eq(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN.getValue())
 						.eq(ActivityUser::getRoleName, UserRoleEnum.WORKER.getValue())
 		)));
 		// 获取已参与爱心企业字段
 		activityReportVo.setAttEnterprises(Math.toIntExact(activityUserMapper.selectCount(
 				Wrappers.<ActivityUser>lambdaQuery()
 						.eq(ActivityUser::getActivityId, activityReportVo.getActivityId())
-						.eq(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN)
+						.eq(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN.getValue())
 						.eq(ActivityUser::getRoleName, UserRoleEnum.ORGANIZATION.getValue())
 		)));
 		// 获取好评率字段
@@ -392,14 +390,6 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	}
 
 	private List<CommentItem> getActivitySuggestions(Long activityId) {
-		//TODO 联表查询不可取，后续换成模块接口调用
-//        return activityUserMapper.selectSuggestions(activityId).stream()
-//                .map(item -> {
-//                    CommentItem vo = new CommentItem();
-//                    BeanUtils.copyProperties(item, vo);
-//                    // 直接使用数据库查询的LocalDateTime
-//                    return vo;
-//                }).collect(Collectors.toList());
 		// 1. 从 activity-user 表查询原始数据（含 userid）
 		List<ActivityUser> activityUsers = activityUserMapper.selectList(
 				new LambdaQueryWrapper<ActivityUser>()
@@ -415,7 +405,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 				.map(ActivityUser::getUserId)
 				.collect(Collectors.toSet());
 		//根据userid调用用户模块接口查询用户名和头像
-
+        //TODO 调用用户模块
 		return null;
 	}
 

@@ -53,7 +53,7 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 
 	private List<?> fetchTotalData(Long activityId) {
 		//获取所有报名用户的信息
-// 1. 从 activity-user 表查询基础数据（userid 和 user_status）
+        // 1. 从 activity-user 表查询基础数据（userid 和 user_status）
 		List<ActivityUser> activityUsers = activityUserMapper.selectList(
 				new LambdaQueryWrapper<ActivityUser>()
 						.eq(ActivityUser::getActivityId, activityId)
@@ -62,7 +62,6 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 								ActivityUser::getUserStatus
 						)
 		);
-
 		// 2. 提取所有 userid（用于查询用户名）
 		Set<Long> userIds = activityUsers.stream()
 				.map(ActivityUser::getUserId)
@@ -70,7 +69,7 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 
 		// 3. 批量获取用户名（假设已实现 getUserRealnameMap 方法）
 		Map<Long, String> userRealnameMap = getUserRealnameMap(userIds);
-// 4. 转换数据为 UserStatusForActivityVo 列表
+        // 4. 转换数据为 UserStatusForActivityVo 列表
 		return activityUsers.stream()
 				.map(entity -> {
 					UserStatusForActivityVo vo = new UserStatusForActivityVo();
@@ -233,11 +232,13 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 
 		// 假设 user_status 的可能值为 "registered"（已报名）和 "checked_in"（已签到）
 		// 根据传入的参数动态匹配（或直接定义常量）
-		return switch (userStatus) {
-			case UserPartStatus.REGISTERED -> "已报名 "; // 如果参数为空则用默认值
-			case UserPartStatus.CHECKED_IN -> "已签到";
-			default -> "未知状态";
-		};
+		if(UserPartStatus.REGISTERED.getValue().equals(userStatus)){
+			return "已报名";
+		}else if(UserPartStatus.CHECKED_IN.getValue().equals(userStatus)){
+			return "已签到";
+		}else{
+			return "未知状态";
+		}
 	}
 }
 

@@ -1,5 +1,7 @@
 package com.deeplove.neighborhelp.activityService.enums;
 
+import lombok.Getter;
+
 /**
  * @author 邹璞
  * @className UserRegistration
@@ -7,9 +9,17 @@ package com.deeplove.neighborhelp.activityService.enums;
  * @date 2025/3/27 下午8:27
  * @Version 1.0
  */
-public class UserRegistration {
-	public static final String NO_REGISTERATION="no_registeration";
-	public static final String DUPLICATE_CKECK = "duplicate_check";
-	public static final String CKECK_FAILED = "check_failed";
-	public static final String CKECK_SUCCESS = "check_success";
+@Getter
+public enum UserRegistration {
+	NO_REGISTRATION,
+	DUPLICATE_CHECK,
+	CHECK_FAILED,
+	CHECK_SUCCESS;
+
+//	private final String code;
+//
+//	UserRegistration(String code) {
+//		this.code = code;
+//	}
+
 }

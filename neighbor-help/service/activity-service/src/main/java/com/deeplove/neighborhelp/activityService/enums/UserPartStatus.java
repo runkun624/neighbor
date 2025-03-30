@@ -9,7 +9,15 @@ import lombok.Getter;
  * @date 2025/3/27 上午1:01
  * @Version 1.0
  */
-public class UserPartStatus {
-	public static final String REGISTERED = "registered";
-	public static final String CHECKED_IN = "checked_in";
+@Getter
+public enum UserPartStatus {
+	REGISTERED("registered"),
+	CHECKED_IN("checked_in");
+
+	private final String value;
+
+	UserPartStatus(String value) {
+		this.value = value;
+	}
+
 }

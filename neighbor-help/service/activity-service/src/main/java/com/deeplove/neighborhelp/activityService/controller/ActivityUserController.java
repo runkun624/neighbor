@@ -51,12 +51,12 @@ public class ActivityUserController implements IActivityUserController {
 	@Override
 	public R<String> signInByQRCode(Long activityId) {
 //接收service返回的是否成功以及错误类型
-		String result = activityUserService.signInByQRCode(activityId);
+		UserRegistration result = activityUserService.signInByQRCode(activityId);
 		return switch (result) {
-			case UserRegistration.NO_REGISTERATION -> R.fail(ApiResponse.NO_REGISTERATION.getCode(), ApiResponse.NO_REGISTERATION.getMsg());
-			case UserRegistration.DUPLICATE_CKECK -> R.fail(ApiResponse.DUPLICATE_CKECK.getCode(), ApiResponse.DUPLICATE_CKECK.getMsg());
-			case UserRegistration.CKECK_FAILED -> R.fail(ApiResponse.CKECK_FAILED.getCode(), ApiResponse.CKECK_FAILED.getMsg());
-			case UserRegistration.CKECK_SUCCESS -> R.ok();
+			case NO_REGISTRATION -> R.fail(ApiResponse.NO_REGISTERATION.getCode(), ApiResponse.NO_REGISTERATION.getMsg());
+			case DUPLICATE_CHECK -> R.fail(ApiResponse.DUPLICATE_CKECK.getCode(), ApiResponse.DUPLICATE_CKECK.getMsg());
+			case CHECK_FAILED -> R.fail(ApiResponse.CKECK_FAILED.getCode(), ApiResponse.CKECK_FAILED.getMsg());
+			case CHECK_SUCCESS -> R.ok();
 			default -> null;
 		};
 	}
