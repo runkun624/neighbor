@@ -96,7 +96,7 @@ public class CommunityOrder {
 
     private Boolean voluntary;
 
-        private Boolean penalty;
+    private Boolean penalty;
 
     private Boolean broadcast;
 

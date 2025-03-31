@@ -4,6 +4,8 @@ import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
+import com.deeplove.neighborhelp.order.service.api.model.WorkerFinishInfo;
+import com.deeplove.neighborhelp.order.service.api.model.WorkerStartInfo;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
@@ -141,8 +143,8 @@ public class OrderServiceController {
      * @return
      */
     @PutMapping("/order/worker/{id}/start")
-    R workerStartOrder(@PathVariable Long id) {
-        return R.ok(orderService.workerStartOrder(id));
+    R workerStartOrder(@PathVariable Long id, @RequestBody WorkerStartInfo workerStartInfo) {
+        return R.ok(orderService.workerStartOrder(id, workerStartInfo));
     }
 
     /**
@@ -152,8 +154,7 @@ public class OrderServiceController {
      * @return
      */
     @PutMapping("/order/worker/{id}/finish")
-    R workerFinishOrder(@PathVariable Long id) {
-        return R.ok(orderService.workerFinishOrder(id));
+    R workerFinishOrder(@PathVariable Long id, @RequestBody WorkerFinishInfo workerFinishInfo) {
+        return R.ok(orderService.workerFinishOrder(id, workerFinishInfo));
     }
-
 }

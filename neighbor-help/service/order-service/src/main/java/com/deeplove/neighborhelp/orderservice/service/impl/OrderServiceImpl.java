@@ -3,6 +3,8 @@ package com.deeplove.neighborhelp.orderservice.service.impl;
 import cn.dev33.satoken.stp.StpUtil;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.deeplove.community.common.core.response.ApiResponse;
+import com.deeplove.community.common.core.type.UserCreditNotifyEvent;
 import com.deeplove.community.common.core.type.UserOrderNotifyEvent;
 import com.deeplove.community.common.core.service.KafkaProducerService;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
@@ -10,12 +12,16 @@ import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.order.service.api.model.OrderSelect;
 import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
+import com.deeplove.neighborhelp.order.service.api.model.WorkerFinishInfo;
+import com.deeplove.neighborhelp.order.service.api.model.WorkerServiceEvidence;
+import com.deeplove.neighborhelp.order.service.api.model.WorkerStartInfo;
 import com.deeplove.neighborhelp.orderservice.controller.exceptionhandle.OrderOperateFailException;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 import com.deeplove.neighborhelp.orderservice.mapper.OrderMapper;
 import com.deeplove.neighborhelp.orderservice.mapper.OrderSelectMapper;
 import com.deeplove.neighborhelp.orderservice.mapper.OrderTagMapper;
+import com.deeplove.neighborhelp.orderservice.mapper.WorkerServiceEvidenceMapper;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
 import com.deeplove.neighborhelp.orderservice.util.OrderSnUtil;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
@@ -46,8 +52,18 @@ import java.util.ConcurrentModificationException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
-import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.*;
+import static com.deeplove.community.common.core.constant.KafkaTopicConstant.ORDER_NOTIFY_TOPIC;
+import static com.deeplove.community.common.core.constant.KafkaTopicConstant.USER_CHARITY_SCORE_NOTIFY_TOPIC;
+import static com.deeplove.community.common.core.constant.KafkaTopicConstant.USER_CREDIT_NOTIFY_TOPIC;
+import static com.deeplove.community.common.core.response.ApiResponse.ORDER_NOTFOUND;
+import static com.deeplove.community.common.core.response.ApiResponse.ORDER_OPERATE_ERROR;
+import static com.deeplove.community.common.core.response.ApiResponse.ORDER_OWNERROR;
+import static com.deeplove.community.common.core.response.ApiResponse.ORDER_STATUS_ERROR;
+import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.GEO_HASH_LENGTH;
+import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.ORDER_DETAIL_REDIS_PREFIX;
+import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.ORDER_REDIS_LOCK;
 
 /**
  * order服务接口实现
@@ -75,6 +91,9 @@ public class OrderServiceImpl implements IOrderService {
 
     @Autowired(required = false)
     private KafkaProducerService producerService;
+
+    @Autowired
+    WorkerServiceEvidenceMapper workerServiceEvidenceMapper;
 
     @Override
     public List<OrderDetail> getDirectOrderListByWorkerId(long workerId) {
@@ -158,19 +177,19 @@ public class OrderServiceImpl implements IOrderService {
     @Override
     @Transactional
     public boolean cancelOrder(Long orderId) {
-        CommunityOrder order = orderMapper.selectById(orderId);
-        if (order == null) {
-            throw new OrderOperateFailException("Order not found with id: " + orderId);
-        }
-        // 2. 验证用户所有权
-        if (!order.getUserId().equals(StpUtil.getLoginIdAsLong())) {
-            throw new OrderOperateFailException("User does not own this order");
-        }
-
-        String lockKey = ORDER_REDIS_LOCK + order.getId();
+        String lockKey = ORDER_REDIS_LOCK + orderId;
         RLock lock = redissonClient.getLock(lockKey);
         try {
             lock.lock();
+            CommunityOrder order = orderMapper.selectById(orderId);
+            if (order == null) {
+                throw new OrderOperateFailException(ORDER_NOTFOUND);
+            }
+            // 2. 验证用户所有权
+            if (!order.getUserId().equals(StpUtil.getLoginIdAsLong())) {
+                throw new OrderOperateFailException(ORDER_OWNERROR);
+            }
+
             // 状态为未接单，则直接取消
             if (order.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
                 return updateOrderStatus(order);
@@ -178,25 +197,16 @@ public class OrderServiceImpl implements IOrderService {
             if (order.getOrderStatus() == OrderStatus.ACCEPTED.getStatus()) {
                 String payStatus = getPayStatus(orderId);
                 if (StringUtils.isNotBlank(payStatus)) {
-                    throw new OrderOperateFailException("已被接单，无法取消");
+                    throw new OrderOperateFailException(ApiResponse.ORDER_ACCEPTED);
                 } else {
                     updateOrderStatus(order);
-                    sendOrderCancelToKafka(order);
+                    sendOrderMsg(order, UserOrderNotifyEvent.orderCancel);
                 }
+                return true;
             }
-            throw new OrderOperateFailException("服务已开始，无法取消");
+            throw new OrderOperateFailException(ApiResponse.ORDER_STARTED);
         } finally {
             lock.unlock();
-        }
-    }
-
-    private void sendOrderCancelToKafka(CommunityOrder order) {
-        Map<String, Object> data = new HashMap<>();
-        data.put("orderId", order.getId());
-        data.put("userId", order.getUserId());
-        data.put("event_type", UserOrderNotifyEvent.orderCancel);
-        if (producerService != null) {
-            producerService.send(ORDER_KAFKA_NOTIFY_TOPIC, JSON.toJSONString(data));
         }
     }
 
@@ -225,44 +235,125 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     @Transactional
-    public boolean workerStartOrder(Long orderId) {
-        CommunityOrder order = orderMapper.selectById(orderId);
-        checkOrderCanOperateByWorker(orderId, order, OrderStatus.ACCEPTED.getStatus());
-        order.setOrderStatus(OrderStatus.STARTED.getStatus());
-
-        int update = orderMapper.updateById(order);
-        if (update > 0) {
-            String redisKey = ORDER_DETAIL_REDIS_PREFIX + orderId;
-            redisService.deleteObject(redisKey);
+    public boolean workerStartOrder(Long orderId, WorkerStartInfo workerStartInfo) {
+        String lockKey = ORDER_REDIS_LOCK + orderId;
+        RLock lock = redissonClient.getLock(lockKey);
+        try {
+            lock.lock();
+            CommunityOrder order = orderMapper.selectById(orderId);
+            checkOrderCanOperateByWorker(orderId, order, OrderStatus.ACCEPTED.getStatus());
+            order.setOrderStatus(OrderStatus.STARTED.getStatus());
+            int update = orderMapper.updateById(order);
+            if (update > 0) {
+                String redisKey = ORDER_DETAIL_REDIS_PREFIX + orderId;
+                redisService.deleteObject(redisKey);
+            } else {
+                throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
+            }
+            int insert = workerServiceEvidenceMapper.insert(
+                    WorkerServiceEvidence.builder()
+                            .orderId(order.getId())
+                            .addressName(workerStartInfo.getAddress())
+                            .photoUrl(workerStartInfo.getUrl())
+                            .latLon(workerStartInfo.getLatLon())
+                            .build()
+            );
+            if (insert == 0) {
+                throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
+            }
+            return true;
+        } finally {
+            lock.unlock();
         }
-        return true;
     }
 
     @Override
-    public boolean workerFinishOrder(Long orderId) {
-        CommunityOrder order = orderMapper.selectById(orderId);
-        checkOrderCanOperateByWorker(orderId, order, OrderStatus.STARTED.getStatus());
-        order.setOrderStatus(OrderStatus.ENDED.getStatus());
-        int update = orderMapper.updateById(order);
-        if (update > 0) {
-            String redisKey = ORDER_DETAIL_REDIS_PREFIX + orderId;
-            redisService.deleteObject(redisKey);
+    public boolean workerFinishOrder(Long orderId, WorkerFinishInfo workerFinishInfo) {
+        // 1 修改订单为完成
+        String lockKey = ORDER_REDIS_LOCK + orderId;
+        RLock lock = redissonClient.getLock(lockKey);
+        try {
+            lock.unlock();
+            CommunityOrder order = orderMapper.selectById(orderId);
+            checkOrderCanOperateByWorker(orderId, order, OrderStatus.STARTED.getStatus());
+            order.setOrderStatus(OrderStatus.ENDED.getStatus());
+            order.setVoluntary(workerFinishInfo.getType() == WorkerFinishInfo.WorkFinishType.voluntary.getValue());
+            int update = orderMapper.updateById(order);
+            if (update > 0) {
+                String redisKey = ORDER_DETAIL_REDIS_PREFIX + orderId;
+                redisService.deleteObject(redisKey);
+            } else {
+                throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
+            }
+        } finally {
+            lock.unlock();
         }
+
+        finishHandle(orderId, workerFinishInfo);
         return true;
+    }
+
+    private void finishHandle(Long orderId, WorkerFinishInfo workerFinishInfo) {
+        long userId = StpUtil.getLoginIdAsLong();
+        // 2 增加用户的skill
+        addSkill(workerFinishInfo.getTags(), userId);
+        CommunityOrder order = orderMapper.selectById(orderId);
+        // 3 发送kafka消息
+        if (workerFinishInfo.getType() ==  WorkerFinishInfo.WorkFinishType.voluntary.getValue()) {
+            sendCharityScoreMsg(order, userId);
+        } else {
+            sendCreditMsg(order, userId);
+        }
+        sendOrderMsg(order, UserOrderNotifyEvent.orderFinish);
+    }
+
+    private void sendCreditMsg(CommunityOrder order, long userId) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("orderId", order.getId());
+        data.put("userId", userId);
+        data.put("score", order.getPrice());
+        data.put("change_type", UserCreditNotifyEvent.add);
+        if (producerService != null) {
+            producerService.send(USER_CREDIT_NOTIFY_TOPIC, JSON.toJSONString(data));
+        }
+    }
+
+    private void sendCharityScoreMsg(CommunityOrder order, long userId) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("orderId", order.getId());
+        data.put("userId", userId);
+        data.put("score", order.getPrice());
+        if (producerService != null) {
+            producerService.send(USER_CHARITY_SCORE_NOTIFY_TOPIC, JSON.toJSONString(data));
+        }
+    }
+
+    private void sendOrderMsg(CommunityOrder order, UserOrderNotifyEvent event) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("orderId", order.getId());
+        data.put("userId", order.getUserId());
+        data.put("event_type", event);
+        if (producerService != null) {
+            producerService.send(ORDER_NOTIFY_TOPIC, JSON.toJSONString(data));
+        }
+    }
+
+    // TODO
+    private void addSkill(Set<String> tags, long userId) {
     }
 
     private static void checkOrderCanOperateByWorker(Long orderId, CommunityOrder order, int status) {
         if (order == null) {
-            throw new OrderOperateFailException("Order not found with id: " + orderId);
+            throw new OrderOperateFailException(ORDER_NOTFOUND);
         }
         // 2. 验证用户所有权
         if (!order.getWorkerId().equals(StpUtil.getLoginIdAsLong())) {
-            throw new OrderOperateFailException("Worker does not own this order");
+            throw new OrderOperateFailException(ORDER_OWNERROR);
         }
 
         // 3. 验证订单状态
         if (order.getOrderStatus() != status) {
-            throw new OrderOperateFailException("Order cannot be cancelled in current state");
+            throw new OrderOperateFailException(ORDER_STATUS_ERROR);
         }
     }
 
@@ -291,7 +382,7 @@ public class OrderServiceImpl implements IOrderService {
             redisService.setCacheObject(redisKey, orderDetail1);
             return orderDetail1;
         }
-        throw new OrderOperateFailException("Order not found with id: " + orderId);
+        throw new OrderOperateFailException(ORDER_NOTFOUND);
     }
 
     private OrderDetail getOrderDetail(CommunityOrder order) {

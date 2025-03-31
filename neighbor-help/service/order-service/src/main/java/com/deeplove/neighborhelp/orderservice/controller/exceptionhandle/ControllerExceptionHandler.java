@@ -5,6 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
+import static com.deeplove.community.common.core.response.ApiResponse.SYSTEM_ERROR;
+
 /**
  * @Author wangxinran1
  * @Date 2025/3/29 13:37
@@ -14,9 +16,15 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 public class ControllerExceptionHandler {
 
     // 1. 处理自定义业务异常
-    @ExceptionHandler(OrderOperateFailException.class)
-    public R handleOrderOperateFail(OrderOperateFailException ex) {
-        log.warn("业务操作失败: code={}, msg={}", 400, ex.getMsg(), ex);
-        return R.fail(500, ex.getMsg());
+    @ExceptionHandler(Exception.class)
+    public R handleOrderOperateFail(Exception ex) {
+        if (ex instanceof OrderOperateFailException operateFailException) {
+            log.error("业务操作失败: ", operateFailException);
+            return R.fail(operateFailException.getErrorInfo().getCode(),
+                    operateFailException.getErrorInfo().getMsg());
+        }
+
+        log.error("handleOrderOperateFail: ", ex);
+        return R.fail(SYSTEM_ERROR.getCode(), SYSTEM_ERROR.getMsg());
     }
 }

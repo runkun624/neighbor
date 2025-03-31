@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.orderservice.controller.exceptionhandle;
 
+import com.deeplove.community.common.core.response.ApiResponse;
 import lombok.Getter;
 
 /**
@@ -8,8 +9,8 @@ import lombok.Getter;
  **/
 public class OrderOperateFailException extends RuntimeException {
     @Getter
-    private String msg;
-    public OrderOperateFailException(String msg) {
-        this.msg = msg;
+    private ApiResponse errorInfo;
+    public OrderOperateFailException(ApiResponse response) {
+        this.errorInfo = response;
     }
 }
