@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -32,7 +33,7 @@ public class OrderServiceController {
      * @return
      */
     @GetMapping("/order/direct")
-    R<List<OrderDetail>> getDirectOrderList(long workerId) {
+    R<List<OrderDetail>> getDirectOrderList(@RequestParam long workerId) {
         if (workerId <= 0) {
             return R.fail("worker id invalid");
         }
@@ -48,7 +49,7 @@ public class OrderServiceController {
      * @return
      */
     @GetMapping("/order/matchgeo")
-    R<List<OrderDetail>> getNearbyOrderList(long workerId, String centGeoHash, int level) {
+    R<List<OrderDetail>> getNearbyOrderList(@RequestParam long workerId, @RequestParam String centGeoHash, @RequestParam int level) {
         return R.ok(orderService.getNearbyOrderList(centGeoHash, level));
     }
 
@@ -98,7 +99,7 @@ public class OrderServiceController {
      * @return
      */
     @PostMapping("/order/getbylist")
-    R<List<OrderDetail>> getOrderListByIdList(List<Long> orderIdList) {
+    R<List<OrderDetail>> getOrderListByIdList(@RequestBody List<Long> orderIdList) {
         return R.ok(orderService.getOrderListByIdList(orderIdList));
     }
 
@@ -155,9 +156,4 @@ public class OrderServiceController {
         return R.ok(orderService.workerFinishOrder(id));
     }
 
-    @GetMapping("/order/worker/test")
-    R test() {
-        return R.ok();
-    }
-
-    }
+}

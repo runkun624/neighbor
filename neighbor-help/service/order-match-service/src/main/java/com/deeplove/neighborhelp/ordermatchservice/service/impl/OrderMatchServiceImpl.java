@@ -37,10 +37,10 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
     @Autowired
     RedisService redisService;
 
-    @Autowired
+    @Autowired(required = false)
     RemoteOrderService remoteOrderService;
 
-    @Autowired
+    @Autowired(required = false)
     IUserClient userClient;
 
     @Override
