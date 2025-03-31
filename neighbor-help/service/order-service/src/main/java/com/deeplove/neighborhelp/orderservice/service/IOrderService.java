@@ -1,7 +1,10 @@
 package com.deeplove.neighborhelp.orderservice.service;
 
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
+import com.deeplove.neighborhelp.order.service.api.model.WorkerFinishInfo;
+import com.deeplove.neighborhelp.order.service.api.model.WorkerStartInfo;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 
@@ -40,9 +43,9 @@ public interface IOrderService {
 
     OrderDetail getOrderDetailForWorker(Long id);
 
-    boolean workerStartOrder(Long id);
+    boolean workerStartOrder(Long id, WorkerStartInfo workerStartInfo);
 
-    boolean workerFinishOrder(Long id);
+    boolean workerFinishOrder(Long id, WorkerFinishInfo workerFinishInfo);
 
     /**
      * 获取订单统计信息
@@ -53,5 +56,5 @@ public interface IOrderService {
 
     Boolean updateOrderDetail(Long orderId, CommunityOrder order);
 
-    Boolean createBroadcastOrder(CommunityOrder order);
+    Boolean createBroadcastOrder(CommunityOrderDto order);
 }

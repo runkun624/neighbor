@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * 订单模块提供的远程调用接口
@@ -29,7 +30,7 @@ public interface RemoteOrderService {
      * @return
      */
     @GetMapping("/order/direct")
-    R<List<OrderDetail>> getDirectOrderList(long workerId);
+    R<List<OrderDetail>> getDirectOrderList(@RequestParam long workerId);
 
     /**
      * 根据用户id获取附近订单，按照距离排序
@@ -40,7 +41,7 @@ public interface RemoteOrderService {
      * @return
      */
     @GetMapping("/order/matchgeo")
-    R<List<OrderDetail>> getNearbyOrderList(long workerId, String centGeoHash, int level);
+    R<List<OrderDetail>> getNearbyOrderList(@RequestParam long workerId, @RequestParam String centGeoHash, @RequestParam int level);
 
     /**
      * 获取订单所有状态的统计
@@ -76,5 +77,5 @@ public interface RemoteOrderService {
      * @return
      */
     @PostMapping("/order/getbylist")
-    R<List<OrderDetail>> getOrderListByIdList(List<Long> orderIdList);
+    R<List<OrderDetail>> getOrderListByIdList(@RequestBody List<Long> orderIdList);
 }

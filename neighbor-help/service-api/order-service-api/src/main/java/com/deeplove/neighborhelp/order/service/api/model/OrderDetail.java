@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.order.service.api.model;
 
+import com.deeplove.community.common.core.type.Gender;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

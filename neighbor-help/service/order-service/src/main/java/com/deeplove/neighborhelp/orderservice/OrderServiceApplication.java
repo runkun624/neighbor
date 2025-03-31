@@ -1,17 +1,17 @@
 package com.deeplove.neighborhelp.orderservice;
 
-import com.ruoyi.common.security.annotation.EnableCustomConfig;
 import com.ruoyi.common.security.annotation.EnableRyFeignClients;
-import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
+
 /**
  * @Author wangxinran1
  * @Date 2025/3/23 21:31
  **/
-@EnableRyFeignClients
+@EnableRyFeignClients(basePackages = "com.deeplove.neighborhelp")
 @SpringBootApplication
-@MapperScan("com.deeplove.neighborhelp.**.mapper") // 指定 Mapper 接口路径
+@EnableDiscoveryClient
 public class OrderServiceApplication {
     public static void main(String[] args)
     {
