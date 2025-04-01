@@ -2,6 +2,7 @@ package com.deeplove.neighborhlep.balanceService.domain.vao;
 
 import lombok.Getter;
 
+@Getter
 public class BatchId {
     private final String batchId;
 
@@ -15,4 +16,5 @@ public class BatchId {
     private boolean validatePattern(String batchId) {
         return true;
     }
+
 }

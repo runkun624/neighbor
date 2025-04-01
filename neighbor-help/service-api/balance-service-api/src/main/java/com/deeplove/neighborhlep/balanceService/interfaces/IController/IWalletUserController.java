@@ -6,8 +6,10 @@ import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
+import java.util.Map;
 
 public interface IWalletUserController {
     String PREFIX = "/user";
@@ -29,18 +31,11 @@ public interface IWalletUserController {
     R<List<TransactionRecord>> getUserBalanceDetails(@PathVariable Long walletId);
 
     /**
-     * 用户请求提现
+     * 用户请求提现<br/>
+     * 采用统一转账策略，即先提交转账请求，每日定时任务统一发起转账
      *
      * @return 提现结果
      */
     @PostMapping("/wallet/{walletId}/withdraw")
     R<Object> withdrawBalance(@PathVariable Long walletId);
-
-    /**
-     * 用户充值
-     *
-     * @return 充值结果
-     */
-    @PostMapping("/wallet/{walletId}/charge")
-    R<Object> rechargeBalance(@PathVariable Long walletId);
 }

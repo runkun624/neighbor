@@ -1,12 +1,12 @@
 # Tomcat
 server:
-  port: 9201
+  port: 9688
 
 # Spring
-spring: 
+spring:
   application:
     # 应用名称
-    name: ruoyi-system
+    name: balance-service
   profiles:
     # 环境配置
     active: dev
@@ -24,7 +24,8 @@ spring:
         # 共享配置
         shared-configs:
           - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+    compatibility-verifier:
+      enabled: false
 mybatis-plus:
   type-aliases-package:
-    - com.ruoyi.system.domain
-    - com.ruoyi.system.api.domain
+    - com.deeplove.neighborhelp.balanceService.domain.**
