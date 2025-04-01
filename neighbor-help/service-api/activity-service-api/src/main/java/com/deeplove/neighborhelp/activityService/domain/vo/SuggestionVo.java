@@ -22,4 +22,6 @@ public class SuggestionVo {
 	private String userName;
 	@JsonFormat(pattern = "yyyy-MM-ddTHH:mm:ss")
 	private LocalDateTime createTime;
+
+
 }

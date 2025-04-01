@@ -44,3 +44,4 @@ build/
 .jlsp/out/
 /logs/
 /logs/**/
+/neighbor-help/service-api/skill-service-api/

@@ -3,6 +3,8 @@ package com.deeplove.neighborhelp.activityService.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
 
+import java.io.IOException;
+
 /**
  * @author 邹璞
  * @className IDownloadService
@@ -17,5 +19,5 @@ public interface IDownloadService extends IService<ActivityUser> {
 	 * @param type
 	 * @return
 	 */
-	byte[] generateExcelFile(Long activityId, String type);
+	byte[] generateExcelFile(Long activityId, String type) throws IOException;
 }

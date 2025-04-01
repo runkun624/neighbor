@@ -38,7 +38,8 @@ public enum ApiResponse {
 	COMMENT_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000C", "点评失败"),
 	DUPLICATE_SUGGESTION(HttpStatus.INTERNAL_SERVER_ERROR, "0D000F", "用户重复建议"),
 	SUGGEST_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000D", "提交建议失败"),
-	FILE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000E", "文件下载失败");
+	FILE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000E", "文件下载失败"),
+	NO_DATA(HttpStatus.INTERNAL_SERVER_ERROR, "0D000F", "无数据导出");
 
 	/**
 	 * Authentic Service end
