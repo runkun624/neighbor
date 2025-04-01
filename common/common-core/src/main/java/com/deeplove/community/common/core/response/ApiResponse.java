@@ -24,6 +24,11 @@ public enum ApiResponse {
      * Order Service
      */
     ORDER_ACCEPTED(HttpStatus.OK, "30003", "订单已被邻工接取"),
+    ORDER_STARTED(HttpStatus.OK, "30004", "服务已开始，无法取消"),
+    ORDER_NOTFOUND(HttpStatus.OK, "30005", "订单不存在"),
+    ORDER_OWNERROR(HttpStatus.OK, "30006", "订单不属于该用户，无法操作"),
+    ORDER_STATUS_ERROR(HttpStatus.OK, "30007", "订单状态无法操作"),
+    ORDER_OPERATE_ERROR(HttpStatus.OK, "30008", "订单操作失败"),
 
 	/**
 	 * Authentic Service start
@@ -40,11 +45,10 @@ public enum ApiResponse {
 	SUGGEST_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000D", "提交建议失败"),
 	FILE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000E", "文件下载失败"),
 	NO_DATA(HttpStatus.INTERNAL_SERVER_ERROR, "0D0002", "无数据导出");
-
 	/**
 	 * Authentic Service end
 	 */
-	private HttpStatus httpCode;
+    private HttpStatus httpCode;
     private String code;
     private String msg;
 

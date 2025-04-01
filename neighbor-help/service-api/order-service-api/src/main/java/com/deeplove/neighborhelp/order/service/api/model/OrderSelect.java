@@ -1,8 +1,10 @@
 package com.deeplove.neighborhelp.order.service.api.model;
 
 import com.baomidou.mybatisplus.annotation.*;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
@@ -13,6 +15,8 @@ import java.time.LocalDateTime;
 @Data
 @TableName("order_select")
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class OrderSelect {
     /**
      * 主键ID

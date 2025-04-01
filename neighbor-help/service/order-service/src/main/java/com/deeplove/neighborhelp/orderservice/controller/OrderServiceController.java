@@ -2,25 +2,29 @@ package com.deeplove.neighborhelp.orderservice.controller;
 
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
+import com.deeplove.neighborhelp.order.service.api.model.WorkerFinishInfo;
+import com.deeplove.neighborhelp.order.service.api.model.WorkerStartInfo;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 /**
  * order service对外接口
  **/
-@Controller
+@RestController
 public class OrderServiceController {
     @Autowired
     IOrderService orderService;
@@ -31,7 +35,7 @@ public class OrderServiceController {
      * @return
      */
     @GetMapping("/order/direct")
-    R<List<OrderDetail>> getDirectOrderList(long workerId) {
+    R<List<OrderDetail>> getDirectOrderList(@RequestParam long workerId) {
         if (workerId <= 0) {
             return R.fail("worker id invalid");
         }
@@ -47,7 +51,7 @@ public class OrderServiceController {
      * @return
      */
     @GetMapping("/order/matchgeo")
-    R<List<OrderDetail>> getNearbyOrderList(long workerId, String centGeoHash, int level) {
+    R<List<OrderDetail>> getNearbyOrderList(@RequestParam long workerId, @RequestParam String centGeoHash, @RequestParam int level) {
         return R.ok(orderService.getNearbyOrderList(centGeoHash, level));
     }
 
@@ -64,13 +68,13 @@ public class OrderServiceController {
     /**
      * 修改订单
      *
-     * @param userId
+     * @param orderId
      * @param order
      * @return
      */
-    @PutMapping("/order/user/{orderIdId}")
-    R<Void> updateOrderDetail(@PathVariable("orderIdId") Long userId, @RequestBody CommunityOrder order) {
-        if(orderService.updateOrderDetail(userId, order)) {
+    @PutMapping("/order/user/{orderId}")
+    R<Void> updateOrderDetail(@PathVariable("orderId") Long orderId, @RequestBody CommunityOrder order) {
+        if (orderService.updateOrderDetail(orderId, order)) {
             return R.ok();
         }
         return R.fail(ApiResponse.ORDER_ACCEPTED.getCode(),ApiResponse.ORDER_ACCEPTED.getMsg());
@@ -83,7 +87,7 @@ public class OrderServiceController {
      * @return
      */
     @PostMapping("/order/user")
-    R<Void> sendBroadcastOrder(@RequestBody CommunityOrder order){
+    R<Void> sendBroadcastOrder(@RequestBody CommunityOrderDto order){
         if(orderService.createBroadcastOrder(order)){
             return R.ok();
         }
@@ -97,16 +101,16 @@ public class OrderServiceController {
      * @return
      */
     @PostMapping("/order/getbylist")
-    R<List<OrderDetail>> getOrderListByIdList(List<Long> orderIdList) {
+    R<List<OrderDetail>> getOrderListByIdList(@RequestBody List<Long> orderIdList) {
         return R.ok(orderService.getOrderListByIdList(orderIdList));
     }
 
     /**
-     * 用户发布定向订单
+     * 用户取消订单
      *
      * @return 返回
      */
-    @PostMapping("/order/user/{id}")
+    @PutMapping("/order/user/{id}/cancel")
     R cancelOrder(@PathVariable Long id) {
         return R.ok(orderService.cancelOrder(id));
     }
@@ -117,7 +121,7 @@ public class OrderServiceController {
      * @param orderDto 输入
      * @return 返回
      */
-    @PutMapping("/order/user/{id}/cancel")
+    @PostMapping("/order/user/direct")
     R getOrderListByIdList(@RequestBody DirectOrderDto orderDto) {
         return R.ok(orderService.addDirectOrder(orderDto));
     }
@@ -139,8 +143,8 @@ public class OrderServiceController {
      * @return
      */
     @PutMapping("/order/worker/{id}/start")
-    R workerStartOrder(@PathVariable Long id) {
-        return R.ok(orderService.workerStartOrder(id));
+    R workerStartOrder(@PathVariable Long id, @RequestBody WorkerStartInfo workerStartInfo) {
+        return R.ok(orderService.workerStartOrder(id, workerStartInfo));
     }
 
     /**
@@ -150,8 +154,7 @@ public class OrderServiceController {
      * @return
      */
     @PutMapping("/order/worker/{id}/finish")
-    R workerFinishOrder(@PathVariable Long id) {
-        return R.ok(orderService.workerFinishOrder(id));
+    R workerFinishOrder(@PathVariable Long id, @RequestBody WorkerFinishInfo workerFinishInfo) {
+        return R.ok(orderService.workerFinishOrder(id, workerFinishInfo));
     }
-
 }

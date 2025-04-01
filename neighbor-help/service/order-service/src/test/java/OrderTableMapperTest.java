@@ -1,9 +1,11 @@
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
-import com.deeplove.neighborhelp.order.service.api.model.Gender;
+import com.deeplove.community.common.core.type.Gender;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
+import com.deeplove.neighborhelp.order.service.api.model.OrderSelect;
 import com.deeplove.neighborhelp.orderservice.OrderServiceApplication;
 import com.deeplove.neighborhelp.orderservice.mapper.OrderMapper;
+import com.deeplove.neighborhelp.orderservice.mapper.OrderSelectMapper;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,9 +19,10 @@ import java.util.List;
 class OrderTableMapperTest {
     @Autowired
     private OrderMapper orderMapper;
-
     @Autowired
     private IOrderService orderService;
+    @Autowired
+    private OrderSelectMapper orderSelectMapper;
 
     @Test
     void insert() {
@@ -30,6 +33,21 @@ class OrderTableMapperTest {
         // 执行插入
         int insertResult = orderMapper.insert(order);
         System.out.println(order.getId());
+    }
+
+    @Test
+    void insertOrderSelect() {
+
+        // 准备测试数据
+        OrderSelect orderSelect1 = OrderSelect.builder()
+                .orderId(1L)
+                .workerId(1L)
+                .accepted(9)
+                .build();
+
+        // 执行插入
+        int insertResult = orderSelectMapper.insert(orderSelect1);
+        System.out.println(orderSelect1.getId());
     }
 
     @Test
@@ -89,8 +107,6 @@ class OrderTableMapperTest {
         LocalDateTime now = LocalDateTime.now();
         order.setStartTime(now);
         order.setEndTime(now.plusHours(2));
-        order.setCreateTime(now);
-        order.setUpdateTime(now);
         order.setCanceledTime(now);
         order.setFinishedTime(now);
         order.setAcceptedTime(now);
