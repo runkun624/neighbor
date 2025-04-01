@@ -19,5 +19,4 @@ public enum UserPartStatus {
 	UserPartStatus(String value) {
 		this.value = value;
 	}
-
 }

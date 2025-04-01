@@ -15,11 +15,4 @@ public enum UserRegistration {
 	DUPLICATE_CHECK,
 	CHECK_FAILED,
 	CHECK_SUCCESS;
-
-//	private final String code;
-//
-//	UserRegistration(String code) {
-//		this.code = code;
-//	}
-
 }

@@ -42,9 +42,6 @@ public class ActivityUser implements Serializable {
     @ApiModelProperty(value = "用户ID")
     private Long userId;
 
-    @ApiModelProperty(value = "身份角色ID(关联sys_role.id)")
-    private Long roleId;
-
     @ApiModelProperty(value = "身份角色名称")
     private String roleName;
 

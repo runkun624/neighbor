@@ -60,7 +60,6 @@ public class ActivityUserController implements IActivityUserController {
 			default -> null;
 		};
 	}
-
 	@Override
 	public R<Void> commentActivity(Long activityId, String comment) {
 
@@ -68,7 +67,6 @@ public class ActivityUserController implements IActivityUserController {
 		return success ? R.ok() : R.fail(ApiResponse.COMMENT_FAILED.getCode(), ApiResponse.COMMENT_FAILED.getMsg());
 
 	}
-
 	@Override
 	public R<Void> submitSuggestion(Long activityId, String suggestion) {
         //接收service返回的是否成功以及错误类型

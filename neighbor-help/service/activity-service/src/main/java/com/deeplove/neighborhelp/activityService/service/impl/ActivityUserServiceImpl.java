@@ -9,6 +9,8 @@ import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
 import com.deeplove.neighborhelp.activityService.service.IActivityUserService;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
+import com.deeplove.neighborhelp.activityService.service.UserContextService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 
@@ -21,13 +23,15 @@ import java.time.LocalDateTime;
  */
 @Service
 public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, ActivityUser> implements IActivityUserService {
+	@Autowired
+	private UserContextService userContextService;
+
 	@Override
 	public boolean signUpActivity(Long activityId) {
 		ActivityUser activityUser = new ActivityUser();
-		// 获取用户id，调用stpUtils工具类,
-		// long userId = (long) StpUtil.getLoginId();
-		//TODO 暂定3
-		long userId = 3;
+		long userId=userContextService.getCurrentUserId();
+		//TODO 测试时暂定3
+		//long userId = 3;
 		// 1. 校验是否已报名
 		Long count = baseMapper.selectCount(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
@@ -36,11 +40,8 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 			//返回操作失败
 			return false;
 		}
-		// 获取用户身份，查询...表
-		//TODO 获取用户身份，查询...表，暂定为自定义
-		String userRole = UserRoleEnum.USER.getValue();
-		Long roleId = 1L;
-		activityUser.setRoleId(roleId);
+		// 获取用户身份
+		String userRole = userContextService.getCurrentUserRole(userId);
 		activityUser.setRoleName(userRole);
 		// 3. 创建报名记录
 		activityUser.setActivityId(activityId);
@@ -55,9 +56,9 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 	@Override
 	public boolean cancelRegistrationForActivity(Long activityId) {
 		// 获取用户ID（待替换为真实获取逻辑）
-		//TODO 获取用户ID，调用stpUtils工具类,
-		//long userId = (long) StpUtil.getLoginId();
-		long userId = 3L; // 暂时固定值，后续需替换为 StpUtil.getLoginId()
+		//TODO 测试时可暂定为 3
+		//long userId = 3L; // 暂时固定值，后续需替换为 StpUtil.getLoginId()
+		long userId=userContextService.getCurrentUserId();
 		// 1. 检查是否存在报名记录
 		ActivityUser record = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
@@ -75,11 +76,9 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 
 	@Override
 	public UserRegistration signInByQRCode(Long activityId) {
-		// 获取用户ID（待替换为真实获取逻辑）
-		long userId = 3L;
-		// TODO 替换为 StpUtil.getLoginId()
-
-		//long userId = (long) StpUtil.getLoginId();
+		// TODO 测试时可暂定为3
+		long userId=userContextService.getCurrentUserId();
+		//long userId = 3;
 		// 1. 查询用户活动记录
 		ActivityUser record = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
@@ -103,9 +102,9 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 
 	@Override
 	public boolean commentActivity(Long activityId, String comment) {
-		// 获取用户ID（TODO: 替换为真实获取逻辑）
-		//Long userId = StpUtil.getLoginIdAsLong();
-		long userId = 3L;
+		// TODO 测试时可暂定为3
+		long userId=userContextService.getCurrentUserId();
+		//long userId = 3;
 		// 1. 查询用户活动记录
 		ActivityUser record = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
@@ -123,10 +122,9 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 
 	@Override
 	public SuggestionResultEnum submitSuggestion(Long activityId, String suggestion) {
-		// 获取当前用户（示例伪代码）
-		//TODO 获取当前用户，调用stpUtils工具类,
-		//Long userId = StpUtil.getLoginIdAsLong();
-		Long userId = 3L;
+		// TODO 测试时可暂定为3
+		long userId=userContextService.getCurrentUserId();
+		//long userId = 3;
 		//1查询是否已提交过建议
 		ActivityUser activityUser = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)

@@ -14,13 +14,4 @@ public enum SuggestionResultEnum {
 	SUGGEST_FAILED,
 	DUPLICATE_SUGGESTION,
 	SUGGEST_SUCCESS;
-
-//	// 获取枚举对应的字符串值
-//	private final String value;
-//
-//	// 私有构造函数
-//	SuggestionResultEnum(String value) {
-//		this.value = value;
-//	}
-
 }

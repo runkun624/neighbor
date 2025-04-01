@@ -17,12 +17,9 @@ public enum ActivityStatusEnum {
 	STARTED("started"),
 	ENDED("ended");
 
-	// 获取枚举对应的字符串值
 	private final String value;
 
-	// 私有构造方法，绑定枚举值与字符串
 	ActivityStatusEnum(String value) {
 		this.value = value;
 	}
-
 }

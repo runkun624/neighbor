@@ -27,13 +27,13 @@ import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
 import com.deeplove.neighborhelp.activityService.service.IActivityService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.neighborhelp.activityService.service.OssService;
+import com.deeplove.neighborhelp.activityService.service.UserContextService;
 import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
 import com.ruoyi.common.core.utils.bean.BeanUtils;
 import jakarta.annotation.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -41,7 +41,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -61,17 +60,16 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	private ActivityUserMapper activityUserMapper;
 	@Autowired
 	private ActivityMapper activityMapper;
+	@Autowired
+	private UserContextService userContextService;
 
 	@Override
 	public ActivityDetailVo getActivityDetail(Long activityId) {
 		ActivityDetailVo activityDetailVo = new ActivityDetailVo();
-		// 获取用户id，调用stpUtils工具类,
-		// long userId = (long) StpUtil.getLoginId();
-		//TODO 暂定3
-		long userId = 3;
-		// 获取用户身份，查询...表
-		//TODO 获取用户身份，调用其他模块接口，暂定为自定义
-		String userRole = UserRoleEnum.USER.getValue();
+		long userId=userContextService.getCurrentUserId();
+		// TODO 测试时可写入userid为3
+		// long userId = 3;
+		String userRole = userContextService.getCurrentUserRole(userId);
 		activityDetailVo.setUserRole(userRole);
 		// 查询活动基本信息，查activity表，调用activityMapper方法
 		Activity activity = baseMapper.selectById(activityId);
@@ -164,9 +162,10 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		//补充签到二维码url
 		//TODO 目前这个字段无用
 		activity.setQrcode("http");
-		//TODO userid暂定为5
-		activity.setCreatedUserid(5L);
-		//activity.setCreatedUserid((Long) StpUtil.getLoginId()); // 获取当前登录用户（社区账号）ID
+		//TODO 测试时userid暂定为5
+		//activity.setCreatedUserid(5L);
+		long userId=userContextService.getCurrentUserId();
+		activity.setCreatedUserid(userId);
 		// 4. 插入数据库
 		try {
 			if (baseMapper.insert(activity) > 0) {
@@ -177,7 +176,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 			log.error("ERROR", e);
 		}
 		//TODO 实现异步删除OSS数据
-		// 6. 失败处理 - 异步清理 OSS 数据
+		//6. 失败处理 - 异步清理 OSS 数据
 		asyncDeleteOssData(activityDto.getPicture());
 		// 7. 返回空
 		return null;
@@ -223,7 +222,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 			log.error("简报发布失败",e);
 		}
 		//TODO 实现异步删除OSS数据
-		// 失败时清理OSS数据（同步删除）
+		//失败时清理OSS数据（同步删除）
 		if (attachments != null) {
 			deleteAttachmentsFromOSS(attachments);
 		}
@@ -287,9 +286,10 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 
 	@Override
 	public PageResult<ActivityListVo> getActivityList(Integer tab, String status, String villageCode, Integer page, Integer pageSize) throws Exception {
-		//TODO 获取当前登录用户的ID，身份，调用其他模块的接口，目前写死
-		Long userId = 5L;
-		String userRole = UserRoleEnum.USER.getValue();
+		//TODO 测试时，可暂定为5
+		//Long userId = 5L;
+		long userId=userContextService.getCurrentUserId();
+		String userRole = userContextService.getCurrentUserRole(userId);
 		// 2. 参数有效性校验
 		if (tab != null && (tab < 0 || tab > 2)) {
 			throw new Exception("无效的标签类型");
@@ -359,7 +359,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 				.map(ActivityUser::getUserId)
 				.collect(Collectors.toSet());
 		//根据userid调用用户模块接口查询用户名和头像
-		//TODO 调用用户模块
+		//TODO 调用用户模块，获取用户名和头像
 		return null;
 	}
 

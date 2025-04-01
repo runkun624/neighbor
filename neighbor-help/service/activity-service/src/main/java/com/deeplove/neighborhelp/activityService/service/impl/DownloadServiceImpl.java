@@ -3,15 +3,17 @@ package com.deeplove.neighborhelp.activityService.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.deeplove.neighborhelp.activityService.Strategy.ExportStrategy;
+import com.deeplove.neighborhelp.activityService.Strategy.ExportStrategyFactory;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
+import com.deeplove.neighborhelp.activityService.domain.vo.BaseExportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.SuggestionVo;
+import com.deeplove.neighborhelp.activityService.domain.vo.TotalStatusVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.UserStatusForActivityVo;
-import com.deeplove.neighborhelp.activityService.enums.ExportType;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
 import com.deeplove.neighborhelp.activityService.service.IDownloadService;
-import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -21,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.util.Collections;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.List;
 import java.util.Map;
@@ -38,12 +41,14 @@ import java.util.stream.Collectors;
 public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, ActivityUser> implements IDownloadService {
 	@Autowired
 	private ActivityUserMapper activityUserMapper;
+	@Autowired
+	private ExportStrategyFactory exportStrategyFactory;
 
 	@Override
 	public byte[] generateExcelFile(Long activityId, String type) throws IOException {
 		try (Workbook workbook = new XSSFWorkbook()) {  // 创建 Excel 工作簿（.xlsx 格式）
 			// 1.根据类型获取数据
-			List<?> dataList = switch (type) {
+			List<BaseExportVo> dataList = switch (type) {
 				case "suggestion" -> fetchSuggestionData(activityId);
 				case "sigApplicants" -> fetchSigData(activityId, "all");
 				case "sigWorkers" -> fetchSigData(activityId, UserRoleEnum.WORKER.getValue());
@@ -57,10 +62,11 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 			if (dataList == null || dataList.isEmpty()) {
 				return null;  // 或返回空文件提示
 			}
-			//TODO 生成excel文件
 			//2. 创建 Sheet 并生成表头和数据行
 			Sheet sheet = workbook.createSheet(type + "数据");
-			generateSheetContent(sheet, type, dataList);
+			// 使用策略模式生成内容
+			ExportStrategy strategy = exportStrategyFactory.getStrategy(type);
+			generateSheetContent(sheet, strategy, dataList);
 			// 3. 将 Workbook 写入字节数组
 			try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
 				workbook.write(outputStream);
@@ -70,63 +76,59 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 			throw new RuntimeException("生成 Excel 失败: " + e.getMessage(), e);
 		}
 	}
-
-	/**
-	 * 生成表头，并填充数据
-	 * @param sheet
-	 * @param type
-	 * @param dataList
-	 */
-	private void generateSheetContent(Sheet sheet, String type, List<?> dataList) {
-		String[] headers = ExportType.getHeaders(type);
-		// 创建表头行
+	private void generateSheetContent(Sheet sheet, ExportStrategy strategy, List<BaseExportVo> dataList) {
+		// 生成表头
+		String[] headers = strategy.getHeaders();
 		Row headerRow = sheet.createRow(0);
 		for (int i = 0; i < headers.length; i++) {
-			Cell cell = headerRow.createCell(i);
-			cell.setCellValue(headers[i]);
+			headerRow.createCell(i).setCellValue(headers[i]);
 		}
 		// 填充数据
 		for (int i = 0; i < dataList.size(); i++) {
 			Row dataRow = sheet.createRow(i + 1);
-			Object data = dataList.get(i);
-			if (data instanceof SuggestionVo suggestion) {
-				dataRow.createCell(0).setCellValue(suggestion.getUserName());
-				dataRow.createCell(1).setCellValue(suggestion.getSuggestion());
-				dataRow.createCell(2).setCellValue(suggestion.getCreateTime().toString());
-			} else if (data instanceof UserStatusForActivityVo userVo) {
-				dataRow.createCell(0).setCellValue(userVo.getUserName());
-				if ("total".equals(type)) {
-					//dataRow.createCell(1).setCellValue(userVo.getUserRole()); // 需补充字段
-					dataRow.createCell(2).setCellValue(userVo.getUserStatus());
-				}
-			}
+			strategy.fillRow(dataRow, dataList.get(i));
 		}
 		// 自动调整列宽
 		for (int i = 0; i < headers.length; i++) {
 			sheet.autoSizeColumn(i);
 		}
 	}
-
 	/**
 	 * 下载所有报名的人员名单
+	 *
 	 * @param activityId
 	 * @return
 	 */
-	private List<UserStatusForActivityVo> fetchTotalData(Long activityId) {
+	private List<BaseExportVo> fetchTotalData(Long activityId) {
 		List<ActivityUser> activityUsers = activityUserMapper.selectList(
 				new LambdaQueryWrapper<ActivityUser>()
 						.eq(ActivityUser::getActivityId, activityId)
 		);
-		return convertToVoList(activityUsers, entity -> convertUserStatus(entity.getUserStatus()));
+		// 2. 提取用户ID集合
+		Set<Long> userIds = activityUsers.stream()
+				.map(ActivityUser::getUserId)
+				.collect(Collectors.toSet());
+
+		// 3. 批量获取用户实名信息（优化点）
+		Map<Long, String> userRealnameMap = getUserRealnameMap(userIds);
+		return activityUsers.stream()
+				.map(entity -> {
+					String checkInStatus = Objects.equals(entity.getUserStatus(),
+							UserPartStatus.CHECKED_IN.getValue()) ? "已签到" : "未签到";
+					String userName = userRealnameMap.getOrDefault(entity.getUserId(), "未知用户");
+					return (BaseExportVo) new TotalStatusVo(userName, checkInStatus);
+				})
+				.collect(Collectors.toList());
 	}
 
 	/**
 	 * 根据身份下载参与（已签到）的人员名单
+	 *
 	 * @param activityId
 	 * @param type
 	 * @return
 	 */
-	private List<?> fetchAttData(Long activityId, String type) {
+	private List<BaseExportVo> fetchAttData(Long activityId, String type) {
 		LambdaQueryWrapper<ActivityUser> wrapper = Wrappers.lambdaQuery();
 		wrapper.eq(ActivityUser::getActivityId, activityId)
 				.eq(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN.getValue());
@@ -139,11 +141,12 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 
 	/**
 	 * 根据身份下载报名的人员名单
+	 *
 	 * @param activityId
 	 * @param type
 	 * @return
 	 */
-	private List<?> fetchSigData(Long activityId, String type) {
+	private List<BaseExportVo> fetchSigData(Long activityId, String type) {
 		LambdaQueryWrapper<ActivityUser> wrapper = Wrappers.lambdaQuery();
 		wrapper.eq(ActivityUser::getActivityId, activityId);
 		if (!"all".equalsIgnoreCase(type)) {
@@ -155,10 +158,11 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 
 	/**
 	 * 下载建议信息
+	 *
 	 * @param activityId
 	 * @return
 	 */
-	private List<SuggestionVo> fetchSuggestionData(Long activityId) {
+	private List<BaseExportVo> fetchSuggestionData(Long activityId) {
 		// 查询基础数据
 		List<ActivityUser> activityUsers = activityUserMapper.selectList(
 				new LambdaQueryWrapper<ActivityUser>()
@@ -174,10 +178,9 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 				.map(ActivityUser::getUserId)
 				.collect(Collectors.toSet());
 		Map<Long, String> userRealnameMap = getUserRealnameMap(userIds);
-
 		// 转换为 SuggestionVo
 		return activityUsers.stream()
-				.map(entity -> new SuggestionVo(
+				.map(entity -> (BaseExportVo) new SuggestionVo(
 						userRealnameMap.getOrDefault(entity.getUserId(), "未知用户"),
 						entity.getSuggestion(),
 						entity.getCreateTime()
@@ -187,6 +190,7 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 
 	/**
 	 * 调用用户模块获取用户姓名
+	 *
 	 * @param userIds
 	 * @return
 	 */
@@ -208,6 +212,7 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 
 	/**
 	 * 填充用户参与状态
+	 *
 	 * @param userStatus
 	 * @return
 	 */
@@ -223,14 +228,14 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 			return "未知状态";
 		}
 	}
-
 	/**
 	 * 复用查询逻辑
+	 *
 	 * @param activityUsers
 	 * @param statusConverter
 	 * @return
 	 */
-	private List<UserStatusForActivityVo> convertToVoList(
+	private List<BaseExportVo> convertToVoList(
 			List<ActivityUser> activityUsers,
 			Function<ActivityUser, String> statusConverter
 	) {
@@ -241,11 +246,11 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 
 		return activityUsers.stream()
 				.map(entity -> {
-					UserStatusForActivityVo vo = new UserStatusForActivityVo();
-					vo.setUserId(entity.getUserId());
-					vo.setUserName(userRealnameMap.getOrDefault(entity.getUserId(), "未知用户"));
-					vo.setUserStatus(statusConverter.apply(entity));
-					return vo;
+					UserStatusForActivityVo vo = new UserStatusForActivityVo(
+							userRealnameMap.getOrDefault(entity.getUserId(), "未知用户"),
+							statusConverter.apply(entity)
+					);
+					return (BaseExportVo) vo;
 				})
 				.collect(Collectors.toList());
 	}
