@@ -54,26 +54,20 @@ public class WalletAndTransactionService {
         try {
             // 预增或预减缓存
             transactionRecords.forEach(tr -> {
-                boolean preAction = false;
                 Long walletId = tr.getWalletId();
                 Long money = tr.getMoney();
-
-                if (!tr.getType().isIncome()
-                        && userWalletRepository.preDeclineWalletById(walletId, money)) {
+                if (!tr.getType().isIncome()) {
                     // 预减缓存，并记录回滚操作（回滚预增）
-                    preAction = true;
+                    if (!userWalletRepository.preDeclineWalletById(walletId, money)) {
+                        throw new IllegalArgumentException("预处理失败，钱包id: " + walletId + "，金额: " + money);
+                    }
                     rollbackActions.add(() -> userWalletRepository.preIncreaseWalletById(walletId, money));
-                } else if (tr.isSynced()
-                        && userWalletRepository.preIncreaseWalletById(walletId, money)) {
+                } else if (tr.isSynced()) {
                     // 预增缓存，并记录回滚操作（回滚预减）
-                    preAction = true;
+                    if (!userWalletRepository.preIncreaseWalletById(walletId, money)) {
+                        throw new IllegalArgumentException("预处理失败，钱包id: " + walletId + "，金额: " + money);
+                    }
                     rollbackActions.add(() -> userWalletRepository.preDeclineWalletById(walletId, money));
-                } else {
-                    preAction = true;
-                }
-
-                if (!preAction) {
-                    throw new IllegalArgumentException("预处理失败，钱包id: " + walletId + "，金额: " + money);
                 }
             });
             // 保存流水记录到数据库
