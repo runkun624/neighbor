@@ -6,8 +6,11 @@ import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.TableId;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import com.deeplove.neighborhelp.activityService.interfaces.Attachment;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -16,6 +19,8 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 import org.apache.commons.lang3.StringUtils;
+
+import javax.xml.bind.annotation.XmlAttachmentRef;
 
 /**
  * <p>
@@ -49,21 +54,27 @@ public class ActivityReportItem implements Serializable {
     @ApiModelProperty(value = "简报类型")
     private String type;
 
+    @Attachment
     @ApiModelProperty(value = "附件1(URL)")
     private String attachment1;
 
+    @Attachment
     @ApiModelProperty(value = "附件2")
     private String attachment2;
 
+    @Attachment
     @ApiModelProperty(value = "附件3")
     private String attachment3;
 
+    @Attachment
     @ApiModelProperty(value = "附件4")
     private String attachment4;
 
+    @Attachment
     @ApiModelProperty(value = "附件5")
     private String attachment5;
 
+    @Attachment
     @ApiModelProperty(value = "附件6")
     private String attachment6;
 
@@ -77,26 +88,17 @@ public class ActivityReportItem implements Serializable {
     private LocalDateTime updateTime;
     // 合并附件字段到 List
     public List<String> getAttachmentUrls() {
-        List<String> urls = new ArrayList<>();
-        if (StringUtils.isNotBlank(attachment1)) {
-            urls.add(attachment1);
-        }
-        if (StringUtils.isNotBlank(attachment2)) {
-            urls.add(attachment2);
-        }
-        if (StringUtils.isNotBlank(attachment3)) {
-            urls.add(attachment3);
-        }
-        if (StringUtils.isNotBlank(attachment4)) {
-            urls.add(attachment4);
-        }
-        if (StringUtils.isNotBlank(attachment5)) {
-            urls.add(attachment5);
-        }
-        if (StringUtils.isNotBlank(attachment6)) {
-            urls.add(attachment6);
-        }
-        return urls;
+        return Arrays.stream(this.getClass().getDeclaredFields())
+                .filter(f -> f.isAnnotationPresent(Attachment.class))
+                .map(f -> {
+                    try {
+                        f.setAccessible(true);
+                        return (String) f.get(this);
+                    } catch (IllegalAccessException e) {
+                        return null;
+                    }
+                })
+                .filter(StringUtils::isNotBlank)
+                .collect(Collectors.toList());
     }
-
 }
