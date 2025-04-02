@@ -17,6 +17,7 @@ public enum ApiResponse {
     INVAILD_PARAMETER(HttpStatus.NOT_FOUND, "000003", "参数不合法"),
     INVALID_ACCESS(HttpStatus.NOT_FOUND, "010000", "凭证无效"),
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "020000", "用户未找到"),
+    AVATAR_UPLOAD_FAIL(HttpStatus.NOT_FOUND, "020004", "上传照片失败"),
     PHONE_VERIFY_LIMITED(HttpStatus.BAD_REQUEST, "020001", "手机号验证码达到限制"),
     ACCOUNT_DELETE_UNFINISHED_ORDER(HttpStatus.BAD_REQUEST, "020002", "用户有未完成订单"),
     ACCOUNT_DELETE_UNWITHDRAW(HttpStatus.BAD_REQUEST, "020003", "用户有未体现余额"),

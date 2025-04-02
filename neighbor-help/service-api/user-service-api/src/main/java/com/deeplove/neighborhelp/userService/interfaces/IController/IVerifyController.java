@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
  *
  * @author wenyuhang
  */
-@RequestMapping("/verify")
+@RequestMapping("/user/verify")
 public interface IVerifyController {
     /**
      * 人脸识别结果鉴定
