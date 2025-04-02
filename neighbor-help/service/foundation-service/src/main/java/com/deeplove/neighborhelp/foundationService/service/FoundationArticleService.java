@@ -10,6 +10,6 @@ public interface FoundationArticleService  {
 
     public Long updateFoundationArticle(UpdateFoundationArticleDTO updateFoundationArticleDTO);
 
-    public Long deleteFoundationArticle(Long articleId);
+    public boolean deleteFoundationArticle(Long articleId);
 
 }

@@ -77,7 +77,7 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
         boolean flag=true;
         //将云端照片删除
         if(foundationArticle.getImgUrl1()!=null&&!foundationArticle.getImgUrl1().isEmpty()){
-            if(remoteFileService.deleteFile(foundationArticle.getImgUrl1(), CosPrefixConstant.ARTICLE_IMAGE).getCode());
+            remoteFileService.deleteFile(foundationArticle.getImgUrl1(), CosPrefixConstant.ARTICLE_IMAGE);
         }
         if(foundationArticle.getImgUrl2()!=null&&!foundationArticle.getImgUrl2().isEmpty()){
             remoteFileService.deleteFile(foundationArticle.getImgUrl2(), CosPrefixConstant.ARTICLE_IMAGE);
