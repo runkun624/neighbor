@@ -20,7 +20,7 @@ public class VerifyRepository implements IVerifyRepository {
         if (redisTemplate.hasKey(phoneVerifyKey) && redisTemplate.getExpire(phoneVerifyKey) > 0) {
             return redisTemplate.opsForValue().get(phoneVerifyKey);
         }
-        return new PhoneCode().getCode();
+        return null;
     }
 
     @Override

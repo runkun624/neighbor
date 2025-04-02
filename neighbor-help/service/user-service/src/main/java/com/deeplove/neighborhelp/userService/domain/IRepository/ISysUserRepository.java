@@ -12,4 +12,5 @@ public interface ISysUserRepository {
     boolean updateOnly(User user);
 
     User getUserSysInfo(Long userId);
+
 }

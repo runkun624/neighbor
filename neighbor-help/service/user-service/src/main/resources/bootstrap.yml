@@ -1,16 +1,10 @@
-# Tomcat
-server:
-  port: 9601
-
 # Spring
 spring:
   application:
     # 应用名称
     name: user-service
   profiles:
-    # 环境配置
     active: dev
-
   cloud:
     nacos:
       discovery:
@@ -21,8 +15,8 @@ spring:
         server-addr: 1.15.14.41:8848
         # 配置文件格式
         file-extension: yml
-  shared-configs:
-    - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+        shared-configs:
+        - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
 mybatis-plus:
   type-aliases-package:
     - com.deeplove.neighborhelp.userService.domain.*

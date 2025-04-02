@@ -8,7 +8,9 @@ import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -27,7 +29,7 @@ public class UserRedis {
             return false;
         }
         // 缓存用户系统信息
-        String sysInfoKey = "user:sysinfo:" + user.getUserId();
+        String sysInfoKey = RedisKeyConstants.SYS_USER_PROFILE + user.getUserId();
         HashOperations<String, String, Object> sysInfoHashOps = redisTemplate.opsForHash();
         Map<String, Object> sysInfoMap = new HashMap<>();
         sysInfoMap.put("userId", user.getUserId());
@@ -44,12 +46,28 @@ public class UserRedis {
         profileMap.put("sex", user.getSex());
         profileMap.put("birthday", user.getBirthday());
         profileMap.put("avatar", user.getAvatar());
+        profileMap.put("httpAvatar", user.getHttpavatar());
         profileMap.put("realName", user.getRealName());
         profileMap.put("idNumber", user.getIdNumber());
         profileHashOps.putAll(profileKey, profileMap);
         return true;
     }
 
+    public boolean updateUserInfo(User user){
+        if(user==null){
+            return false;
+        }
+        // 缓存用户个人资料信息
+        String profileKey = RedisKeyConstants.USER_PROFILE + user.getUserId();
+        HashOperations<String, String, Object> profileHashOps = redisTemplate.opsForHash();
+        profileHashOps.put(profileKey,"userId", user.getUserId());
+        profileHashOps.put(profileKey,"phone", user.getPhonenumber());
+        profileHashOps.put(profileKey,"sex", user.getSex());
+        profileHashOps.put(profileKey,"birthday", user.getBirthday());
+        profileHashOps.put(profileKey,"realName", user.getRealName());
+        profileHashOps.put(profileKey,"idNumber", user.getIdNumber());
+        return true;
+    }
     /**
      * 根据用户id获取redis中的用户信息
      *
@@ -61,7 +79,20 @@ public class UserRedis {
         HashOperations<String, Object, Object> hashOps = redisTemplate.opsForHash();
         return hashOps.entries(profileKey);
     }
+    public void updateUserRole(Long userId,String roleKey){
+        String sysInfoKey = RedisKeyConstants.SYS_USER_PROFILE +userId;
+        HashOperations<String, Object, Object> hashOps = redisTemplate.opsForHash();
+        List<String> roleKeys=(List<String>) hashOps.get(sysInfoKey,"roles");
+        roleKeys.add(roleKey);
+        hashOps.put(sysInfoKey, "roles", roleKeys);
+    }
 
+    public void updateUserAvatar(User user){
+        String profileKey=RedisKeyConstants.USER_PROFILE + user.getUserId();
+        HashOperations<String, Object, Object> hashOps = redisTemplate.opsForHash();
+        hashOps.put(profileKey, "httpAvatar",user.getHttpavatar());
+        hashOps.put(profileKey,"avatar", user.getAvatar());
+    }
 
 
 }

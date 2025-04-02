@@ -4,17 +4,17 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.domain.service.CheckVerifyService;
 import com.deeplove.neighborhelp.userService.interfaces.IController.IUserController;
-import com.deeplove.neighborhelp.userService.interfaces.dto.BaseDto;
-import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
-import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
+import com.deeplove.neighborhelp.userService.interfaces.dto.*;
 import com.deeplove.neighborhelp.userService.application.UserApplication;
-import com.deeplove.neighborhelp.userService.interfaces.dto.UserRealProfileEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.community.common.core.response.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.core.domain.R;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 import java.util.function.Function;
 
 @RestController
@@ -25,23 +25,21 @@ public class UserController implements IUserController {
     private CheckVerifyService checkVerifyService;
 
     @Override
-    public R<?> getUserPublicProfile(long userId) {
+    public R getUserPublicProfile(long userId) {
         UserProfileVo userProfileVo = userApplication.getUserPublicProfile(userId);
         if (userProfileVo == null) {
             return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
         }
-        System.out.println(userProfileVo.toString());
-        System.out.println(userId+"sex"+userProfileVo.getSex());
         return R.ok(userProfileVo);
     }
 
     @Override
-    public R<?> getUserSelfProfile() {
+    public R getUserSelfProfile() {
         //用户未登录或者token过期都会报错
         if(!StpUtil.isLogin()){
             return R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
         }
-        User user = userApplication.getUserEditableProfile((Long) StpUtil.getLoginId());
+        User user = userApplication.getUserEditableProfile((Long) StpUtil.getLoginIdAsLong());
         if (user == null) {
             return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
         }
@@ -49,26 +47,61 @@ public class UserController implements IUserController {
     }
 
     @Override
-    public R<Object> updateUserInfo(UserProfileEditDto userProfileEditDto) {
+    public R updateUserInfo(UserProfileEditDto userProfileEditDto) {
         return handleUpdate(userApplication::updateUserCompleteProfile, userProfileEditDto);
     }
 
     @Override
-    public R<Object> updatePhone(UserPhoneEditDto userPhoneEditDto) {
+    public R updatePhone(UserPhoneEditDto userPhoneEditDto) {
         return handleUpdate(userApplication::updateUserProfile, userPhoneEditDto);
     }
 
     @Override
-    public R<Object> updateVerify(UserRealProfileEditDto userRealProfileEditDto) {
+    public R updateVerify(UserRealProfileEditDto userRealProfileEditDto) {
         return handleUpdate(userApplication::updateUserProfile, userRealProfileEditDto);
     }
 
     @Override
-    public R<Object> deleteUser() {
-        if(!userApplication.deleteUser((Long) StpUtil.getLoginId())){
-            return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
+    public R verifyVolunteer(VerifyVolunteerDto verifyVolunteerDto) {
+        //用户未登录或者token无效
+        if(!StpUtil.isLogin()){
+            R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
+        }
+        Long userId=(Long) StpUtil.getLoginIdAsLong();
+        userApplication.verifyVolunteer(userId,verifyVolunteerDto);
+        return R.ok();
+    }
+
+    @Override
+    public R updateAvatar(MultipartFile file) {
+        //用户未登录或者token无效
+        if(!StpUtil.isLogin()){
+            R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
+        }
+        Long userId=StpUtil.getLoginIdAsLong();
+        User user=userApplication.updateAvator(file,userId);
+        if(user==null){
+            R.fail(ApiResponse.AVATAR_UPLOAD_FAIL.getCode(),ApiResponse.AVATAR_UPLOAD_FAIL.getMsg());
         }
         return R.ok();
+    }
+
+    @Override
+    public List<UserSysInfoVo> getUserListByIds(List<Long> UserIds) {
+        return null;
+    }
+
+
+    @Override
+    public R deleteUser(String verifyResult) {
+        //用户未登录或者token无效
+        if(!StpUtil.isLogin()){
+            R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
+        }
+        if(!userApplication.deleteUser((Long) StpUtil.getLoginIdAsLong(),verifyResult)){
+            return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
+        }
+        return R.ok(ApiResponse.SUCCESS.getCode(),ApiResponse.SUCCESS.getMsg());
     }
 
     @Override
@@ -77,11 +110,11 @@ public class UserController implements IUserController {
     }
 
     @Override
-    public R<?> checkVerified() {
+    public R checkVerified() {
         if(!StpUtil.isLogin()){
             R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
         }
-        Long userId=(Long) StpUtil.getLoginId();
+        Long userId=(Long) StpUtil.getLoginIdAsLong();
         User user=checkVerifyService.CheckVerify(userId);
         if(user==null){
             return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
@@ -101,11 +134,11 @@ public class UserController implements IUserController {
      * @param <D>
      */
     private <T extends BaseDto, D> R<Object> handleUpdate(Function<T, D> updateFunc, T dto) {
-        /*if (!StpUtil.isLogin()){
+        if (!StpUtil.isLogin()){
             return R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
-        }*/
+        }
         if(dto.getUserId()==null){
-            dto.setUserId((Long) StpUtil.getLoginId());
+            dto.setUserId((Long) StpUtil.getLoginIdAsLong());
         }
         return updateFunc.apply(dto) != null ? R.ok() : R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
     }

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
  *
  * @author wenyuhang
  */
-@RequestMapping("/phone")
+@RequestMapping("/user/phone")
 public interface IPhoneController {
 
     /**
