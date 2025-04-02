@@ -29,8 +29,14 @@ public enum ApiResponse {
     ORDER_NOTFOUND(HttpStatus.OK, "30005", "订单不存在"),
     ORDER_OWNERROR(HttpStatus.OK, "30006", "订单不属于该用户，无法操作"),
     ORDER_STATUS_ERROR(HttpStatus.OK, "30007", "订单状态无法操作"),
-    ORDER_OPERATE_ERROR(HttpStatus.OK, "30008", "订单操作失败");
+    ORDER_OPERATE_ERROR(HttpStatus.OK, "30008", "订单操作失败"),
 
+    /**
+     * File Service
+     */
+    FILE_UPLOAD_FAILED(HttpStatus.OK, "0E0001", "文件上传失败"),
+    FILE_GET_FAILED(HttpStatus.OK, "0E0002", "文件读取失败"),
+    FILE_DELETE_FAILED(HttpStatus.OK, "0E0003", "文件删除失败");
 
     private HttpStatus httpCode;
     private String code;

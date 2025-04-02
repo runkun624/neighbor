@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.fileService.controller;
 
+import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.fileService.interfaces.IController.IFileController;
 import com.deeplove.neighborhelp.fileService.service.CosService;
 import com.ruoyi.common.core.domain.R;
@@ -22,7 +23,9 @@ public class FileController implements IFileController {
     }
 
     public R<Object> deleteFile (String fileName,String phone){
-        cosService.deletePhoto(fileName, phone);
+        if(!cosService.deletePhoto(fileName, phone)){
+            return R.fail(ApiResponse.FILE_DELETE_FAILED.getCode(),ApiResponse.FILE_DELETE_FAILED.getMsg());
+        }
         return R.ok();
     }
 
