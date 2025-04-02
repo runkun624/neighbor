@@ -75,7 +75,6 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
-<!--            <version>${spring-boot.version}</version>-->
             <scope>test</scope>
         </dependency>
 <!--        <dependency>-->
@@ -113,12 +112,10 @@
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
-<!--            <version>${mysql.version}</version>-->
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-jdbc</artifactId>
-<!--            <version>${spring-boot.jdbc.version}</version>-->
         </dependency>
 
         <!-- Sa-Token 权限认证，在线文档：https://sa-token.cc -->
@@ -147,7 +144,6 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <optional>true</optional>
-<!--            <version>1.18.36</version>-->
         </dependency>
 
         <!-- sa-token整合 redis (使用jackson序列化方式) -->
@@ -223,6 +219,12 @@
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-pool2</artifactId>
                 <version>${redis.commons-pool.version}</version>
+            </dependency>
+            <!-- kafka -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-starter-stream-kafka</artifactId>
+                <version>4.2.1</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

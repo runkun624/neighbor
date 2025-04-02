@@ -1,46 +1,151 @@
 package com.deeplove.neighborhelp.balanceService.infrastructure.repository;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.deeplove.neighborhelp.balanceService.domain.IRepository.IUserWalletRepository;
+import com.deeplove.neighborhelp.balanceService.infrastructure.Redis.WalletRedis;
+import com.deeplove.neighborhelp.balanceService.infrastructure.mapper.WithdrawOrderMapper;
 import com.deeplove.neighborhlep.balanceService.domain.aggregate.UserWallet;
 import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
 import com.deeplove.neighborhelp.balanceService.infrastructure.mapper.TransactionRecordMapper;
 import com.deeplove.neighborhelp.balanceService.infrastructure.mapper.UserWalletMapper;
+import com.deeplove.neighborhlep.balanceService.domain.entity.WithdrawOrder;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class UserWalletRepository implements IUserWalletRepository {
-
     @Autowired
     private UserWalletMapper userWalletMapper;
     @Autowired
     private TransactionRecordMapper transactionRecordMapper;
-
+    @Autowired
+    private WithdrawOrderMapper withdrawOrderMapper;
+    @Autowired
+    private WalletRedis walletRedis;
 
     @Override
     public List<UserWallet> findWalletsByUserId(Long userId) {
-        return null;
+        List<UserWallet> userWalletList = userWalletMapper.selectList(Wrappers.<UserWallet>lambdaQuery()
+                .select(UserWallet::getId)
+                .eq(UserWallet::getUserId, userId));
+        if (userWalletList == null || userWalletList.isEmpty()) {
+            return null;
+        }
+        // 从redis中查询钱包
+        return userWalletList.stream()
+                .map(userWallet -> findWalletByWalletId(userWallet.getId()))
+                .toList();
     }
 
     @Override
-    public UserWallet findWalletById(Long id) {
-        return null;
+    public UserWallet findWalletByWalletId(Long id) {
+        RLock sqlLock = walletRedis.getSqlLock(id);
+        try {
+            // 尝试获取锁
+            if (!sqlLock.tryLock(0, 30, TimeUnit.SECONDS)) {
+                sqlLock.lock();
+            }
+            // 获取锁后检查缓存
+            UserWallet userWallet = walletRedis.getWallet(id);
+            if (userWallet != null) return userWallet;
+
+            try {
+                // redis无缓存，则查询数据库
+                userWallet = userWalletMapper.selectOne(Wrappers.<UserWallet>lambdaQuery()
+                        .eq(UserWallet::getId, id));
+                // 写入缓存
+                if (userWallet != null) {
+                    walletRedis.setWallet(userWallet);
+                } else {
+                    walletRedis.setNullWallet(id);
+                }
+                return userWallet;
+            } finally {
+                sqlLock.unlock();
+            }
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("锁获取中断异常", e);
+        } finally {
+            if (sqlLock.isHeldByCurrentThread()) {
+                sqlLock.unlock();
+            }
+        }
     }
 
     @Override
-    public void save(UserWallet balance) {
-
+    public boolean insertWallet(UserWallet balance) {
+        return userWalletMapper.insert(balance) > 0;
     }
 
-    @Override
-    public void saveTransactions(List<TransactionRecord> transactions) {
-
-    }
 
     @Override
-    public boolean saveBatch(List<UserWallet> userWallets) {
+    public boolean preDeclineWalletById(Long walletId, Long money) {
+        if (findWalletByWalletId(walletId) == null) return false;
+
+        if (walletRedis.declineWallet(walletId, money)) {
+            return true;
+        }
+        tryUpdateWallet(walletId);
         return false;
+    }
+
+    /**
+     * 尝试更新钱包
+     *
+     * @param walletId 钱包id
+     * @return 是否成功
+     */
+    private boolean tryUpdateWallet(Long walletId) {
+        // 如果redis操作失败，更新数据库
+        RLock sqlLock = walletRedis.getSqlLock(walletId);
+        try {
+            // 尝试获取锁
+            if (!sqlLock.tryLock(0, 30, TimeUnit.SECONDS)) {
+                return false;
+            }
+            return userWalletMapper.updateById(walletRedis.getWallet(walletId)) > 0;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("锁获取中断异常", e);
+        } finally {
+            sqlLock.unlock();
+        }
+    }
+
+    @Override
+    public boolean preIncreaseWalletById(Long walletId, Long money) {
+        if (findWalletByWalletId(walletId) == null) return false;
+        return walletRedis.increaseWallet(walletId, money);
+    }
+
+    /*
+     * 流水相关
+     * */
+
+    @Override
+    public void saveBatchTransactions(List<TransactionRecord> collect) {
+        transactionRecordMapper.insertOrUpdate(collect);
+    }
+
+    @Override
+    public List<TransactionRecord> findTransactionsByWalletId(Long walletId) {
+        return transactionRecordMapper.selectList(Wrappers.<TransactionRecord>lambdaQuery()
+                .eq(TransactionRecord::getWalletId, walletId));
+    }
+
+    /*
+     * 提现相关
+     * */
+
+    @Override
+    public void saveWithdrawOrder(WithdrawOrder withdrawOrder) {
+        withdrawOrderMapper.insertOrUpdate(withdrawOrder);
     }
 }

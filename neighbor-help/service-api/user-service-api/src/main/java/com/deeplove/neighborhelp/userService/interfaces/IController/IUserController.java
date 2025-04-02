@@ -4,6 +4,7 @@ import com.deeplove.neighborhelp.userService.interfaces.dto.FacialVerifyDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserRealProfileEditDto;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
@@ -13,13 +14,12 @@ import org.springframework.web.bind.annotation.*;
  *
  * @author wenyuhang
  */
-
 public interface IUserController {
 
     String PUBLIC_API_PREFIX = "/user";
 
     /**
-     * 普通用户查看其它用户的基本资料
+     * 根据id获取用户介绍信息，隐藏敏感资料，用于普通用户查看其它用户时展示其基本资料
      *
      * @param userId Long
      * @return UserBasicVo
