@@ -17,8 +17,6 @@ public interface IFileController {
     public R<String> uploadFile (@RequestPart MultipartFile file,@RequestParam String phone);
     /**
      * 删除腾讯云照片
-     * @param fileDto
-     * @return
      */
     @DeleteMapping(value=PUBLIC_API_PREFIX+"/delete")
     public R<Object> deleteFile (@RequestParam String fileName,@RequestParam String phone);

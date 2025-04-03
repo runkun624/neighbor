@@ -1,7 +1,10 @@
 package com.deeplove.neighborhelp.userService.interfaces.IController;
 
+import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.interfaces.dto.*;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
+import com.deeplove.neighborhelp.userService.interfaces.vo.VerifyVolunteerVo;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -25,7 +28,7 @@ public interface IUserController {
      * @return UserBasicVo
      */
     @GetMapping(PUBLIC_API_PREFIX + "/profile/{userId}")
-    R getUserPublicProfile(@PathVariable long userId);
+    R<UserProfileVo> getUserPublicProfile(@PathVariable long userId);
 
     /**
      * 获取用户自己的资料
@@ -33,7 +36,7 @@ public interface IUserController {
      * @return UserBasicVo
      */
     @GetMapping(PUBLIC_API_PREFIX + "/profile")
-    R getUserSelfProfile();
+    R<User> getUserSelfProfile();
 
     /**
      * 修改用户资料
@@ -42,7 +45,7 @@ public interface IUserController {
      * @return R
      */
     @PutMapping(value=PUBLIC_API_PREFIX + "/profile",consumes = "application/json")
-    R updateUserInfo(@RequestBody UserProfileEditDto userProfileEditDto);
+    R<Object> updateUserInfo(@RequestBody UserProfileEditDto userProfileEditDto);
 
     /**
      * 修改用户手机号
@@ -51,7 +54,7 @@ public interface IUserController {
      * @return R
      */
     @PutMapping(PUBLIC_API_PREFIX + "/phone")
-    R updatePhone(@RequestBody UserPhoneEditDto userPhoneEditDto);
+    R<Object> updatePhone(@RequestBody UserPhoneEditDto userPhoneEditDto);
 
     /**
      * 删除用户
@@ -59,7 +62,7 @@ public interface IUserController {
      * @return R
      */
     @DeleteMapping(PUBLIC_API_PREFIX+"/{verifyResult}")
-    R deleteUser(@PathVariable String verifyResult);
+    R<Object> deleteUser(@PathVariable String verifyResult);
 
     @GetMapping(PUBLIC_API_PREFIX + "/sysinfo/{userId}")
     R<UserSysInfoVo> getSysInfo(@PathVariable Long userId);
@@ -69,7 +72,7 @@ public interface IUserController {
      * @return
      */
     @GetMapping(PUBLIC_API_PREFIX+"verify")
-    R checkVerified();
+    R<String> checkVerified();
 
     /**
      * 修改用户实名信息
@@ -78,21 +81,21 @@ public interface IUserController {
      * @return R
      */
     @PutMapping(PUBLIC_API_PREFIX + "/verify")
-    R updateVerify(@RequestBody UserRealProfileEditDto userRealProfileEditDto);
+    R<Object> updateVerify(@RequestBody UserRealProfileEditDto userRealProfileEditDto);
 
     /**
      * 社工认证
      * @return
      */
     @PutMapping("verify/volunteer")
-    R verifyVolunteer(@RequestBody VerifyVolunteerDto verifyVolunteerDto);
+    R<VerifyVolunteerVo> verifyVolunteer(@RequestPart List<MultipartFile> pictures);
 
     /**
      * 更新头像
      * @return
      */
     @PutMapping(value = PUBLIC_API_PREFIX+"/avatar")
-    R updateAvatar(@RequestPart MultipartFile file);
+    R<Object> updateAvatar(@RequestPart MultipartFile file);
 
 
     /**

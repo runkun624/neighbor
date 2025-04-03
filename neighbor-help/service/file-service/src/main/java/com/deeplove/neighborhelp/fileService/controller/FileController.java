@@ -19,6 +19,9 @@ public class FileController implements IFileController {
 
     public R<String> uploadFile (MultipartFile file,String phone){
         String fileName=cosService.uploadPhoto(file,phone);
+        if(fileName==null||fileName.isEmpty()){
+            return R.fail(ApiResponse.FILE_UPLOAD_FAILED.getCode(),ApiResponse.FILE_UPLOAD_FAILED.getMsg());
+        }
         return R.ok(fileName);
     }
 
@@ -31,6 +34,9 @@ public class FileController implements IFileController {
 
     public R<String> getPhotoUrl (String fileName, String phone){
         String url=cosService.getPhotoUrl(fileName,phone);
+        if(url==null||url.isEmpty()){
+            return R.fail(ApiResponse.FILE_GET_FAILED.getCode(),ApiResponse.FILE_GET_FAILED.getMsg());
+        }
         return R.ok(url);
     }
 }

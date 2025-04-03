@@ -6,9 +6,9 @@ import com.deeplove.neighborhelp.foundationService.domain.dto.UpdateFoundationAr
  * 爱心基金文章表 Service 接口
  */
 public interface FoundationArticleService  {
-    public Long insertFoundationArticle(InsertFoundationArticleDTO insertFoundationArticleDTO);
+    public boolean insertFoundationArticle(InsertFoundationArticleDTO insertFoundationArticleDTO);
 
-    public Long updateFoundationArticle(UpdateFoundationArticleDTO updateFoundationArticleDTO);
+    public boolean updateFoundationArticle(UpdateFoundationArticleDTO updateFoundationArticleDTO);
 
     public boolean deleteFoundationArticle(Long articleId);
 

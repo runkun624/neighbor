@@ -30,8 +30,7 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
      * @return
      */
     @Override
-    public Long insertFoundationArticle(InsertFoundationArticleDTO insertFoundationArticleDTO) {
-        //todo 上传到云端  建议重写文件服务  在没有手机号的条件下如何处理
+    public boolean insertFoundationArticle(InsertFoundationArticleDTO insertFoundationArticleDTO) {
         FoundationArticle foundationArticle=FoundationArticle.builder()
                 .id(IdUtils.snowflakeId())
                 .title(insertFoundationArticleDTO.getTitle())
@@ -40,18 +39,27 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
         //将照片存入云端
         if(insertFoundationArticleDTO.getImgUrl1()!=null&&!insertFoundationArticleDTO.getImgUrl1().isEmpty()){
             String imageUrl1=remoteFileService.uploadFile(insertFoundationArticleDTO.getImgUrl1(), CosPrefixConstant.ARTICLE_IMAGE).getData();
+            if(imageUrl1==null||imageUrl1.isEmpty()){
+                return false;
+            }
             foundationArticle.setImgUrl1(imageUrl1);
         }
         if(insertFoundationArticleDTO.getImgUrl2()!=null&&!insertFoundationArticleDTO.getImgUrl2().isEmpty()){
             String imageUrl2=remoteFileService.uploadFile(insertFoundationArticleDTO.getImgUrl2(), CosPrefixConstant.ARTICLE_IMAGE).getData();
+            if(imageUrl2==null||imageUrl2.isEmpty()){
+                return false;
+            }
             foundationArticle.setImgUrl2(imageUrl2);
         }
         if(insertFoundationArticleDTO.getImgUrl3()!=null&&!insertFoundationArticleDTO.getImgUrl3().isEmpty()){
             String imageUrl3=remoteFileService.uploadFile(insertFoundationArticleDTO.getImgUrl3(), CosPrefixConstant.ARTICLE_IMAGE).getData();
-            foundationArticle.setImgUrl1(imageUrl3);
+            if(imageUrl3==null||imageUrl3.isEmpty()){
+                return false;
+            }
+            foundationArticle.setImgUrl3(imageUrl3);
         }
         foundationArticleMapper.insert(foundationArticle);
-        return null;
+        return true;
     }
 
     /**
@@ -60,7 +68,7 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
      * @return
      */
     @Override
-    public Long updateFoundationArticle(UpdateFoundationArticleDTO updateFoundationArticleDTO) {
+    public boolean updateFoundationArticle(UpdateFoundationArticleDTO updateFoundationArticleDTO) {
         FoundationArticle foundationArticle=FoundationArticle.builder()
                  .id(updateFoundationArticleDTO.getId())
                 .title(updateFoundationArticleDTO.getTitle())
@@ -68,7 +76,7 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
                 .viewCount(updateFoundationArticleDTO.getViewCount())
                 .build();
         foundationArticleMapper.updateById(foundationArticle);
-        return null;
+        return foundationArticleMapper.updateById(foundationArticle)>0;
     }
     @Transactional
     @Override
