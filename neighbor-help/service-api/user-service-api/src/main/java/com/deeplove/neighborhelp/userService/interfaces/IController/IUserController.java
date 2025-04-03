@@ -1,10 +1,9 @@
 package com.deeplove.neighborhelp.userService.interfaces.IController;
 
-import com.deeplove.neighborhelp.userService.interfaces.dto.FacialVerifyDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserRealProfileEditDto;
-import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
+import com.deeplove.neighborhelp.userService.interfaces.dto.VerifyVolunteerDto;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
