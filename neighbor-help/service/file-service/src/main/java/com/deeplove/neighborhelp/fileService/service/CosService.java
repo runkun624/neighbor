@@ -11,6 +11,7 @@ import jakarta.annotation.PreDestroy;
 import net.coobird.thumbnailator.Thumbnails;
 import org.apache.commons.io.output.ByteArrayOutputStream;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,6 +24,7 @@ import java.io.InputStream;
 import java.net.URL;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
+
 
 @Service
 public class CosService {
@@ -81,8 +83,6 @@ public class CosService {
      */
     public String getPhotoUrl(String fileName, String phone) {
 
-        // todo 默认头像处理?
-
         // 获取存储路径
         String filePath = phone+ "/" + fileName;
 
@@ -94,16 +94,14 @@ public class CosService {
 
         // 设置7天过期时间
         request.setExpiration(new Date(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(7)));
-
-        // 添加图片处理参数(转换为webp)
-        request.addRequestParameter("imageMogr2/format/webp", null);
         URL url = cosClient.generatePresignedUrl(request);
         return url.toString();
     }
 
-    /**
-     * 删除指定照片
-     */
+
+        /**
+         * 删除指定照片
+         */
     @Transactional
     public boolean deletePhoto(String fileName,String phone) {
         String filePath = phone + "/" + fileName;

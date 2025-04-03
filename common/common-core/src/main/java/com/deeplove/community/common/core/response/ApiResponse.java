@@ -36,7 +36,14 @@ public enum ApiResponse {
      */
     FILE_UPLOAD_FAILED(HttpStatus.OK, "0E0001", "文件上传失败"),
     FILE_GET_FAILED(HttpStatus.OK, "0E0002", "文件读取失败"),
-    FILE_DELETE_FAILED(HttpStatus.OK, "0E0003", "文件删除失败");
+    FILE_DELETE_FAILED(HttpStatus.OK, "0E0003", "文件删除失败"),
+
+    /**
+     * Foundation Service
+     */
+    FOUNDATION_UPLOAD_FAILED(HttpStatus.OK, "0F0001", "上传爱心基金文章失败"),
+    FOUNDATION_UPDATE_FAILED(HttpStatus.OK, "0F0002", "更新爱心基金文章失败"),
+    FOUNDATION_DELETE_FAILED(HttpStatus.OK, "0F0003", "删除爱心基金文章失败");
 
     private HttpStatus httpCode;
     private String code;

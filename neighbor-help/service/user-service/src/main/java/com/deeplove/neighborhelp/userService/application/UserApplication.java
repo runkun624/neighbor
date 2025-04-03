@@ -19,6 +19,7 @@ import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.community.common.core.utils.GenericConverter;
 import com.deeplove.neighborhelp.fileService.infrastructure.feignClient.IFileClient;
+import com.deeplove.neighborhelp.userService.interfaces.vo.VerifyVolunteerVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +28,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -97,7 +99,8 @@ public class UserApplication {
                 .phone(user.getPhonenumber())
                 .sex(user.getSex())
                 .age(age)
-                .avatar(user.getAvatar())
+                //获取的是用户的头像http在线地址
+                .avatar(user.getHttpavatar())
                 .realName(user.getRealName())
                 .idNumber(user.getIdNumber())
                 .addresses(userAddress)
@@ -141,26 +144,39 @@ public class UserApplication {
         user.delete();
         return sysUserRepository.updateOnly(user);
     }
-    public boolean verifyVolunteer(Long userId,VerifyVolunteerDto verifyVolunteerDto){
+    public VerifyVolunteerVo VerifyVolunteer(Long userId,List<MultipartFile> pictures){
         User user=sysUserRepository.getSysUserById(userId);
+        VerifyVolunteerVo verifyVolunteerVo=new VerifyVolunteerVo();
+        List<String> photos=new ArrayList<>();
         //添加认证图片
         String volunteer="";
-        int size=verifyVolunteerDto.getPictures().size();
-        for(String picture:verifyVolunteerDto.getPictures()){
-            volunteer+=picture;
+        int size=pictures.size();
+        // 遍历处理文件
+        for (MultipartFile file : pictures) {
+            if (!file.isEmpty()) {
+                // 保存文件
+                String fileName = remoteFileService.uploadFile(file,user.getPhonenumber()).getData();
+                //获取在线url
+                String url = remoteFileService.getPhotoUrl(fileName,user.getPhonenumber()).getData();
+                //数据库存储的是文件名，返回的是在线链接
+                volunteer+=fileName;
+                photos.add(url);
+            }
             size--;
             if (size!=0){
                 volunteer+=",";
             }
         }
         user.setVolunteer(volunteer);
+        //更新用户社工照片字段
         sysUserRepository.updateOnly(user);
         //新增用户社工角色
         volunteerRoleService.saveVolunteerRole(userId, UserRole.WORKER.getRoleKey());
         //更新缓存user:sysinfo:{userId}中的role，新增社工角色id
         System.out.println(UserRole.WORKER.getRoleKey());
         userRedis.updateUserRole(userId,UserRole.WORKER.getRoleKey());
-        return true;
+        verifyVolunteerVo.setPictures(photos);
+        return verifyVolunteerVo;
     }
 
 

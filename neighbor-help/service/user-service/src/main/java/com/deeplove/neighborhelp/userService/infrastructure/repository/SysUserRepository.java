@@ -34,8 +34,11 @@ public class SysUserRepository implements ISysUserRepository {
 
     @Override
     public User getSysUserByPhone(String phone) {
-        return sysUserMapper.selectOne(Wrappers.<User>lambdaQuery()
+        User user=sysUserMapper.selectOne(Wrappers.<User>lambdaQuery()
                 .eq(User::getPhonenumber, phone));
+        LoginUser loginUser = remoteUserService.infoByUserId(user.getUserId()).getData();
+        user.setRoleKeys(loginUser.getRoles().stream().toList());
+        return user;
     }
 
     @Override
