@@ -27,12 +27,6 @@
             <artifactId>jakarta.el-api</artifactId>
             <version>5.0.1</version>
         </dependency>
-        <dependency>
-            <groupId>com.ruoyi</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
-            <version>3.6.5</version>
-            <scope>compile</scope>
-        </dependency>
     </dependencies>
 
 

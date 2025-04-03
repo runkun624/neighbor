@@ -66,60 +66,78 @@ public class CommentService implements ICommentService {
         updateCommentAndScore(comment);
     }
 
+
+
     @Transactional
     public void updateCommentAndScore(Comment comment) {
-        //在comment表中插入一条记录
+        //Todo:分布式事务确保一致性
+
+        //1、在comment表中插入一条记录
         try {
             int insertNum = commentMapper.insert(comment);
-            if(insertNum <=0) {
+            if (insertNum <= 0) {
                 throw new Exception("插入数据失败");
             }
-        }catch (Exception e){
-            throw new RuntimeException("插入评价失败");
+        } catch (Exception e) {
+            throw new RuntimeException("插入评价失败", e);
         }
-        //修改user_comment_score表
+
+        // 2. 修改user_comment_score表
         UserCommentScoreVo userCommentScoreVo = getUserCommentScore(comment.getWorkerId());
         if (userCommentScoreVo == null) {
-            //表中没有记录，插入记录
-            Snowflake snowflake = IdUtil.getSnowflake();
-            UserCommentScore userCommentScore = new UserCommentScore();
-            userCommentScore.setId(snowflake.nextId());
-            userCommentScore.setUserId(comment.getWorkerId());
-            userCommentScore.setCount(1);
-            userCommentScore.setFinalEfficiencyScore(BigDecimal.valueOf(comment.getEfficiencyScore()));
-            userCommentScore.setFinalQuantityScore(BigDecimal.valueOf(comment.getQualityScore()));
-            userCommentScore.setFinalCostEffectiveScore(BigDecimal.valueOf(comment.getCostEffectiveScore()));
-            userCommentScore.setFinalScore(BigDecimal.valueOf(comment.getEfficiencyScore())
-                  .add(BigDecimal.valueOf(comment.getQualityScore()))
-                  .add(BigDecimal.valueOf(comment.getCostEffectiveScore()))
-                  .divide(BigDecimal.valueOf(3), 2, RoundingMode.HALF_UP));
-            userCommentScore.setCreateTime(LocalDateTime.now());
-            userCommentScore.setUpdateTime(LocalDateTime.now());
-            userCommentScoreMapper.insert(userCommentScore);
+            insertNewUserCommentScore(comment);
         } else {
-            //表中有记录更新记录
-            UserCommentScoreVo newUserCommentScoreVo = calculateUpdatedUserScore(userCommentScoreVo, comment);
-            UserCommentScore userCommentScore = newUserCommentScoreVo.toUserCommentScore();
-            userCommentScore.setUpdateTime(LocalDateTime.now());
-            QueryWrapper<UserCommentScore> queryWrapper = new QueryWrapper<UserCommentScore>()
-                    .eq("user_id", comment.getWorkerId());
-            userCommentScoreMapper.update(userCommentScore, queryWrapper);
-            //更新redis
-            String redisKey = REDIS_PREFIX + comment.getWorkerId();
-            redisTemplate.opsForValue().set(redisKey, Map.of(
-                    "count", newUserCommentScoreVo.getCount(),
-                    "final_efficiency_score", newUserCommentScoreVo.getFinalEfficiencyScore(),
-                    "final_quantity_score", newUserCommentScoreVo.getFinalQuantityScore(),
-                    "final_cost_effective_score", newUserCommentScoreVo.getFinalCostEffectiveScore(),
-                    "final_score", newUserCommentScoreVo.getFinalScore()
-            ), Duration.ofHours(6));
+            updateExistingUserCommentScore(comment, userCommentScoreVo);
         }
 
+        // 3. 调用远程服务，更新订单状态
+        updateOrderCommentStatus(comment);
+    }
 
-        //调用远程服务，修改order表
+
+    private void insertNewUserCommentScore(Comment comment) {
+        Snowflake snowflake = IdUtil.getSnowflake();
+        UserCommentScore userCommentScore = new UserCommentScore();
+        userCommentScore.setId(snowflake.nextId());
+        userCommentScore.setUserId(comment.getWorkerId());
+        userCommentScore.setCount(1);
+        userCommentScore.setFinalEfficiencyScore(BigDecimal.valueOf(comment.getEfficiencyScore()));
+        userCommentScore.setFinalQuantityScore(BigDecimal.valueOf(comment.getQualityScore()));
+        userCommentScore.setFinalCostEffectiveScore(BigDecimal.valueOf(comment.getCostEffectiveScore()));
+        userCommentScore.setFinalScore(calculateFinalScore(comment));
+        userCommentScore.setCreateTime(LocalDateTime.now());
+        userCommentScore.setUpdateTime(LocalDateTime.now());
+        userCommentScoreMapper.insert(userCommentScore);
+    }
+
+    private void updateExistingUserCommentScore(Comment comment, UserCommentScoreVo userCommentScoreVo) {
+        UserCommentScoreVo newUserCommentScoreVo = calculateUpdatedUserScore(userCommentScoreVo, comment);
+        UserCommentScore userCommentScore = newUserCommentScoreVo.toUserCommentScore();
+        userCommentScore.setUpdateTime(LocalDateTime.now());
+        QueryWrapper<UserCommentScore> queryWrapper = new QueryWrapper<UserCommentScore>()
+                .eq("user_id", comment.getWorkerId());
+        userCommentScoreMapper.update(userCommentScore, queryWrapper);
+        String redisKey = REDIS_PREFIX + comment.getWorkerId();
+        redisTemplate.opsForValue().set(redisKey, Map.of(
+                "count", newUserCommentScoreVo.getCount(),
+                "final_efficiency_score", newUserCommentScoreVo.getFinalEfficiencyScore(),
+                "final_quantity_score", newUserCommentScoreVo.getFinalQuantityScore(),
+                "final_cost_effective_score", newUserCommentScoreVo.getFinalCostEffectiveScore(),
+                "final_score", newUserCommentScoreVo.getFinalScore()
+        ), Duration.ofHours(6));
+    }
+
+    private void updateOrderCommentStatus(Comment comment) {
         CommunityOrder communityOrder = new CommunityOrder();
         communityOrder.setCommented(true);
         remoteOrderService.updateOrderDetail(comment.getOrderId(), communityOrder);
+    }
+
+    private BigDecimal calculateFinalScore(Comment comment) {
+        return BigDecimal.valueOf(comment.getEfficiencyScore())
+                .add(BigDecimal.valueOf(comment.getQualityScore()))
+                .add(BigDecimal.valueOf(comment.getCostEffectiveScore()))
+                .divide(BigDecimal.valueOf(3), 2, RoundingMode.HALF_UP);
     }
 
     private UserCommentScoreVo calculateUpdatedUserScore(UserCommentScoreVo userCommentScoreVo, Comment comment) {
