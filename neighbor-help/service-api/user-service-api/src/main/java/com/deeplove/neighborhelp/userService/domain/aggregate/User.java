@@ -40,9 +40,8 @@ public class User extends SysUser {
     protected Long[] roleIds; // 角色id组
     @TableField(exist = false)
     protected Long roleId; // 角色id
-    /**
-     * 用户实名资料
-     */
+    @TableField(exist = false)
+    protected String Httpavatar; // 用户头像在线链接
 
     private String realName;
     private String idNumber;
@@ -57,17 +56,16 @@ public class User extends SysUser {
         user.setSex(Gender.UNDETERMINED.getCode());
         user.setStatus(UserStatus.OK.getCode());
         List<String> roleKeys = new ArrayList<>();
-        roleKeys.add(UserRole.USER.getInfo());
+        roleKeys.add(UserRole.USER.getRoleKey());
         user.setRoleKeys(roleKeys);
         // todo:初始化用户信息，角色id 初始值暂未定 2替代-user
-        user.setRoleId(UserRole.USER.getCode());
         return user;
     }
 
     @Override
-    public void login(String loginIp) {
+    public void login() {
         // todo: 鉴权管理
-        super.login("");
+        super.login();
     }
 
     public void delete() {

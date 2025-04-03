@@ -17,6 +17,7 @@ public enum ApiResponse {
     INVAILD_PARAMETER(HttpStatus.NOT_FOUND, "000003", "参数不合法"),
     INVALID_ACCESS(HttpStatus.NOT_FOUND, "010000", "凭证无效"),
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "020000", "用户未找到"),
+    AVATAR_UPLOAD_FAIL(HttpStatus.NOT_FOUND, "020004", "上传照片失败"),
     PHONE_VERIFY_LIMITED(HttpStatus.BAD_REQUEST, "020001", "手机号验证码达到限制"),
     ACCOUNT_DELETE_UNFINISHED_ORDER(HttpStatus.BAD_REQUEST, "020002", "用户有未完成订单"),
     ACCOUNT_DELETE_UNWITHDRAW(HttpStatus.BAD_REQUEST, "020003", "用户有未体现余额"),
@@ -29,6 +30,13 @@ public enum ApiResponse {
     ORDER_OWNERROR(HttpStatus.OK, "30006", "订单不属于该用户，无法操作"),
     ORDER_STATUS_ERROR(HttpStatus.OK, "30007", "订单状态无法操作"),
     ORDER_OPERATE_ERROR(HttpStatus.OK, "30008", "订单操作失败"),
+
+    /**
+     * File Service
+     */
+    FILE_UPLOAD_FAILED(HttpStatus.OK, "0E0001", "文件上传失败"),
+    FILE_GET_FAILED(HttpStatus.OK, "0E0002", "文件读取失败"),
+    FILE_DELETE_FAILED(HttpStatus.OK, "0E0003", "文件删除失败");
 
 	/**
 	 * Authentic Service start

@@ -15,7 +15,7 @@ import com.ruoyi.common.core.domain.R;
  *
  * @author wenyuhang
  */
-@RequestMapping("/account")
+@RequestMapping("/user/account")
 public interface IAccountController {
     /**
      * 手机号登录注册接口

@@ -3,6 +3,8 @@ package com.deeplove.neighborhelp.userService.interfaces.dto;
 import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import com.deeplove.neighborhelp.userService.domain.entity.UserContact;
 import lombok.*;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.util.List;
 
 @Getter
@@ -11,8 +13,6 @@ import java.util.List;
 @NoArgsConstructor
 public class UserProfileEditDto extends BaseDto  {
     private String sex;
-
-    private String avatar;
 
     private List<Long> deletedAddresses;
 

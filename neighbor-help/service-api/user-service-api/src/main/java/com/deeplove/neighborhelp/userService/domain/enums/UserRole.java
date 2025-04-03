@@ -4,14 +4,15 @@ import lombok.Getter;
 
 @Getter
 public enum UserRole {
-    USER(2l, "user");
+    USER("普通用户", "user"),
+    WORKER("社工", "worker");
 
-    private final Long code;
-    private final String info;
+    private final String roleName;
+    private final String roleKey;
 
-    UserRole(Long code, String info)
+    UserRole(String roleName, String roleKey)
     {
-        this.code = code;
-        this.info = info;
+        this.roleName = roleName;
+        this.roleKey = roleKey;
     }
 }
