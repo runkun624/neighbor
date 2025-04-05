@@ -44,6 +44,8 @@ public class WalletUserController implements IWalletUserController {
 
     @Override
     public R<Object> withdrawBalance(Long walletId) {
+        //todo: 合伙人角色的提现只能发起后由管理员审核，由管理员进行转账
+        // 不走跑批流程，这里需要完善这个逻辑
         Long userId = (Long) StpUtil.getLoginId();
         if (!sysWalletApplication.withdrawBalance(userId, walletId)) {
             return R.fail();
