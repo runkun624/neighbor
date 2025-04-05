@@ -30,7 +30,6 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -57,57 +56,82 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 	private final ScheduleOperationContext operationContext;
 	private final RedisTemplate<String, Object> redisTemplate;
 	private final SkillTagMapper skillTagMapper;
+	private final WorkerSkillDetailMapper workerSkillDetailMapper;
+	private final WorkerSkillScheduleMapper workerSkillScheduleMapper;
 
 	@Override
-	public R<PageResult<WorkerSkillDetailVo>> getWorkerSkillsList(Page<WorkerSkillDetail> page, Long workerId) {
+	public R<PageResult<WorkerSkillDetailVo>> getWorkerSkillsList(Integer page , Integer size,Long workerId) {
 		//TODO 修改分页查询逻辑
-		//1. 处理workerId逻辑
+		// 1. 参数校验
 		if (workerId == null) {
-			workerId = UserContextUtils.getCurrentUserId(); // 假设StpUtils已实现
+			return R.fail("workerId不能为空");
 		}
-
-		// 2. 创建分页对象
-
-		// 3. 查询技能详情分页数据
+		// 处理分页参数
+		int currentPage = (page == null || page < 1) ? 1 : page;
+		int pageSize = (size == null || size < 1 || size > 100) ? 10 : size;
+		// 2. 分页查询worker_skill_detail表
+		Page<WorkerSkillDetail> pageInfo = new Page<>(currentPage, pageSize);
 		LambdaQueryWrapper<WorkerSkillDetail> queryWrapper = new LambdaQueryWrapper<>();
-		queryWrapper.eq(WorkerSkillDetail::getWorkerId, workerId);
-		Page<WorkerSkillDetail> detailPage = skillDetailMapper.selectPage(page, queryWrapper);
-
-		if (detailPage.getRecords().isEmpty()) {
-			throw new SkillOperateFailException(ApiResponse.SKILL_LIST_NOT_FOUND);
-		}
-
-		// 4. 提取所有skillId用于批量查询排班
+		queryWrapper.eq(WorkerSkillDetail::getWorkerId, workerId)
+				.select(
+						WorkerSkillDetail::getId,       // skillId
+						WorkerSkillDetail::getTagId,
+						WorkerSkillDetail::getTagName
+				);
+		Page<WorkerSkillDetail> detailPage = workerSkillDetailMapper.selectPage(pageInfo, queryWrapper);
+		// 3. 提取skillId集合用于批量查询排班
 		List<Long> skillIds = detailPage.getRecords().stream()
 				.map(WorkerSkillDetail::getId)
 				.collect(Collectors.toList());
+		// 4. 批量查询排班信息并按skillId分组
+		Map<Long, List<WorkerSkillSchedule>> scheduleMap;
+		if (!CollectionUtils.isEmpty(skillIds)) {
+			List<WorkerSkillSchedule> schedules = workerSkillScheduleMapper.selectList(
+					new LambdaQueryWrapper<WorkerSkillSchedule>()
+							.in(WorkerSkillSchedule::getSkillId, skillIds)
+							.select(
+									WorkerSkillSchedule::getSkillId,
+									WorkerSkillSchedule::getDayOfWork,
+									WorkerSkillSchedule::getWorkStartTime,
+									WorkerSkillSchedule::getWorkEndTime
+							)
+			);
+			scheduleMap = schedules.stream()
+					.collect(Collectors.groupingBy(WorkerSkillSchedule::getSkillId));
+		} else {
+			scheduleMap = Collections.emptyMap();
+		}
 
-		// 5. 批量查询排班数据并按skillId分组
-		LambdaQueryWrapper<WorkerSkillSchedule> scheduleQuery = new LambdaQueryWrapper<>();
-		scheduleQuery.in(WorkerSkillSchedule::getSkillId, skillIds);
-		List<WorkerSkillSchedule> schedules = skillScheduleMapper.selectList(scheduleQuery);
-		Map<Long, List<WorkSchedule>> scheduleMap = schedules.stream()
-				.collect(Collectors.groupingBy(
-						WorkerSkillSchedule::getSkillId,
-						Collectors.mapping(this::convertToWorkSchedule, Collectors.toList())
-				));
+		// 5. 组装VO对象
+		List<WorkerSkillDetailVo> voList = detailPage.getRecords().stream()
+				.map(detail -> {
+					WorkerSkillDetailVo vo = new WorkerSkillDetailVo();
+					vo.setSkillId(detail.getId());
+					vo.setTagId(detail.getTagId());
+					vo.setTagName(detail.getTagName());
+					// 转换WorkerSkillSchedule -> WorkSchedule
+					List<WorkSchedule> schedules = scheduleMap.getOrDefault(detail.getId(), Collections.emptyList())
+							.stream()
+							.map(schedule -> {
+								WorkSchedule ws = new WorkSchedule();
+								ws.setDayOfWork(schedule.getDayOfWork());
+								ws.setWorkStartTime(schedule.getWorkStartTime());
+								ws.setWorkEndTime(schedule.getWorkEndTime());
+								return ws;
+							})
+							.collect(Collectors.toList());
 
-		// 6. 转换VO并填充排班数据
-		List<WorkerSkillDetailVo> voList = detailPage.getRecords().stream().map(detail -> {
-			WorkerSkillDetailVo vo = new WorkerSkillDetailVo();
-			BeanUtils.copyProperties(detail, vo);
-			vo.setSkillId(detail.getId()); // 设置skillId
-			vo.setWorkSchedule(scheduleMap.getOrDefault(detail.getId(), Collections.emptyList()));
-			return vo;
-		}).collect(Collectors.toList());
+					vo.setWorkSchedule(schedules);
+					return vo;
+				})
+				.collect(Collectors.toList());
 
-		// 7. 构造分页结果
-		PageResult<WorkerSkillDetailVo> pageResult = new PageResult<>(
-				detailPage.getTotal(),
-				voList
-		);
+		// 6. 构建分页结果
+		PageResult<WorkerSkillDetailVo> result = new PageResult<>();
+		result.setTotal(detailPage.getTotal());
+		result.setRecords(voList);
 
-		return R.ok(pageResult);
+		return R.ok(result);
 	}
 
 	@Transactional(rollbackFor = Exception.class)
@@ -165,8 +189,10 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 			batchInsertSchedules(skillId, request.getWorkSchedule());
 			return R.ok();
 		} catch (SkillOperateFailException e) {
+			log.error("业务操作失败: {}", e.getMessage(), e);
 			throw e;
 		} catch (Exception e) {
+			log.error("创建技能时发生系统异常: ", e);
 			throw new SkillOperateFailException(ApiResponse.SYSTEM_ERROR);
 		}
 	}
@@ -209,6 +235,7 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 				}
 				String tagName = (String) redisTemplate.opsForValue().get(detailKey);
 				tagList.add(new TagVo(Long.parseLong(id.toString()), tagName));
+				//tagList.add(new TagVo(Long.valueOf(id.toString()), tagName));
 			}
 		} else {
 			cacheValid = false;
@@ -238,7 +265,7 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 						.setWorkStartTime(dto.getWorkStartTime())
 						.setWorkEndTime(dto.getWorkEndTime()))
 				.collect(Collectors.toList());
-
+		entities.forEach(e -> log.info("Insert entity: {}", e));
 		if (!skillScheduleMapper.insertBatch(entities)) {
 			throw new SkillOperateFailException(ApiResponse.CREATE_SKILL_FAILED);
 		}

@@ -80,7 +80,6 @@ public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implem
 		if (CollectionUtils.isEmpty(tagIds)) {
 			throw new SkillOperateFailException(ApiResponse.DELETE_TAG_FAILED);
 		}
-
 		try {
 			// 1. 逻辑删除数据库记录（需配置MyBatis Plus逻辑删除）
 			LambdaUpdateWrapper<SkillTag> updateWrapper = new LambdaUpdateWrapper<>();

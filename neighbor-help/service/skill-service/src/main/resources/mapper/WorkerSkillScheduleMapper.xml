@@ -7,10 +7,10 @@
 
     <insert id="insertBatch">
         INSERT INTO worker_skill_schedule
-        (skill_id, day_of_work, work_start_time, work_end_time)
+        (id, skill_id, day_of_work, work_start_time, work_end_time) <!-- 增加id字段 -->
         VALUES
         <foreach collection="list" item="item" separator=",">
-            (#{item.skillId}, #{item.dayOfWork}, #{item.workStartTime}, #{item.workEndTime})
+            (#{item.id}, #{item.skillId}, #{item.dayOfWork}, #{item.workStartTime}, #{item.workEndTime})
         </foreach>
     </insert>
 </mapper>
