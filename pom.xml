@@ -60,7 +60,7 @@
         <mybatis-plus.version>3.5.10.1</mybatis-plus.version>
         <mysql.version>9.1.0</mysql.version>
         <spring-boot.jdbc.version>3.3.5</spring-boot.jdbc.version>
-
+        <mybatis-plus-jsqlparser.version>3.5.10.1</mybatis-plus-jsqlparser.version>
         <!--saToken-->
         <satoken.version>1.39.0</satoken.version>
 
@@ -116,6 +116,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
+            <version>${mybatis-plus-jsqlparser.version}</version> <!-- 确保版本和 MyBatis Plus 主包一致 -->
         </dependency>
 
         <!-- Sa-Token 权限认证，在线文档：https://sa-token.cc -->

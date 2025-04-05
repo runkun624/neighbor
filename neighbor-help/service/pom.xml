@@ -25,6 +25,7 @@
         <module>pay-service</module>
         <module>file-service</module>
         <module>foundation-service</module>
+        <module>charity-score-service</module>
     </modules>
 
     <properties>
