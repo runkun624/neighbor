@@ -1,12 +1,12 @@
 package com.deeplove.neighborhelp.userService.infrastructure.repository;
 
 import com.baomidou.dynamic.datasource.annotation.DS;
+import com.deeplove.neighborhelp.fileService.infrastructure.feignClient.IFileClient;
 import com.deeplove.neighborhelp.userService.domain.IRepository.ISysUserRepository;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.infrastructure.mapper.SysUserMapper;
 import com.deeplove.neighborhelp.userService.infrastructure.redis.UserRedis;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.ruoyi.system.api.RemoteUserService;
 import com.ruoyi.system.api.model.LoginUser;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Map;
 
 @Repository
@@ -30,10 +29,16 @@ public class SysUserRepository implements ISysUserRepository {
     @Autowired
     private RemoteUserService remoteUserService;
 
+    @Autowired
+    IFileClient remoteFileService;
+
     @Override
     public User getSysUserByPhone(String phone) {
-        return sysUserMapper.selectOne(Wrappers.<User>lambdaQuery()
+        User user=sysUserMapper.selectOne(Wrappers.<User>lambdaQuery()
                 .eq(User::getPhonenumber, phone));
+        LoginUser loginUser = remoteUserService.infoByUserId(user.getUserId()).getData();
+        user.setRoleKeys(loginUser.getRoles().stream().toList());
+        return user;
     }
 
     @Override
@@ -54,12 +59,20 @@ public class SysUserRepository implements ISysUserRepository {
         User user = new User();
         if(profileMap==null|| profileMap.isEmpty()){
             user = sysUserMapper.selectById(userId);
+            //获取用户在线头像地址
+            if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){
+                String httpAvatar=remoteFileService.getPhotoUrl(user.getAvatar(),user.getPhonenumber()).getData();
+                user.setHttpavatar(httpAvatar);
+            }
             //向redis缓存用户资料
             userRedis.updateUserProfile(user);
             return  user;
         }
         user.setUserId((Long)profileMap.get("userId"));
-        user.setSex((String)profileMap.get("phone"));
+        user.setPhonenumber((String)profileMap.get("phone"));
+        user.setSex((String)profileMap.get("sex"));
+        user.setBirthday((Date) profileMap.get("birthday"));
+        user.setHttpavatar((String)profileMap.get("httpAvatar"));
         user.setAvatar((String)profileMap.get("avatar"));
         user.setRealName((String)profileMap.get("realName"));
         user.setIdNumber((String)profileMap.get("idNumber"));
@@ -79,7 +92,7 @@ public class SysUserRepository implements ISysUserRepository {
         user.setUserId(loginUser.getSysUser().getUserId());
         user.setRoleKeys(loginUser.getRoles().stream().toList());
         user.setLoginDate(loginUser.getSysUser().getLoginDate());
-
         return user;
     }
+
 }

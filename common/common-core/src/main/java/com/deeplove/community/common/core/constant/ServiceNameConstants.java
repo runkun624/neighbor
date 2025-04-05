@@ -35,4 +35,18 @@ public class ServiceNameConstants {
      */
     public static final String COMMENT_SERVICE = "comment-service";
 
+    /*
+     * 腾讯云文件服务的serviceid
+     */
+    public static final String FILE_SERVICE = "file-service";
+
+    /**
+     * 用户管理服务的serviceid
+     */
+    public static final String USER_SERVICE = "user-service";
+
+    /**
+     * 爱心基金服务的serviceid
+     */
+    public static final String FOUNDATION_SERVICE = "foundation-service";
 }

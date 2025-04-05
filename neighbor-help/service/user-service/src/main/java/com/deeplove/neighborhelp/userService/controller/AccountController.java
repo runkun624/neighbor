@@ -8,7 +8,6 @@ import com.deeplove.neighborhelp.userService.interfaces.dto.LoginDto;
 import com.deeplove.neighborhelp.userService.application.UserApplication;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.ruoyi.common.core.domain.R;
-import com.ruoyi.common.core.utils.uuid.IdUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -32,7 +31,7 @@ public class AccountController implements IAccountController {
         StpUtil.login(userId);
         userSysInfoVo.setLogin(true);
         userSysInfoVo.setAuthorization(StpUtil.getTokenValue());
-        userSysInfoVo.setAuthorization(IdUtils.randomUUID());
+        //todo 向kafka消息队列发送消息，topic为user-event-login
         return R.ok(userSysInfoVo);
     }
 

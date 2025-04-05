@@ -45,19 +45,23 @@ public class AuthFilter implements GlobalFilter, Ordered {
         ServerHttpRequest request = exchange.getRequest();
         String url = request.getURI().getPath();
 
-        // 登陆检查
-        if (!StringUtils.matches(url, clientApiProperties.getAuthWhite())
-                && !StpUtil.isLogin()) {
-            return unauthorizedResponse(exchange, "未登录或登录状态已过期");
-        }
+        try {
+            // 登陆检查
+            if (!StringUtils.matches(url, clientApiProperties.getAuthWhite())
+                    && !StpUtil.isLogin()) {
+                return unauthorizedResponse(exchange, "未登录或登录状态已过期");
+            }
 
-        // 管理员检查
-        if (StringUtils.matches(url, clientApiProperties.getAdminApi())
-                && !StpUtil.hasRole("admin")) {
-            return unauthorizedResponse(exchange, "无权访问");
+            // 管理员检查
+            if (StringUtils.matches(url, clientApiProperties.getAdminApi())
+                    && !StpUtil.hasRole("admin")) {
+                return unauthorizedResponse(exchange, "无权访问");
+            }
+        } catch (Exception exception) {
+            exception.printStackTrace();
+        } finally {
+            return chain.filter(exchange);
         }
-
-        return chain.filter(exchange);
     }
 
     @Override
@@ -72,7 +76,7 @@ public class AuthFilter implements GlobalFilter, Ordered {
         }
 
         // 业务接口处理
-        if (StringUtils.isMatch(url, clientApiProperties.getClientApiPerFix())) {
+        if (StringUtils.isMatch("/" + clientApiProperties.getClientApiPerFix() + "/**", url)) {
             return clientApiFilter(exchange, chain);
         }
 

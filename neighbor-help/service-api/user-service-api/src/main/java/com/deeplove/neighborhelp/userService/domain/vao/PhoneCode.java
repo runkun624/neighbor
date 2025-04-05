@@ -11,5 +11,4 @@ public class PhoneCode {
     public PhoneCode() {
         this.code = UUID.randomUUID().toString().replace("-", "").substring(0, 6);
     }
-
 }
