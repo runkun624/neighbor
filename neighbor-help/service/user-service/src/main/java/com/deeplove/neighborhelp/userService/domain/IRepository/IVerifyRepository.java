@@ -6,7 +6,7 @@ import com.deeplove.neighborhelp.userService.interfaces.dto.VerifyResultDto;
 public interface IVerifyRepository {
     String getPhoneCode(String phone);
 
-    boolean sendPhoneCode(String phone, String code);
+    boolean sendPhoneCode(String phone);
 
     String getVerifyCode(String phone);
 

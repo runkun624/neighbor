@@ -9,12 +9,12 @@ public class PhoneVerifyService {
     @Autowired
     private IVerifyRepository verifyRepository;
 
-    public String sendPhoneCode(String phone) {
+    public boolean sendPhoneCode(String phone) {
         String code = verifyRepository.getPhoneCode(phone);
-        if (verifyRepository.sendPhoneCode(phone, code)) {
-            return code;
+        if (code==null||code.isEmpty()) {
+            return verifyRepository.sendPhoneCode(phone);
         }
-        return null;
+        return true;
     }
 
     public boolean checkPhoneCode(String phone, String code) {
