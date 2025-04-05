@@ -1,4 +1,4 @@
-package com.deeplove.neighborhelp.orderservice.controller.exceptionhandle;
+package com.deeplove.community.common.core.exceptionhandle.exceptions;
 
 import com.deeplove.community.common.core.response.ApiResponse;
 import lombok.Getter;

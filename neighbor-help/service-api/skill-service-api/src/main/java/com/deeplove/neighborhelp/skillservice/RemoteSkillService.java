@@ -16,7 +16,7 @@ import java.util.List;
 @FeignClient(contextId = "remoteSkillService", value = ServiceNameConstants.SKILL_SERVICE, fallbackFactory = RemoteSkillFallbackFactory.class)
 public interface RemoteSkillService {
 
-    R<WorkerSkillDetail> getSkillsByUserId(@RequestParam Long userId);
+    R<List<WorkerSkillDetail>> getSkillsByUserId(@RequestParam Long userId);
 
     R<Boolean> appendSkillById(@RequestParam Long userId, @RequestParam List<String> skills);
 }

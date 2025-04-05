@@ -5,7 +5,6 @@ import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserRealProfileEditDto;
-import com.deeplove.neighborhelp.userService.interfaces.dto.VerifyVolunteerDto;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.VerifyVolunteerVo;
 import com.ruoyi.common.core.domain.R;
@@ -13,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 用户模块接口
@@ -106,5 +106,19 @@ public interface IUserController {
      * @param UserIds
      * @return
      */
+    @GetMapping("/tobedefine1")
     List<UserSysInfoVo> getUserListByIds(List<Long> UserIds);
+
+    /**
+     * 根据输入获取附近的用户
+     * 匹配逻辑参考 com.deeplove.neighborhelp.orderservice.service.impl.OrderServiceImpl#getNearbyOrderList(java.lang.String, int)
+     * 经纬度转geohash方法参考 com.deeplove.neighborhelp.orderservice.service.impl.OrderServiceImpl#getLatlon(com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto)
+     * 将获取到的用户根据geohash值分组返回，参考实现 stream.collect(Collectors.groupby
+     *
+     * @param level 范围级别
+     * @param centGeoHash geohash
+     * @return 附近用户列表, map 的key为 geohash, value为 geohash相相同的用户列表
+     */
+    @GetMapping("/tobedefine")
+    R<Map<String, List<UserProfileVo>>> getNearbyUser(@RequestParam("level") int level, @RequestParam String centGeoHash);
 }
