@@ -44,9 +44,24 @@ public enum ApiResponse {
 	DUPLICATE_SUGGESTION(HttpStatus.INTERNAL_SERVER_ERROR, "0D000F", "用户重复建议"),
 	SUGGEST_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000D", "提交建议失败"),
 	FILE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000E", "文件下载失败"),
-	NO_DATA(HttpStatus.INTERNAL_SERVER_ERROR, "0D0002", "无数据导出");
+	NO_DATA(HttpStatus.INTERNAL_SERVER_ERROR, "0D0002", "无数据导出"),
 	/**
 	 * Authentic Service end
+	 */
+
+	/**
+	 * Skill Service start
+	 */
+	TAG_LIST_NOT_FOUND(HttpStatus.NOT_FOUND, "'0A0001", "获取技能标签列表失败"),
+	SKILL_LIST_NOT_FOUND(HttpStatus.NOT_FOUND, "'0A0002", "获取邻工的技能列表失败"),
+	SKILL_SCHEDULE_LIST_NOT_FOUND(HttpStatus.NOT_FOUND, "'0A0003", "获取邻工的技能的排班列表失败"),
+	CREATE_SKILL_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "'0A0004", "新增技能失败"),
+	CHANGE_SKILL_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "'0A0005", "修改技能失败"),
+	DELETE_SKILL_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "'0A0006", "删除技能失败"),
+	CREATE_TAG_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "'0A0007", "管理员新增标签失败"),
+	DELETE_TAG_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "'0A0008", "管理员删除标签失败");
+	/**
+	 * Skill Service end
 	 */
     private HttpStatus httpCode;
     private String code;

@@ -20,6 +20,4 @@ public class ReportItem {
     //简报类型，activity_detail为简报详情, activity_activist为积极分子风采
 	private String type;
 	private List<String> attachmentUrls; // 合并后的附件 URL 列表
-
-
 }

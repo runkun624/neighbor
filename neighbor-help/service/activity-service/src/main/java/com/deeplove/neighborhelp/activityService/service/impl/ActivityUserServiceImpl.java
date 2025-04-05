@@ -30,8 +30,6 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 	public boolean signUpActivity(Long activityId) {
 		ActivityUser activityUser = new ActivityUser();
 		long userId=userContextService.getCurrentUserId();
-		//TODO 测试时暂定3
-		//long userId = 3;
 		// 1. 校验是否已报名
 		Long count = baseMapper.selectCount(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
@@ -55,9 +53,6 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 
 	@Override
 	public boolean cancelRegistrationForActivity(Long activityId) {
-		// 获取用户ID（待替换为真实获取逻辑）
-		//TODO 测试时可暂定为 3
-		//long userId = 3L; // 暂时固定值，后续需替换为 StpUtil.getLoginId()
 		long userId=userContextService.getCurrentUserId();
 		// 1. 检查是否存在报名记录
 		ActivityUser record = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
@@ -76,9 +71,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 
 	@Override
 	public UserRegistration signInByQRCode(Long activityId) {
-		// TODO 测试时可暂定为3
 		long userId=userContextService.getCurrentUserId();
-		//long userId = 3;
 		// 1. 查询用户活动记录
 		ActivityUser record = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
@@ -102,9 +95,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 
 	@Override
 	public boolean commentActivity(Long activityId, String comment) {
-		// TODO 测试时可暂定为3
 		long userId=userContextService.getCurrentUserId();
-		//long userId = 3;
 		// 1. 查询用户活动记录
 		ActivityUser record = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
@@ -122,9 +113,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 
 	@Override
 	public SuggestionResultEnum submitSuggestion(Long activityId, String suggestion) {
-		// TODO 测试时可暂定为3
 		long userId=userContextService.getCurrentUserId();
-		//long userId = 3;
 		//1查询是否已提交过建议
 		ActivityUser activityUser = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.deeplove.neighborhelp.skillService.mapper.WorkerSkillScheduleMapper">
+
+
+    <insert id="insertBatch">
+        INSERT INTO worker_skill_schedule
+        (skill_id, day_of_work, work_start_time, work_end_time)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.skillId}, #{item.dayOfWork}, #{item.workStartTime}, #{item.workEndTime})
+        </foreach>
+    </insert>
+</mapper>

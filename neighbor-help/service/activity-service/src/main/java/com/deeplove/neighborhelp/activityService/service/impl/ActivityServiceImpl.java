@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.activityService.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.activityService.domain.dto.ActivityDto;
 import com.deeplove.neighborhelp.activityService.domain.dto.ReportDto;
 import com.deeplove.neighborhelp.activityService.domain.po.Activity;
@@ -21,6 +22,7 @@ import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
 import com.deeplove.neighborhelp.activityService.enums.ActivityStatusEnum;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
+import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityMapper;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityReportMapper;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
@@ -34,6 +36,7 @@ import jakarta.annotation.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -66,9 +69,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	@Override
 	public ActivityDetailVo getActivityDetail(Long activityId) {
 		ActivityDetailVo activityDetailVo = new ActivityDetailVo();
-		long userId=userContextService.getCurrentUserId();
-		// TODO 测试时可写入userid为3
-		// long userId = 3;
+		long userId = userContextService.getCurrentUserId();
 		String userRole = userContextService.getCurrentUserRole(userId);
 		activityDetailVo.setUserRole(userRole);
 		// 查询活动基本信息，查activity表，调用activityMapper方法
@@ -162,24 +163,16 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		//补充签到二维码url
 		//TODO 目前这个字段无用
 		activity.setQrcode("http");
-		//TODO 测试时userid暂定为5
-		//activity.setCreatedUserid(5L);
-		long userId=userContextService.getCurrentUserId();
+		long userId = userContextService.getCurrentUserId();
 		activity.setCreatedUserid(userId);
 		// 4. 插入数据库
-		try {
-			if (baseMapper.insert(activity) > 0) {
-				// 5. 返回成功结果
-				return String.valueOf(activity.getId());
-			}
-		} catch (Exception e) {
-			log.error("ERROR", e);
+		if (baseMapper.insert(activity) > 0) {
+			// 5. 返回成功结果
+			return String.valueOf(activity.getId());
+		} else {
+			asyncDeleteOssData(activityDto.getPicture());
+			throw new ActivityOperateFailException(ApiResponse.PUBLISH_ACTIVITY_FAILED);
 		}
-		//TODO 实现异步删除OSS数据
-		//6. 失败处理 - 异步清理 OSS 数据
-		asyncDeleteOssData(activityDto.getPicture());
-		// 7. 返回空
-		return null;
 	}
 
 	@Override
@@ -219,9 +212,8 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 				return reportVo;
 			}
 		} catch (Exception e) {
-			log.error("简报发布失败",e);
+			log.error("简报发布失败", e);
 		}
-		//TODO 实现异步删除OSS数据
 		//失败时清理OSS数据（同步删除）
 		if (attachments != null) {
 			deleteAttachmentsFromOSS(attachments);
@@ -285,10 +277,9 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	}
 
 	@Override
-	public PageResult<ActivityListVo> getActivityList(Integer tab, String status, String villageCode, Integer page, Integer pageSize) throws Exception {
-		//TODO 测试时，可暂定为5
-		//Long userId = 5L;
-		long userId=userContextService.getCurrentUserId();
+	public PageResult<ActivityListVo> getActivityList(Integer tab, String status, String villageCode,
+	                                                  Integer page, Integer pageSize) throws Exception {
+		long userId = userContextService.getCurrentUserId();
 		String userRole = userContextService.getCurrentUserRole(userId);
 		// 2. 参数有效性校验
 		if (tab != null && (tab < 0 || tab > 2)) {
@@ -374,6 +365,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 			}
 		}
 	}
+
 	public Double calculatePositiveRating(Long activityId) {
 		PositiveRatingResult result = activityUserMapper.getPositiveRatingResult(activityId);
 		if (result.getTotalCount() == 0) {
@@ -381,6 +373,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		}
 		return (result.getPositiveCount().doubleValue() / result.getTotalCount().doubleValue()) * 100;
 	}
+
 	/**
 	 * 异步删除 OSS 数据
 	 */
@@ -394,6 +387,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 			log.error("OSS 数据清理失败");
 		}
 	}
+
 	private Map<Long, String> getUserInfoMap(Set<Long> userIds) {
 		if (userIds.isEmpty()) {
 			return Collections.emptyMap();
@@ -426,6 +420,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 //                .collect(Collectors.toList());
 		return null;
 	}
+
 	// 获取总报名人数
 	private int getSignedApplicantsCount(Long activityId) {
 		return executeCountQuery(
@@ -433,6 +428,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 						.eq(ActivityUser::getActivityId, activityId)
 		);
 	}
+
 	// 获取按角色筛选的报名人数（社工/企业）
 	private int getRoleBasedSignedCount(Long activityId, String roleName) {
 		return executeCountQuery(
@@ -441,6 +437,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 						.eq(ActivityUser::getRoleName, roleName)
 		);
 	}
+
 	// 获取已参与人数（可传角色过滤）
 	private int getAttendedUsersCount(Long activityId, @Nullable String roleName) {
 		LambdaQueryWrapper<ActivityUser> wrapper = new LambdaQueryWrapper<>(); // 显式实例化
@@ -452,18 +449,22 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		}
 		return executeCountQuery(wrapper);
 	}
+
 	// 获取角色分类的已参与人数（社工/企业）
 	private int getAttendedRoleBasedCount(Long activityId, String roleName) {
 		return getAttendedUsersCount(activityId, roleName);
 	}
+
 	// 通用计数查询方法
 	private int executeCountQuery(LambdaQueryWrapper<ActivityUser> wrapper) {
 		return Math.toIntExact(activityUserMapper.selectCount(wrapper));
 	}
+
 	// 计算参与率
 	private double calculateParticipationRate(int attended, int signed) {
 		return signed == 0 ? 0.0 : (double) attended / signed * 100;
 	}
+
 	private List<ActivityReportItem> getActivityReports(Long activityId) {
 		LambdaQueryWrapper<ActivityReportItem> wrapper = new LambdaQueryWrapper<>();
 		wrapper.select(
