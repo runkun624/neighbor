@@ -21,9 +21,32 @@ public class FoundationController implements IFoundationController {
     @Autowired
     FoundationArticleService foundationArticleService;
 
+    /**
+     * 用户查询基金会文章列表
+     */
+    @Override
+    public R<SearchFoundationPageVO> getFoundationArticleListForUser(SearchFoundationPageDTO searchFoundationPageDTO) {
+        SearchFoundationPageVO searchFoundationPageVO=foundationArticleService.searchFoundationByPage(searchFoundationPageDTO);
+        if(searchFoundationPageVO==null){
+            R.fail(ApiResponse.FOUNDATION_UPLOAD_FAILED.getCode(), ApiResponse.FOUNDATION_UPLOAD_FAILED.getMsg());
+        }
+        return R.ok(searchFoundationPageVO);
+    }
 
     /**
-     * 查询基金会文章列表
+     * 用户获取基金会文章详情
+     */
+    @Override
+    public R<FoundationArticle> getFoundationArticleForUser(Long articleId) {
+        FoundationArticle foundationArticle=foundationArticleService.getFoundationArticle(articleId);
+        if(foundationArticle==null){
+            R.fail(ApiResponse.FOUNDATION_NOT_FOUND.getCode(), ApiResponse.FOUNDATION_NOT_FOUND.getMsg());
+        }
+        return R.ok(foundationArticle);
+    }
+
+    /**
+     * 管理员查询基金会文章列表
      */
     @Override
     public R<SearchFoundationPageVO> getFoundationArticleList(SearchFoundationPageDTO searchFoundationPageDTO) {
@@ -35,7 +58,7 @@ public class FoundationController implements IFoundationController {
     }
 
     /**
-     * 获取基金会文章详情
+     * 管理员获取基金会文章详情
      */
     @Override
     public R<FoundationArticle> getFoundationArticle(Long articleId) {
@@ -47,7 +70,7 @@ public class FoundationController implements IFoundationController {
     }
 
     /**
-     * 新增基金会文章
+     * 管理员新增基金会文章
      */
     @Override
     public R<Object> insertFoundationArticle(InsertFoundationArticleDTO insertFoundationArticleDTO) {
@@ -56,7 +79,7 @@ public class FoundationController implements IFoundationController {
     }
 
     /**
-     * 更新基金会文章
+     * 管理员更新基金会文章
      */
     @Override
     public R<Object> updateFoundationArticle(UpdateFoundationArticleDTO updateFoundationArticleDTO) {
@@ -65,7 +88,7 @@ public class FoundationController implements IFoundationController {
     }
 
     /**
-     * 删除基金会文章
+     * 管理员删除基金会文章
      */
     @Override
     public R<Object> deleteFoundationArticle(Long articleId) {

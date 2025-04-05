@@ -20,8 +20,18 @@ public class IFoundationControllerFallBack implements IFoundationController {
 
 
     @Override
+    public R<SearchFoundationPageVO> getFoundationArticleListForUser(SearchFoundationPageDTO searchFoundationPageDTO) {
+        return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
+    }
+
+    @Override
+    public R<FoundationArticle> getFoundationArticleForUser(Long articleId) {
+        return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
+    }
+
+    @Override
     public R<SearchFoundationPageVO> getFoundationArticleList(SearchFoundationPageDTO searchFoundationPageDTO) {
-        return null;
+        return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
     }
 
     @Override

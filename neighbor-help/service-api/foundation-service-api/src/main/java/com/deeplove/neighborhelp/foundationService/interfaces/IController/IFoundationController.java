@@ -12,6 +12,18 @@ public interface IFoundationController {
     String PUBLIC_API_PREFIX = "/foundation";
 
     /**
+     * 用户获取基金会文章列表
+     */
+    @GetMapping(PUBLIC_API_PREFIX+"/getArticleList")
+    public R<SearchFoundationPageVO> getFoundationArticleListForUser(@RequestBody SearchFoundationPageDTO searchFoundationPageDTO);
+
+    /**
+     * 用户获取基金会文章详情
+     */
+    @GetMapping(PUBLIC_API_PREFIX+"/getArticle/{articleId}")
+    public R<FoundationArticle> getFoundationArticleForUser(@PathVariable("articleId") Long articleId);
+
+    /**
      * 管理员获取基金会文章列表
      */
     @GetMapping(PUBLIC_API_PREFIX+"/admin/getArticleList")
@@ -23,20 +35,21 @@ public interface IFoundationController {
      */
     @GetMapping(PUBLIC_API_PREFIX+"/admin/getArticle/{articleId}")
     public R<FoundationArticle> getFoundationArticle(@PathVariable("articleId") Long articleId);
+
     /**
-     * 新增基金会文章
+     * 管理员新增基金会文章
      */
     @PostMapping(PUBLIC_API_PREFIX+"/addArticle")
     public R<Object> insertFoundationArticle(@ModelAttribute InsertFoundationArticleDTO insertFoundationArticleDTO);
 
     /**
-     * 更新基金会文章
+     * 管理员更新基金会文章
      */
     @PutMapping(PUBLIC_API_PREFIX+"/updateArticle")
     public R<Object> updateFoundationArticle(@ModelAttribute UpdateFoundationArticleDTO updateFoundationArticleDTO);
 
     /**
-     * 删除基金会文章
+     * 管理员删除基金会文章
      */
     @DeleteMapping(PUBLIC_API_PREFIX+"/deleteArticle/{articleId}")
     public R<Object> deleteFoundationArticle(@PathVariable Long articleId);
