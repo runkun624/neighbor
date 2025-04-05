@@ -21,6 +21,7 @@ public class ServiceNameConstants {
     public static final String CHATROOM_SERVICE = "chatroom-service";
 
     /**
+<<<<<<< Updated upstream
      * 信誉积分服务的serviceid
      */
     public static final String CREDIT_SCORE_SERVICE = "credit-score-service";
@@ -35,4 +36,13 @@ public class ServiceNameConstants {
      */
     public static final String COMMENT_SERVICE = "comment-service";
 
+    /*
+     * 腾讯云文件服务的serviceid
+     */
+    public static final String FILE_SERVICE = "file-service";
+
+    /**
+     * 用户管理服务的serviceid
+     */
+    public static final String USER_SERVICE = "user-service";
 }

@@ -2,7 +2,9 @@ package com.ruoyi.system.mapper;
 
 import java.util.List;
 import com.ruoyi.system.api.domain.SysDictType;
+import org.apache.ibatis.annotations.Mapper;
 
+@Mapper
 /**
  * 字典表 数据层
  * 

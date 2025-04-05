@@ -25,7 +25,8 @@
         <module>activity-service-api</module>
         <module>skill-service-api</module>
         <module>comment-service-api</module>
-        <module>skill-service-api</module>
+        <module>file-service-api</module>
+        <module>foundation-service-api</module>
     </modules>
 
     <artifactId>service-api</artifactId>

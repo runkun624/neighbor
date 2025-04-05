@@ -24,6 +24,7 @@
         <module>recommend-service</module>
         <module>pay-service</module>
         <module>activity-service</module>
+        <module>file-service</module>
         <module>skill-service</module>
     </modules>
 
