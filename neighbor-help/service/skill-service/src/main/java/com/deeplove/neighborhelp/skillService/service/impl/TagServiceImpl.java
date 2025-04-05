@@ -61,7 +61,7 @@ public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implem
 				redisTemplate.opsForSet().add(RedisKeyEnum.TAG_LIST_KEY.getValue(), tagIds.toArray());
 				// 批量设置tag_name缓存
 				tagList.forEach(tag -> redisTemplate.opsForValue().set(
-						RedisKeyEnum.TAG_NAME_KEY.getValue() + tag.getId(),
+						RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + tag.getId(),
 						tag.getTagName()
 				));
 			}
@@ -92,7 +92,7 @@ public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implem
 			redisTemplate.opsForSet().remove(RedisKeyEnum.TAG_LIST_KEY.getValue(), tagIds.toArray());
 			// 批量删除tag_name缓存
 			List<String> keysToDelete = tagIds.stream()
-					.map(id -> RedisKeyEnum.TAG_NAME_KEY.getValue() + id)
+					.map(id -> RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + id)
 					.collect(Collectors.toList());
 			redisTemplate.delete(keysToDelete);
 			return R.ok(null);

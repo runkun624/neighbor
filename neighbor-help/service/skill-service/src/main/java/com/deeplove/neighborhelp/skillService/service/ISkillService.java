@@ -7,6 +7,7 @@ import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillUpdateDTO;
 import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillDetail;
 import com.deeplove.neighborhelp.skillService.domain.query.PageResult;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillDetailVo;
 import com.ruoyi.common.core.domain.R;
 
@@ -29,4 +30,5 @@ public interface ISkillService extends IService<WorkerSkillDetail> {
 	R<Void> deleteWorkerSkill(Long skillId);
 
 
+	PageResult<TagVo> getSkillTags();
 }

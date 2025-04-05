@@ -8,15 +8,14 @@ import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillUpdateDTO;
 import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
 import com.deeplove.neighborhelp.skillService.domain.query.PageResult;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillDetailVo;
 import com.deeplove.neighborhelp.skillService.interfaces.IController.ISkillController;
 import com.deeplove.neighborhelp.skillService.service.ISkillService;
 import com.deeplove.neighborhelp.skillService.service.ITagService;
 import com.ruoyi.common.core.domain.R;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,10 +27,8 @@ public class SkillController implements ISkillController {
 
 	private final ITagService tagService;
 
-    public R<List<SkillTag>> getSkillTags(Integer page, Integer size) {
-        // TODO: 实现分页查询逻辑
-	    List<SkillTag> list = new ArrayList<>();
-        return R.ok(list);
+    public R<PageResult<TagVo>> getSkillTags() {
+        return R.ok(skillService.getSkillTags());
     }
 
 	@Override

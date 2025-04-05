@@ -41,7 +41,6 @@ import java.util.stream.Collectors;
 public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, WorkerSkillDetail> implements IWorkerSkillService {
 
 	private final WorkerSkillDetailMapper workerSkillMapper;
-	private final IWorkerSkillScheduleService scheduleService;
 	private final WorkerSkillScheduleMapper workerSkillScheduleMapper;
 
 	@Override

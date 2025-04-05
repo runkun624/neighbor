@@ -12,7 +12,7 @@ import lombok.Getter;
 @Getter
 public enum RedisKeyEnum {
 	TAG_LIST_KEY("tag_list:ids"),
-	TAG_NAME_KEY("tag:");
+	TAG_NAME_KEY_PREFIX("tag:");
 
 	private final String value;
 

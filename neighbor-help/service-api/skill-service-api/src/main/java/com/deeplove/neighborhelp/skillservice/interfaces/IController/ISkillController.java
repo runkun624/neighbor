@@ -6,6 +6,7 @@ import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillUpdateDTO;
 import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
 import com.deeplove.neighborhelp.skillService.domain.query.PageResult;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillDetailVo;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -31,8 +32,13 @@ import java.util.List;
 @RequestMapping()
 public interface ISkillController {
 	//TODO 最后做
+
+	/**
+	 * 获取技能标签列表
+	 * @return
+	 */
 	@GetMapping("/tag")
-	R<List<SkillTag>> getSkillTags(@RequestParam("page") Integer page, @RequestParam("size") Integer size);
+	R<PageResult<TagVo>> getSkillTags();
 
 	/**
 	 * 获取邻工技能列表

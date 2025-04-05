@@ -1,10 +1,10 @@
 package com.deeplove.neighborhelp.skillService.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.community.common.core.response.ApiResponse;
-import com.deeplove.neighborhelp.skillService.domain.dto.CreateSkillTagDTO;
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillUpdateDTO;
 import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
@@ -12,7 +12,9 @@ import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillDetail;
 import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillSchedule;
 import com.deeplove.neighborhelp.skillService.domain.query.PageResult;
 import com.deeplove.neighborhelp.skillService.domain.query.WorkSchedule;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillDetailVo;
+import com.deeplove.neighborhelp.skillService.enums.RedisKeyEnum;
 import com.deeplove.neighborhelp.skillService.exceptionhandle.SkillOperateFailException;
 import com.deeplove.neighborhelp.skillService.mapper.SkillTagMapper;
 import com.deeplove.neighborhelp.skillService.mapper.WorkerSkillScheduleMapper;
@@ -28,10 +30,15 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.LocalDateTime;
+
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
@@ -48,8 +55,8 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 	private final WorkerSkillDetailMapper skillDetailMapper;
 	private final WorkerSkillScheduleMapper skillScheduleMapper;
 	private final ScheduleOperationContext operationContext;
-	private final SkillTagMapper tagMapper;
 	private final RedisTemplate<String, Object> redisTemplate;
+	private final SkillTagMapper skillTagMapper;
 
 	@Override
 	public R<PageResult<WorkerSkillDetailVo>> getWorkerSkillsList(Page<WorkerSkillDetail> page, Long workerId) {
@@ -186,6 +193,43 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 		}
 	}
 
+	@Override
+	public PageResult<TagVo> getSkillTags() {
+		// 1. 检查tag_list:ids是否存在
+		Set<Object> tagIds = redisTemplate.opsForSet().members(RedisKeyEnum.TAG_LIST_KEY.getValue());
+		List<TagVo> tagList = new ArrayList<>();
+		boolean cacheValid = true;
+		if (!CollectionUtils.isEmpty(tagIds)) {
+			// 2. 检查所有tag详情缓存是否完整
+			for (Object id : tagIds) {
+				String detailKey = RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + id;
+				if (!Boolean.TRUE.equals(redisTemplate.hasKey(detailKey))) {
+					cacheValid = false;
+					break;
+				}
+				String tagName = (String) redisTemplate.opsForValue().get(detailKey);
+				tagList.add(new TagVo(Long.parseLong(id.toString()), tagName));
+			}
+		} else {
+			cacheValid = false;
+		}
+		// 3. 缓存命中且完整，直接返回
+		if (cacheValid && !tagList.isEmpty()) {
+			return new PageResult<>((long) tagList.size(), tagList);
+		}
+		// 4. 缓存不完整或不存在，查询数据库
+		List<SkillTag> dbTags = skillTagMapper.selectList(
+				new LambdaQueryWrapper<SkillTag>()
+						.select(SkillTag::getId, SkillTag::getTagName)
+						.eq(SkillTag::getDeleted, 0)
+		);
+		// 5. 更新Redis缓存
+		if (!CollectionUtils.isEmpty(dbTags)) {
+			updateRedisCache(dbTags, tagList);
+		}
+		return new PageResult<>((long) tagList.size(), tagList);
+	}
+
 	private void batchInsertSchedules(Long skillId, List<WorkSchedule> schedules) {
 		List<WorkerSkillSchedule> entities = schedules.stream()
 				.map(dto -> new WorkerSkillSchedule()
@@ -206,5 +250,31 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 		ws.setWorkStartTime(schedule.getWorkStartTime());
 		ws.setWorkEndTime(schedule.getWorkEndTime());
 		return ws;
+	}
+	private void updateRedisCache(List<SkillTag> dbTags, List<TagVo> tagList) {
+		try {
+			// 删除旧缓存（可选）
+			redisTemplate.delete(RedisKeyEnum.TAG_LIST_KEY.getValue());
+			// 准备缓存数据
+			Map<String, Object> tagDetailMap = new HashMap<>();
+			Set<Object> newTagIds = new HashSet<>();
+			for (SkillTag tag : dbTags) {
+				String detailKey = RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + tag.getId();
+				tagDetailMap.put(detailKey, tag.getTagName());
+				newTagIds.add(tag.getId().toString());
+				tagList.add(new TagVo(tag.getId(), tag.getTagName()));
+			}
+			// 批量写入缓存
+			redisTemplate.opsForSet().add(RedisKeyEnum.TAG_LIST_KEY.getValue(), newTagIds.toArray());
+			redisTemplate.opsForValue().multiSet(tagDetailMap);
+			// 设置过期时间（根据业务需求）
+			redisTemplate.expire(RedisKeyEnum.TAG_LIST_KEY.getValue(), 1, TimeUnit.HOURS);
+			tagDetailMap.keySet().forEach(k ->
+					redisTemplate.expire(k, 1, TimeUnit.HOURS)
+			);
+		} catch (Exception e) {
+			log.error("更新Redis缓存失败: {}", e.getMessage(), e);
+			throw new SkillOperateFailException(ApiResponse.SYSTEM_ERROR);
+		}
 	}
 }

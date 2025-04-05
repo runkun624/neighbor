@@ -15,6 +15,7 @@ public class UserContextUtils {
 
 	public static Long getCurrentUserId() {
 		//TODO 测试时按情况可固定userid
-		return (long) StpUtil.getLoginId();
+		//return (long) StpUtil.getLoginId();
+		return 4L;
 	}
 }
