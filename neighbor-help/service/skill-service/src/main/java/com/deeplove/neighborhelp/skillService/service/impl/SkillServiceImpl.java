@@ -61,7 +61,6 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 
 	@Override
 	public R<PageResult<WorkerSkillDetailVo>> getWorkerSkillsList(Integer page , Integer size,Long workerId) {
-		//TODO 修改分页查询逻辑
 		// 1. 参数校验
 		if (workerId == null) {
 			return R.fail("workerId不能为空");

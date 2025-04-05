@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import java.io.Serializable;
 
 import com.baomidou.mybatisplus.annotation.Version;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -48,9 +49,11 @@ public class WorkerSkillSchedule implements Serializable {
     @ApiModelProperty(value = "技能工作周期（周一至周日）")
     private String dayOfWork;
 
+    @JsonFormat(pattern = "HH:mm")
     @ApiModelProperty(value = "工作开始时间")
     private LocalTime workStartTime;
 
+    @JsonFormat(pattern = "HH:mm")
     @ApiModelProperty(value = "工作结束时间")
     private LocalTime workEndTime;
 

@@ -14,8 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 public class UserContextUtils {
 
 	public static Long getCurrentUserId() {
-		//TODO 测试时按情况可固定userid
-		//return (long) StpUtil.getLoginId();
-		return 4L;
+		return (long) StpUtil.getLoginId();
 	}
 }

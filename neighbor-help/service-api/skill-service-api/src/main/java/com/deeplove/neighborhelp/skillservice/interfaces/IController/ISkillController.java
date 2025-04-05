@@ -31,10 +31,9 @@ import java.util.List;
 @RestController
 @RequestMapping()
 public interface ISkillController {
-	//TODO 最后做
-
 	/**
 	 * 获取技能标签列表
+	 * 接口测试结束
 	 * @return
 	 */
 	@GetMapping("/tag")
@@ -42,7 +41,7 @@ public interface ISkillController {
 
 	/**
 	 * 获取邻工技能列表
-	 *
+	 * 接口测试结束
 	 * @param page
 	 * @param size
 	 * @param workerId
@@ -56,7 +55,7 @@ public interface ISkillController {
 
 	/**
 	 * 邻工修改技能
-	 *
+	 * 接口测试结束
 	 * @param skillId
 	 * @param request
 	 * @return
@@ -66,6 +65,7 @@ public interface ISkillController {
 
 	/**
 	 * 邻工新增技能
+	 * 接口测试结束
 	 * @param request
 	 * @return
 	 */
@@ -74,6 +74,7 @@ public interface ISkillController {
 
 	/**
 	 * 邻工删除技能
+	 * 接口测试结束
 	 * @param skillId
 	 * @return
 	 */
@@ -82,6 +83,7 @@ public interface ISkillController {
 
 	/**
 	 * 管理员新增技能标签（支持批量添加）
+	 * 接口测试结束
 	 * @param request
 	 * @return
 	 */
@@ -89,6 +91,7 @@ public interface ISkillController {
 	R<Void> createSkillTag(@RequestBody CreateSkillTagDTO request);
 	/**
 	 * 管理员批量删除技能标签
+	 * 接口测试结束
 	 * @param request 包含标签ID列表的请求体
 	 * @return 操作结果
 	 */
