@@ -4,6 +4,7 @@ import com.deeplove.neighborhelp.order.service.api.factory.RemoteOrderFallbackFa
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
+import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
 import org.springframework.cloud.openfeign.FeignClient;
 import com.deeplove.community.common.core.constant.ServiceNameConstants;
 
@@ -78,4 +79,13 @@ public interface RemoteOrderService {
      */
     @PostMapping("/order/getbylist")
     R<List<OrderDetail>> getOrderListByIdList(@RequestBody List<Long> orderIdList);
+
+    /**
+     * 获取订单的技能标签
+     *
+     * @param id 订单编号
+     * @return 订单技能
+     */
+    @GetMapping("/orders/tags/{id}")
+    R<List<OrderTag>> getOrderTagListByOrder(@PathVariable("id") Long id);
 }

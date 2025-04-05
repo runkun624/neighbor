@@ -1,5 +1,8 @@
-package com.ruoyi.common.security.handler;
+package com.deeplove.community.common.core.exceptionhandle;
 
+import com.deeplove.community.common.core.exceptionhandle.exceptions.OrderOperateFailException;
+import com.deeplove.community.common.core.response.ApiResponse;
+import com.ruoyi.common.core.domain.R;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -102,6 +105,14 @@ public class GlobalExceptionHandler
         return AjaxResult.error(String.format("请求参数类型不匹配，参数[%s]要求类型为：'%s'，但输入值为：'%s'", e.getName(), e.getRequiredType().getName(), value));
     }
 
+    // 1. 处理自定义业务异常
+    @ExceptionHandler(OrderOperateFailException.class)
+    public R handleOrderOperateFail(OrderOperateFailException ex) {
+        log.error("业务操作失败: ", ex);
+        return R.fail(ex.getErrorInfo().getCode(),
+                ex.getErrorInfo().getMsg());
+    }
+
     /**
      * 拦截未知的运行时异常
      */
@@ -110,7 +121,7 @@ public class GlobalExceptionHandler
     {
         String requestURI = request.getRequestURI();
         log.error("请求地址'{}',发生未知异常.", requestURI, e);
-        return AjaxResult.error(e.getMessage());
+        return AjaxResult.error(ApiResponse.SYSTEM_ERROR.getMsg());
     }
 
     /**

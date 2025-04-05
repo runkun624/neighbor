@@ -17,6 +17,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+import java.util.Map;
+
 /**
  * UserController的降级响应
  * 使用方法：
@@ -78,6 +80,11 @@ public class IUserControllerFallBack implements IUserClient {
 
     @Override
     public R<String> checkVerified() {
+        return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
+    }
+
+    @Override
+    public R<Map<String, List<UserProfileVo>>> getNearbyUser(int level, String centGeoHash) {
         return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
     }
 }

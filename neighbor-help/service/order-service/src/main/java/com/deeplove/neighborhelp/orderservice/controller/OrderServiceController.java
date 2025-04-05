@@ -1,15 +1,19 @@
 package com.deeplove.neighborhelp.orderservice.controller;
 
 import com.deeplove.community.common.core.response.ApiResponse;
+import com.deeplove.community.common.core.type.OrderStatus;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
+import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
 import com.deeplove.neighborhelp.order.service.api.model.WorkerFinishInfo;
 import com.deeplove.neighborhelp.order.service.api.model.WorkerStartInfo;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
 import com.ruoyi.common.core.domain.R;
+import com.ruoyi.common.core.web.controller.BaseController;
+import com.ruoyi.common.core.web.page.TableDataInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,7 +29,7 @@ import java.util.List;
  * order service对外接口
  **/
 @RestController
-public class OrderServiceController {
+public class OrderServiceController extends BaseController {
     @Autowired
     IOrderService orderService;
     /**
@@ -126,14 +130,52 @@ public class OrderServiceController {
         return R.ok(orderService.addDirectOrder(orderDto));
     }
 
+
     /**
-     * 邻工查看订单详情
+     * 用户获取订单列表
+     *
+     * @return 返回
+     */
+    @GetMapping("/order/user")
+    TableDataInfo getOrderListForUser(@RequestParam(required = false) Integer status, @RequestParam(required = false) Boolean comment) {
+        startPage();
+        CommunityOrder communityOrder = new CommunityOrder();
+        communityOrder.setOrderStatus(status);
+        communityOrder.setCommented(comment);
+        return getDataTable(orderService.getOrderListForUser(communityOrder));
+    }
+
+    /**
+     * 查看订单详情
      *
      * @return 返回
      */
     @GetMapping("/order/worker/{id}")
-    R getOrderListByIdList(@PathVariable Long id) {
+    R getOrderDetail(@PathVariable Long id) {
         return R.ok(orderService.getOrderDetailForWorker(id));
+    }
+
+    /**
+     * 查看订单详情
+     *
+     * @return 返回
+     */
+    @GetMapping("/order/user/{id}")
+    R getOrderDetailForUser(@PathVariable Long id) {
+        return R.ok(orderService.getOrderDetailForWorker(id));
+    }
+
+    /**
+     * 邻工查看已接订单列表，默认按照updatetime排序
+     * 直接用ruoyi的分页表模式
+     *
+     * @return 返回
+     */
+    @GetMapping("/order/worker")
+    TableDataInfo getOrderListForWorker(OrderDetail orderDetail) {
+        startPage();
+        List<OrderDetail> list = orderService.getOrderListForWorker(orderDetail);
+        return getDataTable(list);
     }
 
     /**
@@ -156,5 +198,27 @@ public class OrderServiceController {
     @PutMapping("/order/worker/{id}/finish")
     R workerFinishOrder(@PathVariable Long id, @RequestBody WorkerFinishInfo workerFinishInfo) {
         return R.ok(orderService.workerFinishOrder(id, workerFinishInfo));
+    }
+
+    /**
+     * 获取订单的技能标签
+     *
+     * @param id 订单编号
+     * @return 订单技能
+     */
+    @GetMapping("/orders/tags/{id}")
+    R<List<OrderTag>> getOrderTagListByOrder(@PathVariable("id") Long id) {
+        return R.ok(orderService.getOrderTagListByOrder(id));
+    }
+
+    /**
+     * 更新订单的技能标签
+     *
+     * @param id 订单编号
+     * @return 订单技能
+     */
+    @PostMapping("/orders/tags/{id}")
+    R<Boolean> updateTagToOrder(@PathVariable("id") Long id, @RequestBody List<OrderTag> orderTagList) {
+        return R.ok(orderService.updateTagToOrder(id, orderTagList));
     }
 }
