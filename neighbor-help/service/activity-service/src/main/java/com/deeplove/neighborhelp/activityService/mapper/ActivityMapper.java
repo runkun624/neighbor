@@ -51,4 +51,12 @@ public interface ActivityMapper extends BaseMapper<Activity> {
 			@Param("villageCode") String villageCode,
 			@Param("userId") Long userId
 	);
+
+	List<ActivityBrief> selectCombinedActivities(
+			@Param("tab") Integer tab,
+			@Param("status") String status,
+			@Param("villageCode") String villageCode,
+			@Param("userId") long userId,
+			@Param("offset") int offset,
+			@Param("pageSize") int currentPageSize);
 }

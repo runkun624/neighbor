@@ -13,6 +13,9 @@ import lombok.Data;
 @Schema(description = "活动简要VO")
 @Data
 public class ActivityBrief {
+	@Schema(description = "活动总数")
+	private int total;
+
 	@Schema(description = "活动ID")
 	private Long id;
 

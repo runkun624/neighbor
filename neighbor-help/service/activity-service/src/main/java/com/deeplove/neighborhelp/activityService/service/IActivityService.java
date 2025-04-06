@@ -7,7 +7,7 @@ import com.deeplove.neighborhelp.activityService.domain.po.Activity;
 import com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief;
 import com.deeplove.neighborhelp.activityService.domain.query.PageResult;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
-import com.deeplove.neighborhelp.activityService.domain.vo.ActivityListVo;
+//import com.deeplove.neighborhelp.activityService.domain.vo.ActivityListVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;

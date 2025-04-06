@@ -9,7 +9,7 @@
     </parent>
 
     <artifactId>activity-service-api</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>1.0-SNAPSHOT</version>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
@@ -42,4 +42,7 @@
             <scope>compile</scope>
         </dependency>
     </dependencies>
+
+
+
 </project>

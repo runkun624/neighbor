@@ -89,4 +89,46 @@
             </choose>
         </where>
     </select>
+    <select id="selectCombinedActivities"
+            resultType="com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief">
+        SELECT
+        a.id AS activityId,
+        a.title,
+        SUBSTRING(a.description, 1, 100) AS description,
+        a.start_time AS startTime,
+        a.location,
+        a.status,
+        COUNT(DISTINCT au_all.user_id) AS registerAmount,
+        CASE
+        WHEN #{tab} = 0 THEN (SELECT COUNT(*) FROM activity_user WHERE activity_id = a.id AND user_id = #{userId})
+        ELSE 1
+        END AS signed,
+        <!-- 新增总数字段 -->
+        COUNT(*) OVER() AS total
+        FROM activity a
+        LEFT JOIN activity_user au_all ON a.id = au_all.activity_id
+        <if test="tab == 1">
+            INNER JOIN activity_user au_user ON a.id = au_user.activity_id AND au_user.user_id = #{userId}
+        </if>
+        WHERE 1=1
+        <choose>
+            <!-- 动态条件与原有逻辑保持一致 -->
+            <when test="tab == 0">
+                AND a.status = #{status}
+                AND a.village_code = #{villageCode}
+            </when>
+            <when test="tab == 1">
+                AND a.status = #{status}
+            </when>
+            <when test="tab == 2">
+                AND a.created_userid = #{userId}
+                <if test="status != null">
+                    AND a.status = #{status}
+                </if>
+            </when>
+        </choose>
+        GROUP BY a.id
+        ORDER BY a.start_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
 </mapper>
