@@ -1,7 +1,7 @@
 package com.deeplove.neighborhelp.skillService.interfaces.feignFallback;
 
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
-import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillDetail;
+import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.cloud.openfeign.FallbackFactory;
@@ -17,7 +17,7 @@ public class RemoteSkillFallbackFactory implements FallbackFactory<RemoteSkillSe
     public RemoteSkillService create(Throwable cause) {
         return new RemoteSkillService() {
             @Override
-            public R<WorkerSkillDetail> getSkillsByUserId(Long userId) {
+            public R<List<WorkerSkillSimpleVo>> getSkillsByUserId(Long userId) {
                 return R.fail("服务不可用，请稍后重试");
             }
             @Override
