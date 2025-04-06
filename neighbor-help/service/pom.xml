@@ -23,9 +23,13 @@
         <module>collection-service</module>
         <module>recommend-service</module>
         <module>pay-service</module>
+        <module>comment-service</module>
+        <module>pricing-service</module>
+        <module>activity-service</module>
         <module>file-service</module>
         <module>foundation-service</module>
         <module>charity-score-service</module>
+        <module>skill-service</module>
     </modules>
 
     <properties>

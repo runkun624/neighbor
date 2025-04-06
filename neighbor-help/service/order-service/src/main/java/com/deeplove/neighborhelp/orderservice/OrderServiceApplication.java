@@ -9,8 +9,8 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
  * @Author wangxinran1
  * @Date 2025/3/23 21:31
  **/
-@EnableRyFeignClients(basePackages = "com.deeplove.neighborhelp")
 @SpringBootApplication
+@EnableRyFeignClients
 @EnableDiscoveryClient
 public class OrderServiceApplication {
     public static void main(String[] args)

@@ -1,24 +1,36 @@
 package com.deeplove.neighborhelp.ordermatchservice.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
+import com.deeplove.community.common.core.exceptionhandle.exceptions.OrderOperateFailException;
+import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.community.common.core.type.Gender;
+import com.deeplove.community.common.core.utils.NumberParseUtils;
+import com.deeplove.neighborhelp.comment.service.api.RemoteCommentService;
+import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
+import com.deeplove.neighborhelp.ordermatch.service.api.model.MatchWorkerInput;
 import com.deeplove.neighborhelp.ordermatchservice.service.IOrderMatchService;
 import com.deeplove.neighborhelp.order.service.api.RemoteOrderService;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.CommunityOrderVo;
-import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
+import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.ruoyi.common.redis.service.RedisService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
-import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.deeplove.neighborhelp.ordermatch.service.api.constant.OrderMatchConstant.GEO_LEVEL_NUM;
@@ -43,12 +55,17 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
     @Autowired(required = false)
     IUserClient userClient;
 
+    @Autowired(required = false)
+    RemoteCommentService commentService;
+
+    @Autowired(required = false)
+    com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService skillService;
+
     @Override
     public List<CommunityOrderVo> getNearbyOrderList(int level, String centGeoHash) {
         long userId = (long) StpUtil.getLoginId();
         if (userId == 0) {
-            log.error("getNearbyOrderList getLoginId error");
-            return new ArrayList<>();
+            throw new OrderOperateFailException(ApiResponse.USER_NOT_FOUND);
         }
         return getOrderVoList(centGeoHash, level, userId);
     }
@@ -62,12 +79,54 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
             return workerVos.stream()
                     .collect(Collectors.groupingBy(WorkerVo::getGeoHash));
         }
-        // TODO 依赖用户模块接口过多
-        return new HashMap<>();
+        // 1 调用用户模块接口，获取附近的用户
+        Map<String, List<UserProfileVo>> userMap = userClient.getNearbyUser(level, centGeoHash).getData();
+        if (CollectionUtils.isEmpty(userMap)) {
+            return new HashMap<>();
+        }
+        // 组装workervo
+        Map<String, List<WorkerVo>> result = new HashMap<>();
+        userMap.forEach((geohash, userList) -> {
+            List<WorkerVo> workerVoList = userList.stream().map(this::createWorkerVO).toList();
+            result.put(geohash, workerVoList);
+            redisService.addWithPrefix(prefix, geohash.substring(prefix.length()), result);
+        });
+        return result;
+    }
+
+    private WorkerVo createWorkerVO(UserProfileVo user) {
+        return WorkerVo.builder()
+                .userId(user.getUserId())
+                .sex(user.getSex())
+                .age(String.valueOf(user.getAge()))
+                .avatar(user.getAvatar())
+                .distance(getDistance(user.getAddresses()))
+                .comment(commentService.getCommentScoreByUserId(user.getUserId()).getData().getFinalScore())
+                .skills(getSkills(user.getUserId()))
+                .build();
+    }
+
+    // TODO 从技能服务获取
+    private Set<Integer> getSkills(Long userId) {
+        return new HashSet<>(Arrays.asList());
+    }
+
+    private Double[] getDistance(UserAddress userAddress) {
+        Double[] result = new Double[2];
+        result[0] = NumberParseUtils.parseDouble(userAddress.getLongitude());
+        result[1] = NumberParseUtils.parseDouble(userAddress.getLatitude());
+        return result;
+    }
+
+    @Override
+    public List<WorkerVo> getMatchWorkerList(MatchWorkerInput matchInput) {
+        // 根据文档暂时按照最大距离处理，即取level为3的geohash前缀，默认按照距离排序，
+        // 为广播订单推荐邻工，返回前5个即可
+        return List.of();
     }
 
     private List<WorkerVo> getWorkVoFromRedis(String geoWorkerRedisKey) {
-        return redisService.getCacheList(geoWorkerRedisKey);
+        return redisService.getValuesByPrefix(geoWorkerRedisKey);
     }
 
     private List<CommunityOrderVo> getOrderVoList(String centGeoHash, int level, long userId) {
@@ -92,7 +151,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         List<OrderDetail> directOrderList = remoteOrderService.getDirectOrderList(userId).getData();
         // 匹配订单需要根据worker属性过滤
         List<OrderDetail> nearbyOrderList = remoteOrderService.getNearbyOrderList(userId, centGeoHash, level).getData();
-        User user = (User) userClient.getUserPublicProfile(userId).getData();
+        UserProfileVo user = userClient.getUserPublicProfile(userId).getData();
         nearbyOrderList = filterMatchOrder(nearbyOrderList, user);
         List<CommunityOrderVo> result = new ArrayList<>();
         if (!CollectionUtils.isEmpty(directOrderList)) {
@@ -104,13 +163,12 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         return result;
     }
 
-    private List<OrderDetail> filterMatchOrder(List<OrderDetail> nearbyOrderList, User user) {
+    private List<OrderDetail> filterMatchOrder(List<OrderDetail> nearbyOrderList, UserProfileVo user) {
+        // 先不缓存了，找不到更新时机
         // tag 性别直接过滤
         nearbyOrderList = nearbyOrderList.stream().filter(orderDetail -> filterTagAndSex(orderDetail, user))
                 .toList();
-
         // age 和 rate 如果滤完没有了，需要回退
-        // TODO 依赖其他模块接口
         List<OrderDetail> result = nearbyOrderList.stream().filter(
                 orderDetail -> filterAgeAndRate(orderDetail, user)
         ).toList();
@@ -121,30 +179,43 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
     }
 
 
-    private boolean filterAgeAndRate(OrderDetail orderDetail, User user) {
+    private boolean filterAgeAndRate(OrderDetail orderDetail, UserProfileVo user) {
         // 过滤年龄
-        if (user.getBirthday() != null) {
-            int age = LocalDateTime.now().getYear() - user.getBirthday().getYear();
-            if (age < orderDetail.getPreferMinAge() || age > orderDetail.getPreferMaxAge()) {
-                return false;
-            }
+
+        int age = user.getAge();
+        if (age < orderDetail.getPreferMinAge() || age > orderDetail.getPreferMaxAge()) {
+            return false;
         }
-        // 过滤好评 TODO
+        BigDecimal socre = commentService.getCommentScoreByUserId(user.getUserId()).getData().getFinalScore();
+
+        if (socre == null || socre.intValue() < orderDetail.getPreferMinRate()) {
+            return false;
+        }
         return true;
     }
 
 
-    private boolean filterTagAndSex(OrderDetail orderDetail, User user) {
+    private boolean filterTagAndSex(OrderDetail orderDetail, UserProfileVo user) {
         if (orderDetail.getBroadcast() != null && !orderDetail.getBroadcast()) {
             return true;
         }
-        if (orderDetail.getPreferGender() != null || orderDetail.getPreferGender() != Gender.unknow) {
+        if (orderDetail.getPreferGender() != null && orderDetail.getPreferGender() != Gender.unknow) {
             if (orderDetail.getPreferGender().getValue() == Integer.parseInt(user.getSex())) {
                 return false;
             }
         }
-        // TODO 过滤tag
-        return false;
+        List<OrderTag> orderTags = remoteOrderService.getOrderTagListByOrder(orderDetail.getId()).getData();
+        if (CollectionUtils.isEmpty(orderTags)) {
+            return true;
+        }
+        List<WorkerSkillSimpleVo> skillDetails = skillService.getSkillsByUserId(user.getUserId()).getData();
+        if (CollectionUtils.isEmpty(skillDetails)) {
+            return false;
+        }
+        // 邻工具备订单的所有技能
+        return orderTags.stream().allMatch(orderTag -> skillDetails.stream()
+                .anyMatch(workerSkill -> Objects.equals(workerSkill.getTagName(),
+                        orderTag.getTagName())));
     }
 
     /**
@@ -163,7 +234,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         if (CollectionUtils.isEmpty(orders)) {
             return List.of();
         }
-        orders = filterMatchOrder(orders, (User) userClient.getUserPublicProfile(userId).getData());
+        orders = filterMatchOrder(orders, userClient.getUserPublicProfile(userId).getData());
         return orders.stream().map(CommunityOrderVo::new).collect(Collectors.toList());
     }
 }

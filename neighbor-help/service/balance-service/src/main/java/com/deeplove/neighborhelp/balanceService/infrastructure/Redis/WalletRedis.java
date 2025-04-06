@@ -53,6 +53,8 @@ public class WalletRedis {
 
     /**
      * 将钱包信息存入redis
+     * <br/>
+     * 有效的锁控制
      *
      * @param userWallet 用户钱包
      */
@@ -77,6 +79,8 @@ public class WalletRedis {
 
     /**
      * 从redis中预扣除钱包余额
+     * <br/>
+     * 有效的锁控制
      *
      * @param walletId 钱包id
      * @param money    扣除金额
@@ -102,6 +106,8 @@ public class WalletRedis {
 
     /**
      * 从redis中预增加钱包余额
+     * <br/>
+     * 有效的锁控制
      *
      * @param walletId 钱包id
      * @param money    增加金额

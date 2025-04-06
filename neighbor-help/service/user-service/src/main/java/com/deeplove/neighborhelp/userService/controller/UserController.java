@@ -13,6 +13,9 @@ import com.deeplove.neighborhelp.userService.interfaces.vo.VerifyVolunteerVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.core.domain.R;
+
+import java.util.List;
+import java.util.Map;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -124,6 +127,11 @@ public class UserController implements IUserController {
             return R.ok("false");
         }
         return R.ok("true");
+    }
+
+    @Override
+    public R<Map<String, List<UserProfileVo>>> getNearbyUser(int level, String centGeoHash) {
+        return null;
     }
 
     /**

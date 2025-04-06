@@ -2,6 +2,8 @@ package com.deeplove.community.common.core.type;
 
 import lombok.Getter;
 
+import java.util.Locale;
+
 @Getter
 public enum OrderStatus {
     PUBLISHED(1, "已发布"),
@@ -12,9 +14,25 @@ public enum OrderStatus {
     FINISHED(6, "已结束");
     private final int status;
     private final String description;
-    OrderStatus(int status, String desc )
+    OrderStatus(int status, String desc)
     {
         this.status = status;
         this.description = desc;
     }
+
+    /**
+     * 获取status
+     *
+     * @param status
+     * @return
+     */
+    public static OrderStatus getOrderStatus(String status) {
+        for (OrderStatus orderStatus : OrderStatus.values()) {
+            if (orderStatus.name().toLowerCase(Locale.ROOT).equals(status)) {
+                return orderStatus;
+            }
+        }
+        return null;
+    }
+
 }
