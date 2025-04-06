@@ -52,6 +52,11 @@ public class ServiceNameConstants {
      */
     public static final String FOUNDATION_SERVICE = "foundation-service";
 
+    /*
+     * 爱心积分服务的serviceid
+     */
+    public static final String ACTIVITY_SCORE_SERVICE = "activity-score-service";
+
     /**
      * 定价服务serviceid
      */
