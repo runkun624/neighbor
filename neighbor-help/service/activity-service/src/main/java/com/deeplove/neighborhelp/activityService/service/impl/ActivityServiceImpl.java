@@ -20,6 +20,7 @@ import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
 import com.deeplove.neighborhelp.activityService.enums.ActivityStatusEnum;
+import com.deeplove.neighborhelp.activityService.enums.ReportTypeEnum;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
 import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
@@ -44,6 +45,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -112,11 +114,9 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		activityReportVo.setStartTime(activity.getStartTime().toString());
 		//不处于已结束状态的活动其endtime字段为null，转换为空字符串
 		activityReportVo.setEndTime(ConvertUtils.safeToString(activity.getEndTime()));
-		//获取活动用时字段
 		if (activity.getEndTime() != null) {
 			activityReportVo.setUsedTime(Math.toIntExact(Duration.between(activity.getStartTime(), activity.getEndTime()).toHours()));
 		} else {
-			//当前系统时间-开始时间
 			activityReportVo.setUsedTime(Math.toIntExact(Duration.between(activity.getStartTime(), LocalDateTime.now()).toHours()));
 		}
 		activityReportVo.setSigApplicants(getSignedApplicantsCount(activityId));
@@ -132,17 +132,22 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 				activityReportVo.getAttApplicants(),
 				activityReportVo.getSigApplicants()
 		));
-		//获取简报列表
 		List<ActivityReportItem> reports = getActivityReports(activityId);
-		// 3. 转换为 ReportItem 并合并附件
+		int activityDetailCount = (int) reports.stream()
+				.filter(report -> Objects.equals(report.getType(), ReportTypeEnum.ACTIVITY_DETAIL.getValue()))
+				.count();
+		int activityActivistCount = (int) reports.stream()
+				.filter(report -> Objects.equals(report.getType(), ReportTypeEnum.ACTIVITY_ACTIVIST.getValue()))
+				.count();
+		activityReportVo.setActivityDetailCount(activityDetailCount);
+		activityReportVo.setActivityActivistCount(activityActivistCount);
 		List<ReportItem> items = reports.stream().map(report -> {
 			ReportItem item = new ReportItem();
-			BeanUtils.copyProperties(report, item); // 复制公共字段
-			item.setAttachmentUrls(report.getAttachmentUrls()); // 合并附件
+			BeanUtils.copyProperties(report, item);
+			item.setAttachmentUrls(report.getAttachmentUrls());
 			return item;
 		}).toList();
 		activityReportVo.setReportItems(items);
-
 		return activityReportVo;
 	}
 
