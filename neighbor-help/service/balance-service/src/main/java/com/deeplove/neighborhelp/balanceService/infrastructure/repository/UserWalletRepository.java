@@ -4,13 +4,13 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.deeplove.neighborhelp.balanceService.domain.IRepository.IUserWalletRepository;
 import com.deeplove.neighborhelp.balanceService.infrastructure.Redis.WalletRedis;
 import com.deeplove.neighborhelp.balanceService.infrastructure.mapper.WithdrawOrderMapper;
+import com.deeplove.neighborhelp.balanceService.infrastructure.mq.IBalanceMQ;
 import com.deeplove.neighborhlep.balanceService.domain.aggregate.UserWallet;
 import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
 import com.deeplove.neighborhelp.balanceService.infrastructure.mapper.TransactionRecordMapper;
 import com.deeplove.neighborhelp.balanceService.infrastructure.mapper.UserWalletMapper;
 import com.deeplove.neighborhlep.balanceService.domain.entity.WithdrawOrder;
 import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -27,6 +27,8 @@ public class UserWalletRepository implements IUserWalletRepository {
     private WithdrawOrderMapper withdrawOrderMapper;
     @Autowired
     private WalletRedis walletRedis;
+    @Autowired
+    private IBalanceMQ balanceMQ;
 
     @Override
     public List<UserWallet> findWalletsByUserId(Long userId) {
@@ -84,25 +86,22 @@ public class UserWalletRepository implements IUserWalletRepository {
         return userWalletMapper.insert(balance) > 0;
     }
 
+    @Override
+    public boolean submitCacheUpdateWallet(List<Long> walletIds) {
+        walletIds.forEach(id -> {
+            balanceMQ.updateCacheToDB(id);
+        });
+        return false;
+    }
+
 
     @Override
     public boolean preDeclineWalletById(Long walletId, Long money) {
         if (findWalletByWalletId(walletId) == null) return false;
-
-        if (walletRedis.declineWallet(walletId, money)) {
-            return true;
-        }
-        tryUpdateWallet(walletId);
-        return false;
+        return walletRedis.declineWallet(walletId, money);
     }
 
-    /**
-     * 尝试更新钱包
-     *
-     * @param walletId 钱包id
-     * @return 是否成功
-     */
-    private boolean tryUpdateWallet(Long walletId) {
+    public boolean tryUpdateWallet(Long walletId) {
         // 如果redis操作失败，更新数据库
         RLock sqlLock = walletRedis.getSqlLock(walletId);
         try {
@@ -119,10 +118,26 @@ public class UserWalletRepository implements IUserWalletRepository {
         }
     }
 
+    /**
+     * 提交更新钱包的请求
+     *
+     * @param walletId 钱包id
+     * @return sql锁
+     */
+    @Override
+    public RLock getSqlLock(Long walletId) {
+        return walletRedis.getSqlLock(walletId);
+    }
+
     @Override
     public boolean preIncreaseWalletById(Long walletId, Long money) {
         if (findWalletByWalletId(walletId) == null) return false;
         return walletRedis.increaseWallet(walletId, money);
+    }
+
+    @Override
+    public List<TransactionRecord> findAllTransactions() {
+        return transactionRecordMapper.selectList(Wrappers.<TransactionRecord>lambdaQuery());
     }
 
     /*

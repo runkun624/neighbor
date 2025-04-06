@@ -1,9 +1,8 @@
 package com.deeplove.neighborhelp.balanceService.domain.service;
 
 import com.deeplove.neighborhelp.balanceService.domain.IRepository.IUserWalletRepository;
-import com.deeplove.neighborhlep.balanceService.domain.aggregate.UserWallet;
 import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
-import com.deeplove.neighborhlep.balanceService.domain.entity.WithdrawOrder;
+import org.redisson.api.RLock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,15 +44,27 @@ public class WalletAndTransactionService {
      * - 所有支出类型都会同步到缓存
      * <br/>
      * - 收入类型的流水记录只有在synced字段为true时才会更新到缓存
+     * <br/>
+     * - 其它的收入流水（synced为false）则等待批处理进行刷入
      *
      * @param transactionRecords 流水记录列表
+     * @return
      */
     @Transactional
     public void processAndSaveBatch(List<TransactionRecord> transactionRecords) {
+        // 缓存回滚
         List<Runnable> rollbackActions = new ArrayList<>();
+        // sql 锁, 缓存更新时不更新数据库
+        List<RLock> locks = new ArrayList<>();
         try {
-            // 预增或预减缓存
             transactionRecords.forEach(tr -> {
+                RLock sqlLock = userWalletRepository.getSqlLock(tr.getWalletId());
+                // sql 加锁
+                if (!sqlLock.tryLock()) {
+                    sqlLock.lock();
+                }
+                locks.add(sqlLock);
+
                 Long walletId = tr.getWalletId();
                 Long money = tr.getMoney();
                 if (!tr.getType().isIncome()) {
@@ -72,9 +83,21 @@ public class WalletAndTransactionService {
             });
             // 保存流水记录到数据库
             userWalletRepository.saveBatchTransactions(transactionRecords);
+
+            // 提交预处理的缓存
+            userWalletRepository.submitCacheUpdateWallet(
+                    transactionRecords.stream().map(TransactionRecord::getWalletId).collect(Collectors.toList())
+            );
         } catch (Exception e) {
             rollbackActions.forEach(Runnable::run);
             throw new RuntimeException("处理流水记录失败", e);
+        } finally {
+            // 释放锁
+            locks.forEach(lck -> {
+                if (lck.isHeldByCurrentThread()) {
+                    lck.unlock();
+                }
+            });
         }
     }
 }
