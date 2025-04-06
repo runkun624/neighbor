@@ -44,6 +44,11 @@
             <artifactId>spring-cloud-starter-openfeign</artifactId>
             <version>4.2.0</version>
         </dependency>
+        <dependency>
+            <groupId>com.github.jsqlparser</groupId>
+            <artifactId>jsqlparser</artifactId>
+            <version>4.6</version> <!-- 使用最新稳定版 -->
+        </dependency>
 
         <dependency>
             <groupId>com.baomidou</groupId>

@@ -100,6 +100,7 @@ public interface IActivityController {
 	 * @param villageCode
 	 * @return
 	 */
+	//TODO 和前端商量后需要修改获取活动列表的接口逻辑
 	@GetMapping()
 	R<PageResult<ActivityBrief>> getActivityList(
 			@RequestParam Integer tab,

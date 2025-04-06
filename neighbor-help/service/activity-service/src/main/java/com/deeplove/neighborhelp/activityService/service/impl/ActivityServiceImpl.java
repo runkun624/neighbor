@@ -298,7 +298,6 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		);
 		// 从第一条记录获取总数（所有记录total值相同）
 		int total = activityBriefList.isEmpty() ? 0 : activityBriefList.get(0).getTotal();
-
 		// 构建分页结果时直接使用total
 		return new PageResult<>( total, currentPage, currentPageSize, userRole,activityBriefList);
 //		List<ActivityBrief> activityBriefList = new ArrayList<>();
