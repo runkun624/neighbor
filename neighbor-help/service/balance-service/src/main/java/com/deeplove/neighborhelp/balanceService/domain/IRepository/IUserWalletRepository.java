@@ -3,6 +3,7 @@ package com.deeplove.neighborhelp.balanceService.domain.IRepository;
 import com.deeplove.neighborhlep.balanceService.domain.aggregate.UserWallet;
 import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
 import com.deeplove.neighborhlep.balanceService.domain.entity.WithdrawOrder;
+import org.redisson.api.RLock;
 
 import java.util.List;
 
@@ -38,6 +39,15 @@ public interface IUserWalletRepository {
      */
     boolean insertWallet(UserWallet balance);
 
+    /**
+     * 提交更新钱包的请求
+     *
+     * @param wallet    钱包
+     * @param walletIds
+     * @return 是否成功
+     */
+    boolean submitCacheUpdateWallet(List<Long> walletIds);
+
     /* 流水记录更新 */
 
     /**
@@ -59,6 +69,7 @@ public interface IUserWalletRepository {
 
     /**
      * 批量新增或更新提现订单
+     *
      * @param withdrawOrder 提现订单列表
      */
     void saveWithdrawOrder(WithdrawOrder withdrawOrder);
@@ -73,6 +84,21 @@ public interface IUserWalletRepository {
     boolean preDeclineWalletById(Long walletId, Long money);
 
     /**
+     * 尝试将redis中的数据更新到数据库
+     *
+     * @param walletId 钱包id
+     * @return 是否成功
+     */
+    boolean tryUpdateWallet(Long walletId);
+
+    /**
+     * 获取 sql 锁
+     * @param walletId 钱包id
+     * @return RLock
+     */
+    RLock getSqlLock(Long walletId);
+
+    /**
      * 预增加钱包余额（不实时同步到数据库）
      *
      * @param walletId 钱包id
@@ -80,4 +106,6 @@ public interface IUserWalletRepository {
      * @return 钱包
      */
     boolean preIncreaseWalletById(Long walletId, Long money);
+
+    List<TransactionRecord> findAllTransactions();
 }

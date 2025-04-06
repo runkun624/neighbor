@@ -12,14 +12,14 @@ import java.util.List;
 import java.util.Map;
 
 public interface IWalletUserController {
-    String PREFIX = "/user";
+    String PREFIX = "/wallet/user";
 
     /**
      * 获取用户总余额信息
      *
      * @return 用户总余额信息
      */
-    @GetMapping("/wallet")
+    @GetMapping(PREFIX)
     R<BalanceVo> getUserBalance();
 
     /**
@@ -27,7 +27,7 @@ public interface IWalletUserController {
      *
      * @return 用户收支明细列表
      */
-    @GetMapping("/wallet/{walletId}/details")
+    @GetMapping(PREFIX + "/{walletId}/details")
     R<List<TransactionRecord>> getUserBalanceDetails(@PathVariable Long walletId);
 
     /**
@@ -36,6 +36,6 @@ public interface IWalletUserController {
      *
      * @return 提现结果
      */
-    @PostMapping("/wallet/{walletId}/withdraw")
+    @PostMapping(PREFIX + "/{walletId}/withdraw")
     R<Object> withdrawBalance(@PathVariable Long walletId);
 }

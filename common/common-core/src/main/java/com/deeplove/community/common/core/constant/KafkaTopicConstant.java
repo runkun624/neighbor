@@ -11,4 +11,19 @@ public class KafkaTopicConstant {
     public static final String USER_CREDIT_NOTIFY_TOPIC = "user_credit_notify:";
     // 爱心积分
     public static final String USER_CHARITY_SCORE_NOTIFY_TOPIC = "user_charity_score_notify:";
+
+    /**
+     * 钱包余额不足
+     */
+    public static final String BALANCE_NOT_ENOUGH_TOPIC = "wallet:event:run-out";
+
+    /**
+     * 用户钱包从缓存更新到数据库
+     */
+    public static final String WALLET_UPDATE_CACHE_TO_DB_TOPIC = "wallet:event:update_cache_to_db";
+
+    /**
+     * 用户注册事件
+     */
+    public static final String USER_REGISTER_TOPIC = "user:event:register";
 }
