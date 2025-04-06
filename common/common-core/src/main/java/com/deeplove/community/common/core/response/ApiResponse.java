@@ -46,6 +46,10 @@ public enum ApiResponse {
     FOUNDATION_DELETE_FAILED(HttpStatus.OK, "0F0003", "删除爱心基金文章失败"),
     FOUNDATION_NOT_FOUND(HttpStatus.OK, "0F0004", "爱心基金文章不存在"),
 
+    /**
+     * charityScore Service
+     */
+    CHANGE_CHARITY_FAILED(HttpStatus.OK, "070003", "爱心积分余额不足"),
 
 	/**
 	 * Authentic Service start
