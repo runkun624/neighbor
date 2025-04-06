@@ -63,7 +63,7 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 	public R<PageResult<WorkerSkillDetailVo>> getWorkerSkillsList(Integer page , Integer size,Long workerId) {
 		// 1. 参数校验
 		if (workerId == null) {
-			return R.fail("workerId不能为空");
+			workerId = UserContextUtils.getCurrentUserId();
 		}
 		// 处理分页参数
 		int currentPage = (page == null || page < 1) ? 1 : page;
@@ -100,16 +100,28 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 		} else {
 			scheduleMap = Collections.emptyMap();
 		}
-
 		// 5. 组装VO对象
-		List<WorkerSkillDetailVo> voList = detailPage.getRecords().stream()
+		List<WorkerSkillDetailVo> voList = convertToWorkerSkillDetailVoList(detailPage.getRecords(), scheduleMap);
+		// 6. 构建分页结果
+		PageResult<WorkerSkillDetailVo> result = new PageResult<>();
+		result.setTotal(detailPage.getTotal());
+		result.setRecords(voList);
+		return R.ok(result);
+	}
+
+	private List<WorkerSkillDetailVo> convertToWorkerSkillDetailVoList(
+			List<WorkerSkillDetail> details,
+			Map<Long, List<WorkerSkillSchedule>> scheduleMap) {
+		return details.stream()
 				.map(detail -> {
 					WorkerSkillDetailVo vo = new WorkerSkillDetailVo();
 					vo.setSkillId(detail.getId());
 					vo.setTagId(detail.getTagId());
 					vo.setTagName(detail.getTagName());
-					// 转换WorkerSkillSchedule -> WorkSchedule
-					List<WorkSchedule> schedules = scheduleMap.getOrDefault(detail.getId(), Collections.emptyList())
+
+					// 转换排班信息
+					List<WorkSchedule> schedules = scheduleMap
+							.getOrDefault(detail.getId(), Collections.emptyList())
 							.stream()
 							.map(schedule -> {
 								WorkSchedule ws = new WorkSchedule();
@@ -124,13 +136,6 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 					return vo;
 				})
 				.collect(Collectors.toList());
-
-		// 6. 构建分页结果
-		PageResult<WorkerSkillDetailVo> result = new PageResult<>();
-		result.setTotal(detailPage.getTotal());
-		result.setRecords(voList);
-
-		return R.ok(result);
 	}
 
 	@Transactional(rollbackFor = Exception.class)
@@ -270,13 +275,6 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 		}
 	}
 
-	private WorkSchedule convertToWorkSchedule(WorkerSkillSchedule schedule) {
-		WorkSchedule ws = new WorkSchedule();
-		ws.setDayOfWork(schedule.getDayOfWork());
-		ws.setWorkStartTime(schedule.getWorkStartTime());
-		ws.setWorkEndTime(schedule.getWorkEndTime());
-		return ws;
-	}
 	private void updateRedisCache(List<SkillTag> dbTags, List<TagVo> tagList) {
 		try {
 			// 删除旧缓存（可选）

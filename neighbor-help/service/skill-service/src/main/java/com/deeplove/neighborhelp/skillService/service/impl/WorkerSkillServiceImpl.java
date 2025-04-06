@@ -9,10 +9,12 @@ import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillSchedule;
 import com.deeplove.neighborhelp.skillService.domain.query.ScheduleKey;
 import com.deeplove.neighborhelp.skillService.domain.query.SkillClassificationResult;
 import com.deeplove.neighborhelp.skillService.domain.query.WorkSchedule;
+import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
 import com.deeplove.neighborhelp.skillService.mapper.WorkerSkillDetailMapper;
 import com.deeplove.neighborhelp.skillService.mapper.WorkerSkillScheduleMapper;
 import com.deeplove.neighborhelp.skillService.service.IWorkerSkillScheduleService;
 import com.deeplove.neighborhelp.skillService.service.IWorkerSkillService;
+import com.deeplove.neighborhelp.skillService.util.UserContextUtils;
 import com.ruoyi.common.core.domain.R;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,14 +44,30 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 
 	private final WorkerSkillDetailMapper workerSkillMapper;
 	private final WorkerSkillScheduleMapper workerSkillScheduleMapper;
+	private final WorkerSkillDetailMapper workerSkillDetailMapper;
 
 	@Override
-	public R<WorkerSkillDetail> getSkillsByUserId(Long userId) {
-		//TODO 根据id查询技能详情的非分页版本
-		LambdaQueryWrapper<WorkerSkillDetail> wrapper = new LambdaQueryWrapper<>();
-		wrapper.eq(WorkerSkillDetail::getWorkerId, userId);
-		WorkerSkillDetail detail = workerSkillMapper.selectOne(wrapper);
-		return detail != null ? R.ok(detail) : R.fail("用户技能未找到");
+	public R<List<WorkerSkillSimpleVo>> getSkillsByUserId(Long userId) {
+		// 参数校验
+		if (userId == null) {
+			userId = UserContextUtils.getCurrentUserId();
+		}
+		// 仅查询 tagName
+		LambdaQueryWrapper<WorkerSkillDetail> queryWrapper = new LambdaQueryWrapper<>();
+		queryWrapper.eq(WorkerSkillDetail::getWorkerId, userId)
+				.select(WorkerSkillDetail::getTagName);
+		List<WorkerSkillDetail> detailList = workerSkillDetailMapper.selectList(queryWrapper);
+
+		// 转换为仅含 name 的 VO
+		List<WorkerSkillSimpleVo> voList = detailList.stream()
+				.map(detail -> {
+					WorkerSkillSimpleVo vo = new WorkerSkillSimpleVo();
+					vo.setTagName(detail.getTagName());
+					return vo;
+				})
+				.collect(Collectors.toList());
+
+		return R.ok(voList);
 	}
 
 	@Override

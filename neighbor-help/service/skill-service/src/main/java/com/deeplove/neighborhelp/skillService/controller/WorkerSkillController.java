@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.skillService.controller;
 
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
 import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillDetail;
+import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
 import com.deeplove.neighborhelp.skillService.service.IWorkerSkillService;
 import com.ruoyi.common.core.domain.R;
@@ -25,7 +26,7 @@ public class WorkerSkillController implements RemoteSkillService {
 	private IWorkerSkillService workerSkillService;
 
 	@GetMapping("/skills/userid")
-	public R<WorkerSkillDetail> getSkillsByUserId(@RequestParam Long userId) {
+	public R<List<WorkerSkillSimpleVo>> getSkillsByUserId(@RequestParam Long userId) {
 		return workerSkillService.getSkillsByUserId(userId);
 	}
 
