@@ -9,9 +9,13 @@ import com.deeplove.neighborhelp.userService.application.UserApplication;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.community.common.core.response.ApiResponse;
+import com.deeplove.neighborhelp.userService.interfaces.vo.VerifyVolunteerVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.core.domain.R;
+
+import java.util.List;
+import java.util.Map;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -25,7 +29,7 @@ public class UserController implements IUserController {
     private CheckVerifyService checkVerifyService;
 
     @Override
-    public R getUserPublicProfile(long userId) {
+    public R<UserProfileVo> getUserPublicProfile(long userId) {
         UserProfileVo userProfileVo = userApplication.getUserPublicProfile(userId);
         if (userProfileVo == null) {
             return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
@@ -34,7 +38,7 @@ public class UserController implements IUserController {
     }
 
     @Override
-    public R getUserSelfProfile() {
+    public R<User> getUserSelfProfile() {
         //用户未登录或者token过期都会报错
         if(!StpUtil.isLogin()){
             return R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
@@ -47,33 +51,33 @@ public class UserController implements IUserController {
     }
 
     @Override
-    public R updateUserInfo(UserProfileEditDto userProfileEditDto) {
+    public R<Object> updateUserInfo(UserProfileEditDto userProfileEditDto) {
         return handleUpdate(userApplication::updateUserCompleteProfile, userProfileEditDto);
     }
 
     @Override
-    public R updatePhone(UserPhoneEditDto userPhoneEditDto) {
+    public R<Object> updatePhone(UserPhoneEditDto userPhoneEditDto) {
         return handleUpdate(userApplication::updateUserProfile, userPhoneEditDto);
     }
 
     @Override
-    public R updateVerify(UserRealProfileEditDto userRealProfileEditDto) {
+    public R<Object> updateVerify(UserRealProfileEditDto userRealProfileEditDto) {
         return handleUpdate(userApplication::updateUserProfile, userRealProfileEditDto);
     }
 
     @Override
-    public R verifyVolunteer(VerifyVolunteerDto verifyVolunteerDto) {
+    public R<VerifyVolunteerVo> verifyVolunteer(List<MultipartFile> pictures) {
         //用户未登录或者token无效
         if(!StpUtil.isLogin()){
             R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
         }
         Long userId=(Long) StpUtil.getLoginIdAsLong();
-        userApplication.verifyVolunteer(userId,verifyVolunteerDto);
-        return R.ok();
+        VerifyVolunteerVo verifyVolunteerVo=userApplication.VerifyVolunteer(userId,pictures);
+        return R.ok(verifyVolunteerVo);
     }
 
     @Override
-    public R updateAvatar(MultipartFile file) {
+    public R<Object> updateAvatar(MultipartFile file) {
         //用户未登录或者token无效
         if(!StpUtil.isLogin()){
             R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
@@ -93,7 +97,7 @@ public class UserController implements IUserController {
 
 
     @Override
-    public R deleteUser(String verifyResult) {
+    public R<Object> deleteUser(String verifyResult) {
         //用户未登录或者token无效
         if(!StpUtil.isLogin()){
             R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
@@ -110,7 +114,7 @@ public class UserController implements IUserController {
     }
 
     @Override
-    public R checkVerified() {
+    public R<String> checkVerified() {
         if(!StpUtil.isLogin()){
             R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
         }
@@ -123,6 +127,11 @@ public class UserController implements IUserController {
             return R.ok("false");
         }
         return R.ok("true");
+    }
+
+    @Override
+    public R<Map<String, List<UserProfileVo>>> getNearbyUser(int level, String centGeoHash) {
+        return null;
     }
 
     /**

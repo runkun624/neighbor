@@ -1,34 +1,37 @@
 package com.deeplove.neighborhelp.userService.interfaces.IController;
 
-import com.deeplove.neighborhelp.userService.interfaces.dto.FacialVerifyDto;
+import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserRealProfileEditDto;
-import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
+import com.deeplove.neighborhelp.userService.interfaces.vo.VerifyVolunteerVo;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 用户模块接口
  *
  * @author wenyuhang
  */
+
 public interface IUserController {
 
     String PUBLIC_API_PREFIX = "/user";
 
     /**
-     * 根据id获取用户介绍信息，隐藏敏感资料，用于普通用户查看其它用户时展示其基本资料
+     * 普通用户查看其它用户的基本资料
      *
      * @param userId Long
      * @return UserBasicVo
      */
     @GetMapping(PUBLIC_API_PREFIX + "/profile/{userId}")
-    R getUserPublicProfile(@PathVariable long userId);
+    R<UserProfileVo> getUserPublicProfile(@PathVariable long userId);
 
     /**
      * 获取用户自己的资料
@@ -36,7 +39,7 @@ public interface IUserController {
      * @return UserBasicVo
      */
     @GetMapping(PUBLIC_API_PREFIX + "/profile")
-    R getUserSelfProfile();
+    R<User> getUserSelfProfile();
 
     /**
      * 修改用户资料
@@ -45,7 +48,7 @@ public interface IUserController {
      * @return R
      */
     @PutMapping(value=PUBLIC_API_PREFIX + "/profile",consumes = "application/json")
-    R updateUserInfo(@RequestBody UserProfileEditDto userProfileEditDto);
+    R<Object> updateUserInfo(@RequestBody UserProfileEditDto userProfileEditDto);
 
     /**
      * 修改用户手机号
@@ -54,7 +57,7 @@ public interface IUserController {
      * @return R
      */
     @PutMapping(PUBLIC_API_PREFIX + "/phone")
-    R updatePhone(@RequestBody UserPhoneEditDto userPhoneEditDto);
+    R<Object> updatePhone(@RequestBody UserPhoneEditDto userPhoneEditDto);
 
     /**
      * 删除用户
@@ -62,7 +65,7 @@ public interface IUserController {
      * @return R
      */
     @DeleteMapping(PUBLIC_API_PREFIX+"/{verifyResult}")
-    R deleteUser(@PathVariable String verifyResult);
+    R<Object> deleteUser(@PathVariable String verifyResult);
 
     @GetMapping(PUBLIC_API_PREFIX + "/sysinfo/{userId}")
     R<UserSysInfoVo> getSysInfo(@PathVariable Long userId);
@@ -72,7 +75,7 @@ public interface IUserController {
      * @return
      */
     @GetMapping(PUBLIC_API_PREFIX+"verify")
-    R checkVerified();
+    R<String> checkVerified();
 
     /**
      * 修改用户实名信息
@@ -81,21 +84,21 @@ public interface IUserController {
      * @return R
      */
     @PutMapping(PUBLIC_API_PREFIX + "/verify")
-    R updateVerify(@RequestBody UserRealProfileEditDto userRealProfileEditDto);
+    R<Object> updateVerify(@RequestBody UserRealProfileEditDto userRealProfileEditDto);
 
     /**
      * 社工认证
      * @return
      */
     @PutMapping("verify/volunteer")
-    R verifyVolunteer(@RequestBody VerifyVolunteerDto verifyVolunteerDto);
+    R<VerifyVolunteerVo> verifyVolunteer(@RequestPart List<MultipartFile> pictures);
 
     /**
      * 更新头像
      * @return
      */
     @PutMapping(value = PUBLIC_API_PREFIX+"/avatar")
-    R updateAvatar(@RequestPart MultipartFile file);
+    R<Object> updateAvatar(@RequestPart MultipartFile file);
 
 
     /**
@@ -103,5 +106,19 @@ public interface IUserController {
      * @param UserIds
      * @return
      */
+    @GetMapping("/tobedefine1")
     List<UserSysInfoVo> getUserListByIds(List<Long> UserIds);
+
+    /**
+     * 根据输入获取附近的用户
+     * 匹配逻辑参考 com.deeplove.neighborhelp.orderservice.service.impl.OrderServiceImpl#getNearbyOrderList(java.lang.String, int)
+     * 经纬度转geohash方法参考 com.deeplove.neighborhelp.orderservice.service.impl.OrderServiceImpl#getLatlon(com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto)
+     * 将获取到的用户根据geohash值分组返回，参考实现 stream.collect(Collectors.groupby
+     *
+     * @param level 范围级别
+     * @param centGeoHash geohash
+     * @return 附近用户列表, map 的key为 geohash, value为 geohash相相同的用户列表
+     */
+    @GetMapping("/tobedefine")
+    R<Map<String, List<UserProfileVo>>> getNearbyUser(@RequestParam("level") int level, @RequestParam String centGeoHash);
 }

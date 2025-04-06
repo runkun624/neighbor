@@ -8,6 +8,10 @@ import com.deeplove.community.common.core.response.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.core.domain.R;
+
+/**
+ * 短信服务
+ */
 @RestController
 public class PhoneController implements IPhoneController {
 
@@ -15,12 +19,11 @@ public class PhoneController implements IPhoneController {
     private PhoneVerifyService phoneVerifyService;
 
     @Override
-    public R<String> getPhoneCode(String phone) {
-        String code = phoneVerifyService.sendPhoneCode(phone);
-        if (code == null) {
+    public R<Object> getPhoneCode(String phone) {
+        if (phoneVerifyService.sendPhoneCode(phone)==false) {
             return R.fail(ApiResponse.PHONE_VERIFY_LIMITED.getCode(),ApiResponse.PHONE_VERIFY_LIMITED.getMsg());
         }
-        return R.ok(code);
+        return R.ok();
     }
 
     @Override

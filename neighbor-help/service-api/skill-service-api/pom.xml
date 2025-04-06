@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.deeplove.neighborhelp</groupId>
-        <artifactId>neighbor-help</artifactId>
+        <artifactId>service-api</artifactId>
         <version>1.0-SNAPSHOT</version>
     </parent>
 

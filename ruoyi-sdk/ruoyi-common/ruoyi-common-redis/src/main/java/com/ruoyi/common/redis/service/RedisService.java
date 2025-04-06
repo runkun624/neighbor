@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+
+import com.alibaba.fastjson2.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.BoundSetOperations;
 import org.springframework.data.redis.core.HashOperations;
@@ -106,6 +108,30 @@ public class RedisService
     {
         ValueOperations<String, T> operation = redisTemplate.opsForValue();
         return operation.get(key);
+    }
+
+    /**
+     * 获取缓存对象，尝试转成目标对象
+     *
+     * @param key 缓存键值
+     * @return 缓存键值对应的数据
+     * @return 目标对象
+     * @param <T> 对象类型
+     */
+    public <T> T getCacheObject(final String key, Class<T> clazz)
+    {
+        ValueOperations<String, T> operation = redisTemplate.opsForValue();
+        T obj = operation.get(key);
+        if (obj == null) {
+            return null;
+        }
+        if (clazz.isInstance(obj)) {
+            return clazz.cast(obj);
+        }
+        if (JSONObject.class.isInstance(obj)) {
+            return ((JSONObject) operation.get(key)).toJavaObject(clazz);
+        }
+        return obj;
     }
 
     /**
@@ -264,5 +290,27 @@ public class RedisService
     public Collection<String> keys(final String pattern)
     {
         return redisTemplate.keys(pattern);
+    }
+
+    /**
+     * 带前缀添加，提高前缀查询的效率
+     *
+     * @param prefix 前缀
+     * @param suffix 后缀
+     * @param value 值
+     */
+    public void addWithPrefix(String prefix, String suffix, Object value) {
+        redisTemplate.opsForHash().put(prefix, suffix, value);
+    }
+
+    /**
+     * 前缀查询
+     *
+     * @param prefix 前缀
+     * @return 匹配的列表
+     * @param <T>
+     */
+    public <T> List<T> getValuesByPrefix(String prefix) {
+        return redisTemplate.opsForHash().values(prefix);
     }
 }

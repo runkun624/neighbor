@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.userService.infrastructure.redis;
 
+import com.baomidou.dynamic.datasource.annotation.DS;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.domain.constant.RedisKeyConstants;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +8,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -79,6 +82,8 @@ public class UserRedis {
         HashOperations<String, Object, Object> hashOps = redisTemplate.opsForHash();
         return hashOps.entries(profileKey);
     }
+    @DS("ruoyi")
+    @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
     public void updateUserRole(Long userId,String roleKey){
         String sysInfoKey = RedisKeyConstants.SYS_USER_PROFILE +userId;
         HashOperations<String, Object, Object> hashOps = redisTemplate.opsForHash();
