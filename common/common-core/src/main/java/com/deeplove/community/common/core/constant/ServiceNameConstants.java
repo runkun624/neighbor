@@ -27,6 +27,11 @@ public class ServiceNameConstants {
     public static final String CREDIT_SCORE_SERVICE = "credit-score-service";
 
     /**
+     * 技能管理服务
+     */
+    public static final String SKILL_SERVICE = "skill-service";
+
+    /**
      * 评价服务serviceid
      */
     public static final String COMMENT_SERVICE = "comment-service";
