@@ -14,11 +14,11 @@ import java.util.List;
  * @date 2025/3/29 下午4:04
  * @Version 1.0
  */
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
-public class ActivityListVo {
-	private Integer total;
-	private String role;
-	private List<ActivityBrief> list;
-}
+//@Data
+//@AllArgsConstructor
+//@NoArgsConstructor
+//public class ActivityListVo {
+//	private Integer total;
+//	private String role;
+//	private List<ActivityBrief> list;
+//}

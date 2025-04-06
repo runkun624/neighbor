@@ -28,6 +28,7 @@ public interface ActivityMapper extends BaseMapper<Activity> {
 			@Param("offset") int offset,
 			@Param("pageSize") int pageSize
 	);
+
 	// Tab=1: 查询当前用户参与的活动（关联活动表和参与表）
 	List<ActivityBrief> selectMyActivities(
 			@Param("status") String status,
@@ -35,6 +36,7 @@ public interface ActivityMapper extends BaseMapper<Activity> {
 			@Param("offset") int offset,
 			@Param("pageSize") int pageSize
 	);
+
 	// Tab=2: 查询当前用户发布的活动
 	List<ActivityBrief> selectCreateActivities(
 			@Param("status") String status,
@@ -42,5 +44,11 @@ public interface ActivityMapper extends BaseMapper<Activity> {
 			@Param("offset") int offset,
 			@Param("pageSize") int pageSize
 	);
-	int selectActivityCount(Integer tab, String status, String villageCode, Long userId);
+
+	int selectActivityCount(
+			@Param("tab") Integer tab,
+			@Param("status") String status,
+			@Param("villageCode") String villageCode,
+			@Param("userId") Long userId
+	);
 }

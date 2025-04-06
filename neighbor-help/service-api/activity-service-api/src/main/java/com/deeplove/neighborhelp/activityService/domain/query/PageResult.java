@@ -2,6 +2,9 @@ package com.deeplove.neighborhelp.activityService.domain.query;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
 
 /**
  * @author 邹璞
@@ -12,9 +15,11 @@ import lombok.Data;
  */
 @Data
 @AllArgsConstructor
+@NoArgsConstructor
 public class PageResult<T> {
 	private Integer total;     // 总记录数
 	private Integer page;      // 当前页码
 	private Integer pageSize;  // 每页大小
-	private T data;           // 分页数据
+	private String role;
+	private List<T> data;           // 分页数据
 }

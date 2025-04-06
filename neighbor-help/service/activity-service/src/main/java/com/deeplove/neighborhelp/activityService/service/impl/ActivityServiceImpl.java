@@ -277,7 +277,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	}
 
 	@Override
-	public PageResult<ActivityListVo> getActivityList(Integer tab, String status, String villageCode,
+	public PageResult<ActivityBrief> getActivityList(Integer tab, String status, String villageCode,
 	                                                  Integer page, Integer pageSize) throws Exception {
 		long userId = userContextService.getCurrentUserId();
 		String userRole = userContextService.getCurrentUserRole(userId);
@@ -285,23 +285,26 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		if (tab != null && (tab < 0 || tab > 2)) {
 			throw new Exception("无效的标签类型");
 		}
+		// 处理分页参数
+		int currentPage = (page == null || page < 1) ? 1 : page;
+		int currentPageSize = (pageSize == null || pageSize < 1 || pageSize > 100) ? 50 : pageSize;
 		// 3. 分页参数计算
-		int offset = (page - 1) * pageSize;
+		int offset = (currentPage - 1) * currentPageSize;
 		List<ActivityBrief> activityBriefList = new ArrayList<>();
-		if (tab == 0) {
+		if (Integer.valueOf(0).equals(tab)) {
 			// 活动广场
 			activityBriefList = activityMapper.selectSquareActivities(
-					status, villageCode, userId, offset, pageSize
+					status, villageCode, userId, offset, currentPageSize
 			);
-		} else if (tab == 1) {
+		} else if (Integer.valueOf(1).equals(tab)) {
 			// 我的活动
 			activityBriefList = activityMapper.selectMyActivities(
-					status, userId, offset, pageSize
+					status, userId, offset, currentPageSize
 			);
-		} else if (tab == 2) {
+		} else if (Integer.valueOf(2).equals(tab)) {
 			// 社区账号创建的活动
 			activityBriefList = activityMapper.selectCreateActivities(
-					status, userId, offset, pageSize
+					status, userId, offset, currentPageSize
 			);
 		} else {
 			throw new IllegalArgumentException("无效的标签类型");

@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.activityService.interfaces.IController;
 
 import com.deeplove.neighborhelp.activityService.domain.dto.ActivityDto;
 import com.deeplove.neighborhelp.activityService.domain.dto.ReportDto;
+import com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief;
 import com.deeplove.neighborhelp.activityService.domain.query.PageResult;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityListVo;
@@ -100,7 +101,7 @@ public interface IActivityController {
 	 * @return
 	 */
 	@GetMapping()
-	R<PageResult<ActivityListVo>> getActivityList(
+	R<PageResult<ActivityBrief>> getActivityList(
 			@RequestParam Integer tab,
 			@RequestParam String status,
 			@RequestParam String villageCode,
