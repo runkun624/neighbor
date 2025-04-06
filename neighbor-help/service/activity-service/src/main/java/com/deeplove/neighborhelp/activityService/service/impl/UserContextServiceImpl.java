@@ -5,13 +5,11 @@ import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
 import com.deeplove.neighborhelp.activityService.interfaces.feignClient.UserClient;
 import com.deeplove.neighborhelp.activityService.service.UserContextService;
 import com.ruoyi.common.core.domain.R;
-import com.ruoyi.system.api.interfaces.feign.SysUserClient;
 import com.ruoyi.system.api.model.LoginUser;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
-import java.util.Set;
 
 /**
  * @author 邹璞
@@ -21,9 +19,9 @@ import java.util.Set;
  * @Version 1.0
  */
 @Service
+@RequiredArgsConstructor
 public class UserContextServiceImpl implements UserContextService {
-	@Autowired
-	private UserClient sysUserClient;
+	private final UserClient sysUserClient;
 	@Override
 	public Long getCurrentUserId() {
 		//TODO 测试时按情况可固定userid

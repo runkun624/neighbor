@@ -33,6 +33,7 @@ import com.deeplove.neighborhelp.activityService.service.UserContextService;
 import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
 import com.ruoyi.common.core.utils.bean.BeanUtils;
 import jakarta.annotation.Nullable;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -56,15 +57,12 @@ import java.util.stream.IntStream;
  */
 
 @Service
+@RequiredArgsConstructor
 public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> implements IActivityService {
-	@Autowired
-	private ActivityReportMapper activityReportMapper;
-	@Autowired
-	private ActivityUserMapper activityUserMapper;
-	@Autowired
-	private ActivityMapper activityMapper;
-	@Autowired
-	private UserContextService userContextService;
+	private final ActivityReportMapper activityReportMapper;
+	private final ActivityUserMapper activityUserMapper;
+	private final ActivityMapper activityMapper;
+	private final UserContextService userContextService;
 
 	@Override
 	public ActivityDetailVo getActivityDetail(Long activityId) {
