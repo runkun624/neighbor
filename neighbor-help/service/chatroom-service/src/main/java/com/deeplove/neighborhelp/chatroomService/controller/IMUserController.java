@@ -23,7 +23,7 @@ public class IMUserController {
      * @param userId 用户id
      */
     @GetMapping("/getUerSig")
-    public R getUerSig(String userId) {
+    public R<String> getUerSig(String userId) {
 
         return R.ok(imSigService.generateUserSig(userId));
     }
