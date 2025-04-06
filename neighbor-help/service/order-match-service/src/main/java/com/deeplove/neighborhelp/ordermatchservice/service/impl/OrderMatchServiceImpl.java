@@ -5,7 +5,7 @@ import com.deeplove.community.common.core.exceptionhandle.exceptions.OrderOperat
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.community.common.core.type.Gender;
 import com.deeplove.community.common.core.utils.NumberParseUtils;
-import com.deeplove.neighborhelp.commentservice.RemoteCommentService;
+import com.deeplove.neighborhelp.comment.service.api.RemoteCommentService;
 import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.MatchWorkerInput;
 import com.deeplove.neighborhelp.ordermatchservice.service.IOrderMatchService;
@@ -102,7 +102,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
                 .age(String.valueOf(user.getAge()))
                 .avatar(user.getAvatar())
                 .distance(getDistance(user.getAddresses()))
-                .comment(commentService.getFinalScoreByUserId(user.getUserId()).getData())
+                .comment(commentService.getCommentScoreByUserId(user.getUserId()).getData().getFinalScore())
                 .skills(getSkills(user.getUserId()))
                 .build();
     }
@@ -187,7 +187,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         if (age < orderDetail.getPreferMinAge() || age > orderDetail.getPreferMaxAge()) {
             return false;
         }
-        BigDecimal socre = commentService.getFinalScoreByUserId(user.getUserId()).getData();
+        BigDecimal socre = commentService.getCommentScoreByUserId(user.getUserId()).getData().getFinalScore();
 
         if (socre == null || socre.intValue() < orderDetail.getPreferMinRate()) {
             return false;
