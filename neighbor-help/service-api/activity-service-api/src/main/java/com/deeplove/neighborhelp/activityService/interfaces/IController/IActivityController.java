@@ -100,13 +100,12 @@ public interface IActivityController {
 	 * @param villageCode
 	 * @return
 	 */
-	//TODO 和前端商量后需要修改获取活动列表的接口逻辑
 	@GetMapping()
 	R<PageResult<ActivityBrief>> getActivityList(
-			@RequestParam String tab,
-			@RequestParam String status,
-			@RequestParam String villageCode,
-			@RequestParam(defaultValue = "1") Integer page,
-			@RequestParam(defaultValue = "100") Integer pageSize
+			@RequestParam("tab") String tab,
+			@RequestParam("status") String status,
+			@RequestParam("villageCode") String villageCode,
+			@RequestParam(defaultValue = "1",value="page") Integer page,
+			@RequestParam(defaultValue = "100",value="pageSize") Integer pageSize
 			) throws Exception;
 }

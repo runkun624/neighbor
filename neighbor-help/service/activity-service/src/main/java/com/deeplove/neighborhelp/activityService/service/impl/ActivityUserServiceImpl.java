@@ -2,14 +2,17 @@ package com.deeplove.neighborhelp.activityService.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.activityService.enums.SuggestionResultEnum;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRegistration;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
+import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
 import com.deeplove.neighborhelp.activityService.service.IActivityUserService;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
 import com.deeplove.neighborhelp.activityService.service.UserContextService;
+import com.ruoyi.common.core.domain.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
@@ -27,7 +30,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 	private UserContextService userContextService;
 
 	@Override
-	public boolean signUpActivity(Long activityId) {
+	public R<Boolean> signUpActivity(Long activityId) {
 		ActivityUser activityUser = new ActivityUser();
 		long userId=userContextService.getCurrentUserId();
 		// 1. 校验是否已报名
@@ -35,8 +38,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 				.eq(ActivityUser::getActivityId, activityId)
 				.eq(ActivityUser::getUserId, userId));
 		if (count > 0) {
-			//返回操作失败
-			return false;
+			throw new ActivityOperateFailException(ApiResponse.REGISTER_ACTIVITY_FAILED);
 		}
 		// 获取用户身份
 		String userRole = userContextService.getCurrentUserRole(userId);
@@ -48,29 +50,37 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 		activityUser.setCreateTime(LocalDateTime.now());
 		activityUser.setUpdateTime(LocalDateTime.now());
 		// 4. 插入数据库
-		return baseMapper.insert(activityUser) > 0;
+		boolean success = baseMapper.insert(activityUser) > 0;
+		if (!success) {
+			throw new ActivityOperateFailException(ApiResponse.REGISTER_ACTIVITY_FAILED);
+		}
+		return R.ok(true);
 	}
 
 	@Override
-	public boolean cancelRegistrationForActivity(Long activityId) {
+	public R<Boolean> cancelRegistrationForActivity(Long activityId) {
 		long userId=userContextService.getCurrentUserId();
 		// 1. 检查是否存在报名记录
 		ActivityUser record = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
 				.eq(ActivityUser::getUserId, userId));
 		if (record == null) {
-			return false; // 未找到报名记录
+			throw new ActivityOperateFailException(ApiResponse.NO_REGISTERATION);
 		}
 		// 2. 执行删除操作
 		int deleteCount = baseMapper.delete(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
 				.eq(ActivityUser::getUserId, userId));
 		// 3. 返回操作结果
-		return deleteCount > 0;
+		boolean success = deleteCount > 0;
+		if (!success) {
+			throw new ActivityOperateFailException(ApiResponse.REGISTER_ACTIVITY_FAILED);
+		}
+		return R.ok(true);
 	}
 
 	@Override
-	public UserRegistration signInByQRCode(Long activityId) {
+	public R<UserRegistration> signInByQRCode(Long activityId) {
 		long userId=userContextService.getCurrentUserId();
 		// 1. 查询用户活动记录
 		ActivityUser record = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
@@ -78,10 +88,10 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 				.eq(ActivityUser::getUserId, userId));
 		// 2. 状态校验
 		if (record == null) {
-			return UserRegistration.NO_REGISTRATION; // 未报名错误码
+			throw new ActivityOperateFailException(ApiResponse.NO_REGISTERATION);
 		}
 		if (UserPartStatus.CHECKED_IN.getValue().equals(record.getUserStatus())) {
-			return UserRegistration.DUPLICATE_CHECK; // 重复签到错误码
+			throw new ActivityOperateFailException(ApiResponse.DUPLICATE_CKECK);
 		}
 		// 3. 更新签到状态
 		boolean success = update(Wrappers.<ActivityUser>lambdaUpdate()
@@ -90,7 +100,10 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 				.set(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN.getValue())
 				.set(ActivityUser::getUpdateTime, LocalDateTime.now()));
 
-		return success ? UserRegistration.CHECK_SUCCESS : UserRegistration.CHECK_FAILED; // 返回操作结果
+		if (!success) {
+			throw new ActivityOperateFailException(ApiResponse.CKECK_FAILED);
+		}
+		return R.ok(UserRegistration.CHECK_SUCCESS);
 	}
 
 	@Override

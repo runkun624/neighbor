@@ -18,7 +18,7 @@ import java.time.LocalTime;
 public class WorkSchedule {
 	@NotNull(message = "工作日不能为空")
 	private String dayOfWork;
-
+    //TODO 和前端商量后这里可能需要传null值
 	@JsonFormat(pattern = "HH:mm",timezone = "GMT+8")
 	@NotNull(message = "开始时间不能为空")
 	private LocalTime workStartTime;
