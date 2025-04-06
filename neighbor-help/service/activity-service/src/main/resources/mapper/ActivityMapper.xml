@@ -100,32 +100,51 @@
         a.status,
         COUNT(DISTINCT au_all.user_id) AS registerAmount,
         CASE
-        WHEN #{tab} = 0 THEN (SELECT COUNT(*) FROM activity_user WHERE activity_id = a.id AND user_id = #{userId})
-        ELSE 1
+        WHEN #{type} = 'all' THEN 0
+        ELSE (SELECT COUNT(*) FROM activity_user WHERE activity_id = a.id AND user_id = #{userId})
         END AS signed,
-        <!-- 新增总数字段 -->
         COUNT(*) OVER() AS total
         FROM activity a
         LEFT JOIN activity_user au_all ON a.id = au_all.activity_id
-        <if test="tab == 1">
+        <if test="!isCommunityAccount and type != 'all'">
             INNER JOIN activity_user au_user ON a.id = au_user.activity_id AND au_user.user_id = #{userId}
         </if>
         WHERE 1=1
         <choose>
-            <!-- 动态条件与原有逻辑保持一致 -->
-            <when test="tab == 0">
-                AND a.status = #{status}
-                AND a.village_code = #{villageCode}
-            </when>
-            <when test="tab == 1">
-                AND a.status = #{status}
-            </when>
-            <when test="tab == 2">
+            <!-- 社区账号 -->
+            <when test="isCommunityAccount">
                 AND a.created_userid = #{userId}
-                <if test="status != null">
+                <if test="status != null and status != 'my'">
                     AND a.status = #{status}
                 </if>
+                <if test="status == 'my'">
+                    AND a.status IN ('published', 'started', 'ended')
+                </if>
             </when>
+
+            <!-- 非社区账号 -->
+            <otherwise>
+                <choose>
+                    <when test="type == 'all'">
+                        AND a.village_code = #{villageCode}
+                        <if test="status != null and status != 'my'">
+                            AND a.status = #{status}
+                        </if>
+                    </when>
+                    <otherwise>
+                        AND EXISTS (
+                        SELECT 1 FROM activity_user au
+                        WHERE au.activity_id = a.id AND au.user_id = #{userId}
+                        )
+                        <if test="status != null and status != 'my'">
+                            AND a.status = #{status}
+                        </if>
+                        <if test="status == 'my'">
+                            AND a.status IN ('published', 'started', 'ended')
+                        </if>
+                    </otherwise>
+                </choose>
+            </otherwise>
         </choose>
         GROUP BY a.id
         ORDER BY a.start_time DESC

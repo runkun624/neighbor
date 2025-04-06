@@ -103,7 +103,7 @@ public interface IActivityController {
 	//TODO 和前端商量后需要修改获取活动列表的接口逻辑
 	@GetMapping()
 	R<PageResult<ActivityBrief>> getActivityList(
-			@RequestParam Integer tab,
+			@RequestParam String tab,
 			@RequestParam String status,
 			@RequestParam String villageCode,
 			@RequestParam(defaultValue = "1") Integer page,

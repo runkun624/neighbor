@@ -35,6 +35,7 @@ import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
 import com.ruoyi.common.core.utils.bean.BeanUtils;
 import jakarta.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
+import org.apache.catalina.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -42,6 +43,7 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -280,52 +282,34 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	}
 
 	@Override
-	public PageResult<ActivityBrief> getActivityList(Integer tab, String status, String villageCode,
+	public PageResult<ActivityBrief> getActivityList(String tab, String status, String villageCode,
 	                                                  Integer page, Integer pageSize) throws Exception {
 		long userId = userContextService.getCurrentUserId();
 		String userRole = userContextService.getCurrentUserRole(userId);
-		// 2. 参数有效性校验
-		if (tab != null && (tab < 0 || tab > 2)) {
-			throw new Exception("无效的标签类型");
+		boolean isVillageAccount = UserRoleEnum.VILLAGE.getValue().equals(userRole);
+		// 参数校验
+//		if (status != null && !List.of("published", "started", "ended", "my").contains(status)) {
+//			throw new IllegalArgumentException("非法的状态参数");
+//		}
+		if (status != null && Arrays.stream(ActivityStatusEnum.values())
+				.noneMatch(s -> s.getValue().equalsIgnoreCase(status))) {
+			throw new IllegalArgumentException("非法的状态参数: " + status);
 		}
 		// 处理分页参数
 		int currentPage = (page == null || page < 1) ? 1 : page;
 		int currentPageSize = (pageSize == null || pageSize < 1 || pageSize > 100) ? 50 : pageSize;
-		// 3. 分页参数计算
 		int offset = (currentPage - 1) * currentPageSize;
 		List<ActivityBrief> activityBriefList = activityMapper.selectCombinedActivities(
-				tab, status, villageCode, userId, offset, currentPageSize
+				isVillageAccount,
+				tab,
+				status,
+				villageCode,
+				userId,
+				offset,
+				currentPageSize
 		);
-		// 从第一条记录获取总数（所有记录total值相同）
 		int total = activityBriefList.isEmpty() ? 0 : activityBriefList.get(0).getTotal();
-		// 构建分页结果时直接使用total
-		return new PageResult<>( total, currentPage, currentPageSize, userRole,activityBriefList);
-//		List<ActivityBrief> activityBriefList = new ArrayList<>();
-//		if (Integer.valueOf(0).equals(tab)) {
-//			// 活动广场
-//			activityBriefList = activityMapper.selectSquareActivities(
-//					status, villageCode, userId, offset, currentPageSize
-//			);
-//		} else if (Integer.valueOf(1).equals(tab)) {
-//			// 我的活动
-//			activityBriefList = activityMapper.selectMyActivities(
-//					status, userId, offset, currentPageSize
-//			);
-//		} else if (Integer.valueOf(2).equals(tab)) {
-//			// 社区账号创建的活动
-//			activityBriefList = activityMapper.selectCreateActivities(
-//					status, userId, offset, currentPageSize
-//			);
-//		} else {
-//			throw new IllegalArgumentException("无效的标签类型");
-//		}
-//		// 5. 查询总数（需新增Mapper方法）
-//		int total = activityMapper.selectActivityCount(tab, status, villageCode, userId);
-//		// 6. 构建分页结果
-//		ActivityListVo data = new ActivityListVo(
-//				activityBriefList.size(), userRole, activityBriefList
-//		);
-//		return new PageResult<>(total, page, pageSize, data);
+		return new PageResult<>(total, currentPage, currentPageSize, userRole, activityBriefList);
 	}
 
 	private void calculateRatingRates(Long activityId, CommentVo commentVo) {

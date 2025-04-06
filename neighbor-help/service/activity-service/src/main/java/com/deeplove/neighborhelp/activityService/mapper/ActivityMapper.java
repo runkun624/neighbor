@@ -6,7 +6,6 @@ import com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -53,7 +52,8 @@ public interface ActivityMapper extends BaseMapper<Activity> {
 	);
 
 	List<ActivityBrief> selectCombinedActivities(
-			@Param("tab") Integer tab,
+			@Param("isVillageAccount") boolean isVillageAccount,
+			@Param("tab") String tab,
 			@Param("status") String status,
 			@Param("villageCode") String villageCode,
 			@Param("userId") long userId,

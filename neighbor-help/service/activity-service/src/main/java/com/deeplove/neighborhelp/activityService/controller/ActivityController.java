@@ -80,7 +80,7 @@ public class ActivityController implements IActivityController {
 	}
 
 	@Override
-	public R<PageResult<ActivityBrief>> getActivityList(Integer tab, String status, String villageCode, Integer page,
+	public R<PageResult<ActivityBrief>> getActivityList(String tab, String status, String villageCode, Integer page,
                                                         Integer pageSize) throws Exception {
 
 		return R.ok(activityService.getActivityList(tab, status, villageCode, page, pageSize));
