@@ -13,7 +13,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 @SpringBootApplication
 @EnableDiscoveryClient // 启用服务注册发现
 @MapperScan("com.deeplove.neighborhelp.activityService.mapper") // 指定Mapper接口路径
-@EnableFeignClients // 启用 Feign 客户端
+@EnableFeignClients(basePackages = "com.deeplove.neighborhelp.activityService.interfaces.feignClient") // 启用 Feign 客户端
 @EnableAsync // 启用异步支持
 public class ActivityServiceApplication {
     public static void main(String[] args) {

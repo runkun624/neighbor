@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.activityService.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
+import com.deeplove.neighborhelp.activityService.interfaces.feignClient.UserClient;
 import com.deeplove.neighborhelp.activityService.service.UserContextService;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.system.api.interfaces.feign.SysUserClient;
@@ -22,7 +23,8 @@ import java.util.Set;
 @Service
 public class UserContextServiceImpl implements UserContextService {
 	@Autowired
-	private SysUserClient sysUserClient;
+	//private SysUserClient sysUserClient;
+	private UserClient sysUserClient;
 	@Override
 	public Long getCurrentUserId() {
 		//TODO 测试时按情况可固定userid

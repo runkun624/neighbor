@@ -16,8 +16,20 @@ import java.util.List;
 @FeignClient(contextId = "remoteSkillService", value =ServiceNameConstants.SKILL_SERVICE,
         fallbackFactory = RemoteSkillFallbackFactory.class)
 public interface RemoteSkillService {
+    /**
+     * 根据用户id获取用户技能
+     * @param userId
+     * @return
+     */
     @GetMapping("/skills/userid")
     R<List<WorkerSkillSimpleVo>> getSkillsByUserId(@RequestParam Long userId);
+
+    /**
+     * 为邻工添加技能
+     * @param userId
+     * @param skills
+     * @return
+     */
     @PostMapping("/skills/append")
     R<Boolean> appendSkillById(@RequestParam Long userId, @RequestParam List<SkillCreateDTO> skills);
 }
