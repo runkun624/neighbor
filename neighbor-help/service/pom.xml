@@ -22,7 +22,7 @@
         <module>credit-score-service</module>
         <module>collection-service</module>
         <module>recommend-service</module>
-        <module>pay-service</module>
+        <module>payment-service</module>
         <module>file-service</module>
         <module>foundation-service</module>
     </modules>

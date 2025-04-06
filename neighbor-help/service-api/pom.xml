@@ -26,6 +26,7 @@
         <module>comment-service-api</module>
         <module>file-service-api</module>
         <module>foundation-service-api</module>
+        <module>payment-service-api</module>
     </modules>
 
     <artifactId>service-api</artifactId>
