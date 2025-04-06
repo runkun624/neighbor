@@ -1,4 +1,4 @@
-package com.deeplove.neighborhelp.payService;
+package com.deeplove.neighborhelp.paymentService;
 
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
@@ -14,7 +14,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 //@EnableCustomConfig
 //@EnableRyFeignClients
 @SpringBootApplication
-@MapperScan("com.deeplove.neighborhelp.payService.mapper")
+@MapperScan("com.deeplove.neighborhelp.paymentService.mapper")
 public class PayServiceApplication {
     public static void main(String[] args) {
         SpringApplication.run(PayServiceApplication.class, args);

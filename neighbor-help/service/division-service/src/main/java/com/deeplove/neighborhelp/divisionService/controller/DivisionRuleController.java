@@ -12,6 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 
+/**
+ * 分账规则
+ */
 @RestController
 public class DivisionRuleController implements IDivisionRuleController {
 
