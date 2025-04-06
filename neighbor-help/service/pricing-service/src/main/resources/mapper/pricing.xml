@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.deeplove.neighborhelp.pricingService.mapper.PriceSettingMapper">
+
+    <select id="getAvgPriceByGeohashAndTag" resultType="java.math.BigDecimal">
+        SELECT AVG(o.price)
+        FROM `order` o
+                 JOIN order_tag ot ON o.id = ot.order_id
+        WHERE o.order_status = 6
+          AND o.lat_lon = #{geohash}
+          AND ot.tag_id = #{tagId}
+          AND o.create_time >= DATE_SUB(NOW(), INTERVAL #{days} DAY)
+    </select>
+
+</mapper>
