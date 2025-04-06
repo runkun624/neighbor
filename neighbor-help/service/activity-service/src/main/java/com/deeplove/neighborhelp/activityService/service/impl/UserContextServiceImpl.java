@@ -23,30 +23,27 @@ import java.util.Set;
 @Service
 public class UserContextServiceImpl implements UserContextService {
 	@Autowired
-	//private SysUserClient sysUserClient;
 	private UserClient sysUserClient;
 	@Override
 	public Long getCurrentUserId() {
 		//TODO 测试时按情况可固定userid
-		//return (long) StpUtil.getLoginId();
-		return 4L;
+		return (long) StpUtil.getLoginId();
 	}
 
 	@Override
 	public String getCurrentUserRole(Long userId) {
-		return "user";
-//		R<LoginUser> response = sysUserClient.infoByUserId(userId);
-//		List<String> roles = response.getData().getRoles().stream().toList();
-//		//返回用户权限最高的身份，village>organization>worker>user
-//		if (roles.contains(UserRoleEnum.VILLAGE.getValue())) {
-//			return UserRoleEnum.VILLAGE.getValue();
-//		} else if (roles.contains(UserRoleEnum.ORGANIZATION.getValue())) {
-//			return UserRoleEnum.ORGANIZATION.getValue();
-//		} else if (roles.contains(UserRoleEnum.WORKER.getValue())) {
-//			return UserRoleEnum.WORKER.getValue();
-//		} else if (roles.contains(UserRoleEnum.USER.getValue())) {
-//			return UserRoleEnum.USER.getValue();
-//		}
-//		return "";
+		R<LoginUser> response = sysUserClient.infoByUserId(userId);
+		List<String> roles = response.getData().getRoles().stream().toList();
+		//返回用户权限最高的身份，village>organization>worker>user
+		if (roles.contains(UserRoleEnum.VILLAGE.getValue())) {
+			return UserRoleEnum.VILLAGE.getValue();
+		} else if (roles.contains(UserRoleEnum.ORGANIZATION.getValue())) {
+			return UserRoleEnum.ORGANIZATION.getValue();
+		} else if (roles.contains(UserRoleEnum.WORKER.getValue())) {
+			return UserRoleEnum.WORKER.getValue();
+		} else if (roles.contains(UserRoleEnum.USER.getValue())) {
+			return UserRoleEnum.USER.getValue();
+		}
+		return "";
 	}
 }
