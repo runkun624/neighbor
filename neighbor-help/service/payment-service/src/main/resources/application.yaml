@@ -1,12 +1,14 @@
 # 微信支付配置
 wx:
   pay:
-    app-id: wxbd353a7799a560db  # 小程序appId
-    mch-id: 1712740042         # 商户号
-    mch-key: b0d3e082cd2a18c424dcc4a862bc32ce # API密钥
-    notify-url: https://yourdomain.com/api/wxpay/notify # 支付结果通知地址
-    trade-type: JSAPI          # 交易类型
-    sign-type: MD5             # 签名类型
+    v3:
+      app-id: wxbd353a7799a560db  # 小程序appId
+      mch-id: 1712740042         # 商户号
+      mch-key: b0d3e082cd2a18c424dcc4a862bc32ce # API密钥
+      api-v3-key: your_api_v3_key
+      cert-path: classpath:cert/apiclient_cert.p12
+      notify-url: https://yourdomain.com/api/wxpay/notify # 支付结果通知地址
+      domain: https://api.mch.weixin.qq.com
 
 # 其他Spring配置
 server:
