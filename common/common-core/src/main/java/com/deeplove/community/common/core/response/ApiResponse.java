@@ -49,8 +49,7 @@ public enum ApiResponse {
     /**
      * charityScore Service
      */
-    CHANGE_CHARITY_FAILED(HttpStatus.OK, "070003", "爱心积分余额不足");
-
+    CHANGE_CHARITY_FAILED(HttpStatus.OK, "070003", "爱心积分余额不足"),
 
 	/**
 	 * Authentic Service start
