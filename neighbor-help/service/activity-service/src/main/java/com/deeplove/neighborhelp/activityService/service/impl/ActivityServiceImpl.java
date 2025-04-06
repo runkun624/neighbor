@@ -15,7 +15,7 @@ import com.deeplove.neighborhelp.activityService.domain.query.PageResult;
 import com.deeplove.neighborhelp.activityService.domain.query.PositiveRatingResult;
 import com.deeplove.neighborhelp.activityService.domain.query.ReportItem;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
-import com.deeplove.neighborhelp.activityService.domain.vo.ActivityListVo;
+//import com.deeplove.neighborhelp.activityService.domain.vo.ActivityListVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
@@ -290,32 +290,40 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		int currentPageSize = (pageSize == null || pageSize < 1 || pageSize > 100) ? 50 : pageSize;
 		// 3. 分页参数计算
 		int offset = (currentPage - 1) * currentPageSize;
-		List<ActivityBrief> activityBriefList = new ArrayList<>();
-		if (Integer.valueOf(0).equals(tab)) {
-			// 活动广场
-			activityBriefList = activityMapper.selectSquareActivities(
-					status, villageCode, userId, offset, currentPageSize
-			);
-		} else if (Integer.valueOf(1).equals(tab)) {
-			// 我的活动
-			activityBriefList = activityMapper.selectMyActivities(
-					status, userId, offset, currentPageSize
-			);
-		} else if (Integer.valueOf(2).equals(tab)) {
-			// 社区账号创建的活动
-			activityBriefList = activityMapper.selectCreateActivities(
-					status, userId, offset, currentPageSize
-			);
-		} else {
-			throw new IllegalArgumentException("无效的标签类型");
-		}
-		// 5. 查询总数（需新增Mapper方法）
-		int total = activityMapper.selectActivityCount(tab, status, villageCode, userId);
-		// 6. 构建分页结果
-		ActivityListVo data = new ActivityListVo(
-				activityBriefList.size(), userRole, activityBriefList
+		List<ActivityBrief> activityBriefList = activityMapper.selectCombinedActivities(
+				tab, status, villageCode, userId, offset, currentPageSize
 		);
-		return new PageResult<>(total, page, pageSize, data);
+		// 从第一条记录获取总数（所有记录total值相同）
+		int total = activityBriefList.isEmpty() ? 0 : activityBriefList.get(0).getTotal();
+
+		// 构建分页结果时直接使用total
+		return new PageResult<>( total, currentPage, currentPageSize, userRole,activityBriefList);
+//		List<ActivityBrief> activityBriefList = new ArrayList<>();
+//		if (Integer.valueOf(0).equals(tab)) {
+//			// 活动广场
+//			activityBriefList = activityMapper.selectSquareActivities(
+//					status, villageCode, userId, offset, currentPageSize
+//			);
+//		} else if (Integer.valueOf(1).equals(tab)) {
+//			// 我的活动
+//			activityBriefList = activityMapper.selectMyActivities(
+//					status, userId, offset, currentPageSize
+//			);
+//		} else if (Integer.valueOf(2).equals(tab)) {
+//			// 社区账号创建的活动
+//			activityBriefList = activityMapper.selectCreateActivities(
+//					status, userId, offset, currentPageSize
+//			);
+//		} else {
+//			throw new IllegalArgumentException("无效的标签类型");
+//		}
+//		// 5. 查询总数（需新增Mapper方法）
+//		int total = activityMapper.selectActivityCount(tab, status, villageCode, userId);
+//		// 6. 构建分页结果
+//		ActivityListVo data = new ActivityListVo(
+//				activityBriefList.size(), userRole, activityBriefList
+//		);
+//		return new PageResult<>(total, page, pageSize, data);
 	}
 
 	private void calculateRatingRates(Long activityId, CommentVo commentVo) {
