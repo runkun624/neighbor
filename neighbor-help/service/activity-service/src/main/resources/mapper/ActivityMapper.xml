@@ -92,7 +92,7 @@
     <select id="selectCombinedActivities"
             resultType="com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief">
         SELECT
-        a.id AS activityId,
+        a.id AS id,
         a.title,
         SUBSTRING(a.description, 1, 100) AS description,
         a.start_time AS startTime,
