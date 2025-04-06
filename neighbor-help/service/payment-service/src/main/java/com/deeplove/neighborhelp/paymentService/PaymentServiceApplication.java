@@ -15,9 +15,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 //@EnableRyFeignClients
 @SpringBootApplication
 @MapperScan("com.deeplove.neighborhelp.paymentService.mapper")
-public class PayServiceApplication {
+public class PaymentServiceApplication {
     public static void main(String[] args) {
-        SpringApplication.run(PayServiceApplication.class, args);
+        SpringApplication.run(PaymentServiceApplication.class, args);
         System.out.println("(♥◠‿◠)ﾉﾞ  支付模块启动成功   ლ(´ڡ`ლ)ﾞ  \n" +
                 " .-------.       ____     __        \n" +
                 " |  _ _   \\      \\   \\   /  /    \n" +
