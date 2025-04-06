@@ -12,8 +12,7 @@ import com.deeplove.neighborhelp.ordermatchservice.service.IOrderMatchService;
 import com.deeplove.neighborhelp.order.service.api.RemoteOrderService;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.CommunityOrderVo;
-import com.deeplove.neighborhelp.skillservice.RemoteSkillService;
-import com.deeplove.neighborhelp.skillservice.domain.WorkerSkillDetail;
+import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
 import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
@@ -60,7 +59,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
     RemoteCommentService commentService;
 
     @Autowired(required = false)
-    RemoteSkillService skillService;
+    com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService skillService;
 
     @Override
     public List<CommunityOrderVo> getNearbyOrderList(int level, String centGeoHash) {
@@ -209,7 +208,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         if (CollectionUtils.isEmpty(orderTags)) {
             return true;
         }
-        List<WorkerSkillDetail> skillDetails = skillService.getSkillsByUserId(user.getUserId()).getData();
+        List<WorkerSkillSimpleVo> skillDetails = skillService.getSkillsByUserId(user.getUserId()).getData();
         if (CollectionUtils.isEmpty(skillDetails)) {
             return false;
         }
