@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.deeplove.neighborhelp.activityService.mapper.ActivityMapper">
+
+    <select id="selectCreateActivities"
+            resultType="com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief">
+        SELECT a.id                             AS activityId,
+               a.title,
+               SUBSTRING(a.description, 1, 100) AS description,
+               a.start_time                     AS startTime,
+               a.location,
+               a.status,
+               true                             AS signed,
+               COUNT(DISTINCT au.user_id)       AS registerAmount
+        FROM activity a
+                 LEFT JOIN activity_user au ON a.id = au.activity_id
+        WHERE a.created_userid = #{userId}
+                <if test='status != null'>
+                    AND a.status = #{status}
+                </if>
+        GROUP BY a.id, a.title, a.description, a.start_time, a.location
+        ORDER BY a.start_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <select id="selectSquareActivities"
+            resultType="com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief">
+        SELECT a.id                               AS activityId,
+               a.title,
+               SUBSTRING(a.description, 1, 100)   AS description,
+               COUNT(DISTINCT au.user_id)         AS registerAmount,
+               a.start_time                       AS startTime,
+               a.location,
+               a.status,
+               (SELECT COUNT(*)
+                FROM activity_user au_sub
+                WHERE au_sub.activity_id = a.id
+                  AND au_sub.user_id = #{userId}) AS signed
+        FROM activity a
+                 LEFT JOIN activity_user au ON a.id = au.activity_id
+        WHERE a.status = #{status}
+          AND a.village_code = #{villageCode}
+        GROUP BY a.id, a.title, a.description, a.start_time, a.location
+        ORDER BY a.start_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <select id="selectMyActivities"
+            resultType="com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief">
+        SELECT a.id                             AS activityId,
+               a.title,
+               SUBSTRING(a.description, 1, 100) AS description,
+               a.start_time                     AS startTime,
+               a.location,
+               COUNT(DISTINCT au_all.user_id)   AS registerAmount,
+               true                                AS signed
+        FROM activity a
+                 LEFT JOIN activity_user au_all ON a.id = au_all.activity_id
+                 INNER JOIN activity_user au_user ON a.id = au_user.activity_id AND au_user.user_id = #{userId}
+        WHERE a.status = #{status}
+        GROUP BY a.id, a.title, a.description, a.start_time, a.location
+        ORDER BY a.start_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <select id="selectActivityCount" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT a.id)
+        FROM activity a
+        <where>
+            <choose>
+                <!-- Tab 0: 活动广场 -->
+                <when test="tab == 0">
+                    a.status = #{status}
+                    AND a.village_code = #{villageCode}
+                </when>
+                <!-- Tab 1: 我的活动 -->
+                <when test="tab == 1">
+                    a.status = #{status}
+                    AND EXISTS (
+                    SELECT 1 FROM activity_user au
+                    WHERE au.activity_id = a.id
+                    AND au.user_id = #{userId}
+                    )
+                </when>
+                <!-- Tab 2: 创建的活动 -->
+                <when test="tab == 2">
+                    a.created_userid = #{userId}
+                    <if test='status != null'>
+                        AND a.status = #{status}
+                    </if>
+                </when>
+            </choose>
+        </where>
+    </select>
+    <select id="selectCombinedActivities"
+            resultType="com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief">
+        SELECT
+        a.id AS activityId,
+        a.title,
+        SUBSTRING(a.description, 1, 100) AS description,
+        a.start_time AS startTime,
+        a.location,
+        a.status,
+        COUNT(DISTINCT au_all.user_id) AS registerAmount,
+        CASE
+        WHEN #{tab} = 0 THEN (SELECT COUNT(*) FROM activity_user WHERE activity_id = a.id AND user_id = #{userId})
+        ELSE 1
+        END AS signed,
+        <!-- 新增总数字段 -->
+        COUNT(*) OVER() AS total
+        FROM activity a
+        LEFT JOIN activity_user au_all ON a.id = au_all.activity_id
+        <if test="tab == 1">
+            INNER JOIN activity_user au_user ON a.id = au_user.activity_id AND au_user.user_id = #{userId}
+        </if>
+        WHERE 1=1
+        <choose>
+            <!-- 动态条件与原有逻辑保持一致 -->
+            <when test="tab == 0">
+                AND a.status = #{status}
+                AND a.village_code = #{villageCode}
+            </when>
+            <when test="tab == 1">
+                AND a.status = #{status}
+            </when>
+            <when test="tab == 2">
+                AND a.created_userid = #{userId}
+                <if test="status != null">
+                    AND a.status = #{status}
+                </if>
+            </when>
+        </choose>
+        GROUP BY a.id
+        ORDER BY a.start_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+</mapper>

@@ -3,6 +3,7 @@ package com.deeplove.neighborhelp.orderservice.service;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
+import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
 import com.deeplove.neighborhelp.order.service.api.model.WorkerFinishInfo;
 import com.deeplove.neighborhelp.order.service.api.model.WorkerStartInfo;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
@@ -57,4 +58,12 @@ public interface IOrderService {
     Boolean updateOrderDetail(Long orderId, CommunityOrder order);
 
     Boolean createBroadcastOrder(CommunityOrderDto order);
+
+    List<OrderTag> getOrderTagListByOrder(Long id);
+
+    Boolean updateTagToOrder(Long id, List<OrderTag> orderTagList);
+
+    List<OrderDetail> getOrderListForWorker(OrderDetail orderDetail);
+
+    List<OrderDetail> getOrderListForUser(CommunityOrder order);
 }

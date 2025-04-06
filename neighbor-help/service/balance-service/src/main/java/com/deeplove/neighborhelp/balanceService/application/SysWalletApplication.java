@@ -7,6 +7,7 @@ import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
 import com.deeplove.neighborhelp.balanceService.domain.service.WalletAndTransactionService;
 import com.deeplove.neighborhlep.balanceService.domain.entity.WithdrawOrder;
 import com.deeplove.neighborhlep.balanceService.interfaces.dto.ChargeDto;
+import com.deeplove.neighborhlep.balanceService.interfaces.dto.DetailsQueryDto;
 import com.deeplove.neighborhlep.balanceService.interfaces.dto.TransactionDto;
 import com.ruoyi.common.core.utils.uuid.IdUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,15 +26,11 @@ public class SysWalletApplication {
 
     /**
      * 创建交易
-     * todo: 事务
      *
      * @param transactionDto 交易信息
      * @return 是否成功
      */
-    @Transactional
     public boolean createTransaction(List<TransactionDto> transactionDto) {
-
-
         // 转换 dto --> entity
         List<TransactionRecord> transactionRecords = TransactionRecord.from(transactionDto);
 
@@ -43,10 +40,20 @@ public class SysWalletApplication {
         }
 
         // 处理流水记录（缓存内处理）
-        walletAndTransactionService.processAndSaveBatch(transactionRecords);
-        return true;
+        try {
+            walletAndTransactionService.processAndSaveBatch(transactionRecords);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
+    /**
+     * 初始化用户钱包
+     *
+     * @param userId 用户ID
+     * @return 是否成功
+     */
     public boolean initUserWallet(Long userId) {
         if (userWalletRepository.findWalletsByUserId(userId) != null) {
             return true;
@@ -60,6 +67,13 @@ public class SysWalletApplication {
         return userWalletRepository.insertWallet(userWallet);
     }
 
+    /**
+     * 充值
+     *
+     * @param walletId  钱包ID
+     * @param chargeDto 充值信息
+     * @return 是否成功
+     */
     public boolean chargeBalance(Long walletId, ChargeDto chargeDto) {
         // 检查钱包是否存在
         UserWallet userWallet = userWalletRepository.findWalletByWalletId(walletId);
@@ -79,9 +93,13 @@ public class SysWalletApplication {
                 .synced(true)
                 .build();
 
-        // 保存充值记录（从缓存处理）
-        walletAndTransactionService.processAndSaveBatch(List.of(transactionRecord));
-        return true;
+        try {
+            // 保存充值记录（从缓存处理）
+            walletAndTransactionService.processAndSaveBatch(List.of(transactionRecord));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     @Transactional
@@ -104,11 +122,28 @@ public class SysWalletApplication {
                 .orderId(withdrawOrder.getId())
                 .build();
 
-        // 同步缓存，扣除余额
-        walletAndTransactionService.processAndSaveBatch(List.of(transactionRecord));
+        try {
+            // 同步缓存，扣除余额
+            walletAndTransactionService.processAndSaveBatch(List.of(transactionRecord));
+            // 保存提现记录
+            userWalletRepository.saveWithdrawOrder(withdrawOrder);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
 
-        // 保存提现记录
-        userWalletRepository.saveWithdrawOrder(withdrawOrder);
-        return true;
+    }
+
+    public List<TransactionRecord> getAllBalanceDetails(DetailsQueryDto detailsQueryDto) {
+        return userWalletRepository.findAllTransactions();
+    }
+
+    public boolean updateCacheToDb(Long walletId) {
+        try {
+            // 更新数据库
+            return userWalletRepository.tryUpdateWallet(walletId);
+        } catch (Exception e) {
+            return false;
+        }
     }
 }

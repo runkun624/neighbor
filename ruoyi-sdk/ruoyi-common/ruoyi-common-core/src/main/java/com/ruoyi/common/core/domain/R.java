@@ -76,9 +76,9 @@ public class R<T> implements Serializable
         return apiResult;
     }
 
-    public int getCode()
+    public String getCode()
     {
-        return Integer.parseInt(code);
+        return code;
     }
 
     public void setCode(String code)
@@ -113,6 +113,6 @@ public class R<T> implements Serializable
 
     public static <T> Boolean isSuccess(R<T> ret)
     {
-        return Integer.parseInt(R.SUCCESS) == ret.getCode();
+        return R.SUCCESS.equals(ret.getCode());
     }
 }

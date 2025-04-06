@@ -18,7 +18,8 @@ public interface IPhoneController {
      * @param phone 手机号
      * @return code
      */
-    R<String> getPhoneCode(@RequestParam String phone);
+    @GetMapping
+    R<Object> getPhoneCode(@RequestParam String phone);
 
     /**
      * 检查手机验证码和手机号

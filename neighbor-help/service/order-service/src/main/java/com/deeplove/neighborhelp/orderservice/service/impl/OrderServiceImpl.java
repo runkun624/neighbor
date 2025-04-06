@@ -15,7 +15,8 @@ import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
 import com.deeplove.neighborhelp.order.service.api.model.WorkerFinishInfo;
 import com.deeplove.neighborhelp.order.service.api.model.WorkerServiceEvidence;
 import com.deeplove.neighborhelp.order.service.api.model.WorkerStartInfo;
-import com.deeplove.neighborhelp.orderservice.controller.exceptionhandle.OrderOperateFailException;
+import com.deeplove.community.common.core.exceptionhandle.exceptions.OrderOperateFailException;
+import com.deeplove.neighborhelp.ordermatch.service.api.constant.OrderMatchConstant;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 import com.deeplove.neighborhelp.orderservice.mapper.OrderMapper;
@@ -24,8 +25,8 @@ import com.deeplove.neighborhelp.orderservice.mapper.OrderTagMapper;
 import com.deeplove.neighborhelp.orderservice.mapper.WorkerServiceEvidenceMapper;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
 import com.deeplove.neighborhelp.orderservice.util.OrderSnUtil;
-import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.ruoyi.common.core.utils.SpringUtils;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.redis.service.RedisService;
@@ -46,6 +47,7 @@ import ch.hsr.geohash.GeoHash;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.ConcurrentModificationException;
@@ -80,7 +82,7 @@ public class OrderServiceImpl implements IOrderService {
     @Autowired
     OrderSelectMapper orderSelectMapper;
 
-    @Autowired
+    @Autowired(required = false)
     IUserClient userClient;
 
     @Autowired
@@ -113,7 +115,7 @@ public class OrderServiceImpl implements IOrderService {
             throw new IllegalArgumentException("Invalid geohash or level");
         }
         // 获取前level位的前缀
-        String prefix = geohash.substring(0, level);
+        String prefix = geohash.substring(0, OrderMatchConstant.GEO_LEVEL_NUM - level);
         LambdaQueryWrapper<CommunityOrder> wrapper = new LambdaQueryWrapper<>();
         wrapper.likeRight(CommunityOrder::getLatLon, prefix);
         // 前缀匹配个数排序返回
@@ -155,12 +157,12 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     private CommunityOrder createOrder(CommunityOrderDto orderDto) {
-        User user;
-        if (SpringUtils.getBean(Environment.class).getActiveProfiles()[0].equals("dev")) {
-            user = new User();
+        UserProfileVo user;
+        if (isDev()) {
+            user = new UserProfileVo();
             user.setUserId(123L);
         } else {
-            user = (User) userClient.getUserPublicProfile(StpUtil.getLoginIdAsLong()).getData();
+            user = userClient.getUserPublicProfile(getUserId()).getData();
         }
         CommunityOrder order = new CommunityOrder();
         BeanUtils.copyProperties(orderDto, order);
@@ -186,7 +188,7 @@ public class OrderServiceImpl implements IOrderService {
                 throw new OrderOperateFailException(ORDER_NOTFOUND);
             }
             // 2. 验证用户所有权
-            if (!order.getUserId().equals(StpUtil.getLoginIdAsLong())) {
+            if (!order.getUserId().equals(getUserId())) {
                 throw new OrderOperateFailException(ORDER_OWNERROR);
             }
 
@@ -217,9 +219,10 @@ public class OrderServiceImpl implements IOrderService {
 
     private boolean updateOrderStatus(CommunityOrder order) {
         // 4. 更新状态
-        order.setOrderStatus(OrderStatus.PUBLISHED.getStatus());
+        order.setOrderStatus(OrderStatus.CANCELED.getStatus());
         order.setWorkerId(null);
         int updated = orderMapper.updateById(order); // 自动处理乐观锁版本号
+        // TODO 考虑redis操作失败的场景
         redisService.deleteObject(ORDER_DETAIL_REDIS_PREFIX + order.getId());
         // 可选的更新结果检查
         if (updated == 0) {
@@ -254,6 +257,7 @@ public class OrderServiceImpl implements IOrderService {
                     WorkerServiceEvidence.builder()
                             .orderId(order.getId())
                             .addressName(workerStartInfo.getAddress())
+                            .address(workerStartInfo.getAddress())
                             .photoUrl(workerStartInfo.getUrl())
                             .latLon(workerStartInfo.getLatLon())
                             .build()
@@ -268,12 +272,13 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     @Override
+    @Transactional
     public boolean workerFinishOrder(Long orderId, WorkerFinishInfo workerFinishInfo) {
         // 1 修改订单为完成
         String lockKey = ORDER_REDIS_LOCK + orderId;
         RLock lock = redissonClient.getLock(lockKey);
         try {
-            lock.unlock();
+            lock.lock();
             CommunityOrder order = orderMapper.selectById(orderId);
             checkOrderCanOperateByWorker(orderId, order, OrderStatus.STARTED.getStatus());
             order.setOrderStatus(OrderStatus.ENDED.getStatus());
@@ -294,7 +299,7 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     private void finishHandle(Long orderId, WorkerFinishInfo workerFinishInfo) {
-        long userId = StpUtil.getLoginIdAsLong();
+        long userId = getUserId();
         // 2 增加用户的skill
         addSkill(workerFinishInfo.getTags(), userId);
         CommunityOrder order = orderMapper.selectById(orderId);
@@ -305,6 +310,10 @@ public class OrderServiceImpl implements IOrderService {
             sendCreditMsg(order, userId);
         }
         sendOrderMsg(order, UserOrderNotifyEvent.orderFinish);
+    }
+
+    private static long getUserId() {
+        return isDev() ? 222L : StpUtil.getLoginIdAsLong();
     }
 
     private void sendCreditMsg(CommunityOrder order, long userId) {
@@ -347,7 +356,7 @@ public class OrderServiceImpl implements IOrderService {
             throw new OrderOperateFailException(ORDER_NOTFOUND);
         }
         // 2. 验证用户所有权
-        if (!order.getWorkerId().equals(StpUtil.getLoginIdAsLong())) {
+        if (!order.getWorkerId().equals(getUserId())) {
             throw new OrderOperateFailException(ORDER_OWNERROR);
         }
 
@@ -369,29 +378,38 @@ public class OrderServiceImpl implements IOrderService {
     private OrderDetail getOrderDetail(Long orderId) {
         // 1 优先从缓存查询
         String redisKey = ORDER_DETAIL_REDIS_PREFIX + orderId;
-        OrderDetail orderDetail = redisService.getCacheObject(redisKey);
+        OrderDetail orderDetail = redisService.getCacheObject(redisKey, OrderDetail.class);
         if (orderDetail != null) {
             return orderDetail;
         }
         LambdaQueryWrapper<CommunityOrder> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CommunityOrder::getId, orderId);
         CommunityOrder order = orderMapper.selectOne(wrapper);
+        OrderDetail orderDetail1 =  getOrderDetail(order);
         // 只有publish的加入缓存
-        if (order != null && orderDetail.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
-            OrderDetail orderDetail1 =  getOrderDetail(order);
+        if (order != null && order.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
             redisService.setCacheObject(redisKey, orderDetail1);
-            return orderDetail1;
         }
-        throw new OrderOperateFailException(ORDER_NOTFOUND);
+        return orderDetail1;
     }
 
     private OrderDetail getOrderDetail(CommunityOrder order) {
-        User user = (User) userClient.getUserPublicProfile(order.getUserId()).getData();
+        UserProfileVo user;
+        if (isDev()) {
+            user = new UserProfileVo();
+            user.setUserId(123L);
+        } else {
+            user  = userClient.getUserPublicProfile(order.getUserId()).getData();
+        }
         LambdaQueryWrapper<OrderTag> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(OrderTag::getOrderId, order.getId());
         List<OrderTag> tagList = orderTagMapper.selectList(wrapper);
-        return new OrderDetail(order, user.getUserName(),
+        return new OrderDetail(order, user.getRealName(),
                 tagList.stream().map(OrderTag::getTagName).toList());
+    }
+
+    private static boolean isDev() {
+        return SpringUtils.getBean(Environment.class).getActiveProfiles()[0].equals("dev");
     }
 
     @Override
@@ -411,7 +429,7 @@ public class OrderServiceImpl implements IOrderService {
     public Boolean updateOrderDetail(Long orderId, CommunityOrder order) {
         CommunityOrder orderDetail = orderMapper.selectById(orderId);
         if(orderDetail.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()){
-            order.setUserId(StpUtil.getLoginIdAsLong());
+            order.setUserId(getUserId());
             int rows = orderMapper.updateById(order);
             String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT, orderId);
             redisService.setCacheObject(key, orderDetail);
@@ -433,6 +451,57 @@ public class OrderServiceImpl implements IOrderService {
         redisService.setCacheObject(key, order);
         return rows != 0;
     }
+
+    @Override
+    public List<OrderTag> getOrderTagListByOrder(Long id) {
+        LambdaQueryWrapper<OrderTag> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(OrderTag::getOrderId, id);
+        return orderTagMapper.selectList(wrapper);
+    }
+
+    @Override
+    @Transactional
+    public Boolean updateTagToOrder(Long id, List<OrderTag> orderTagList) {
+        if (CollectionUtils.isEmpty(orderTagList)) {
+            throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
+        } else {
+            getOrderDetail(id);
+        }
+        orderTagList.removeIf(tag -> tag.getId() <= 0 || StringUtils.isBlank(tag.getTagName()));
+        LambdaQueryWrapper<OrderTag> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(OrderTag::getOrderId, id);
+        orderTagMapper.delete(wrapper);
+        for (OrderTag orderTag : orderTagList) {
+            orderTag.setOrderId(id);
+            orderTagMapper.insert(orderTag);
+        }
+        return true;
+    }
+
+    @Override
+    public List<OrderDetail> getOrderListForWorker(OrderDetail orderDetail) {
+        long workerId = getUserId();
+        CommunityOrder communityOrder = new CommunityOrder();
+        BeanUtils.copyProperties(orderDetail, communityOrder);
+        communityOrder.setWorkerId(workerId);
+        return getOrderDetails(communityOrder);
+    }
+
+    @Override
+    public List<OrderDetail> getOrderListForUser(CommunityOrder communityOrder) {
+        long userId = getUserId();
+        communityOrder.setUserId(userId);
+        return getOrderDetails(communityOrder);
+    }
+
+    private List<OrderDetail> getOrderDetails(CommunityOrder communityOrder) {
+        LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.setEntity(communityOrder);
+        queryWrapper.orderByDesc(CommunityOrder::getUpdateTime);
+        List<CommunityOrder> orders = orderMapper.selectList(queryWrapper);
+        return orders.stream().map(this::getOrderDetail).toList();
+    }
+
 
     private int getMatchLength(String orderGeo, String geohash) {
         if (StringUtils.isEmpty(orderGeo) || StringUtils.isEmpty(geohash)) {

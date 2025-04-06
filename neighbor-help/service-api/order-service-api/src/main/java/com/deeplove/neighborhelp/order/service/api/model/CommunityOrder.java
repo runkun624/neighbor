@@ -121,5 +121,5 @@ public class CommunityOrder {
     @TableField("accepted_time")
     private LocalDateTime acceptedTime;
 
-    private boolean editing;
+    private Boolean editing;
 }

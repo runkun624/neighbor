@@ -24,7 +24,7 @@ public class WithdrawOrder {
     private String description;      // 提现描述
     private Long withdrawTime;    // 提现时间
     private WithdrawPlatform platform;         // 提现平台
-    private Boolean initiate;         // 是否已发起提现（true: 发起提现，false: 还未发起）
+    private boolean initiate;         // 是否已发起提现（true: 发起提现，false: 还未发起）
     private BatchId batchId;          // SDK批次号
     private BatchStatus status;      // 转账状态（如 PENDING/SUCCESS/FAILED）
 
@@ -39,6 +39,7 @@ public class WithdrawOrder {
                 .description("用户提现")
                 .withdrawTime(Instant.now().getEpochSecond())
                 .platform(WithdrawPlatform.WX_PAY)
+                .initiate(false)
                 .batchId(null)
                 .status(BatchStatus.PENDING)
                 .build();
