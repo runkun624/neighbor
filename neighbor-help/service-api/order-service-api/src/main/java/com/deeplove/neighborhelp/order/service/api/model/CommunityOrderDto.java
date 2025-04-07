@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Set;
+
 /**
  * @Author wangxinran1
  * @Date 2025/3/30 11:24
@@ -16,4 +18,7 @@ public class CommunityOrderDto extends CommunityOrder {
     private double latitude;
     // 经度
     private double longitude;
+
+    // 技能列表
+    private Set<Long> skillIds;
 }

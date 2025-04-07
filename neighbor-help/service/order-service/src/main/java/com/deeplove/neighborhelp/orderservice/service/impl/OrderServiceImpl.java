@@ -9,6 +9,7 @@ import com.deeplove.community.common.core.type.UserOrderNotifyEvent;
 import com.deeplove.community.common.core.service.KafkaProducerService;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
+import com.deeplove.neighborhelp.order.service.api.model.DelayOrderDetail;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.order.service.api.model.OrderSelect;
 import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
@@ -140,20 +141,42 @@ public class OrderServiceImpl implements IOrderService {
     public boolean addDirectOrder(DirectOrderDto orderDto) {
         if (orderDto == null || orderDto.getOrderDto() == null || CollectionUtils.isEmpty(orderDto.getWorkerIdList())) {
             log.error("Invalid orderDto {}", JSON.toJSONString(orderDto));
-            return false;
+            throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
         }
         CommunityOrder order = createOrder(orderDto.getOrderDto());
         order.setBroadcast(false);
-        orderMapper.insert(order);
+        if (orderMapper.insert(order) <= 0) {
+            throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
+        }
+        addOrderSelect(orderDto, order);
+        addOrderTag(orderDto.getOrderDto(), order);
+        return false;
+    }
+
+    // TODO获取tag内容
+    private void addOrderTag(CommunityOrderDto orderDto, CommunityOrder order) {
+        for (Long tagId : orderDto.getSkillIds()) {
+            int result = orderTagMapper.insert(OrderTag.builder()
+                            .tagId(tagId).orderId(order.getId())
+                    .build());
+            if (result <= 0) {
+                throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
+            }
+        }
+    }
+
+    private void addOrderSelect(DirectOrderDto orderDto, CommunityOrder order) {
         List<Long> workerIdList = orderDto.getWorkerIdList();
         for (Long workerId : workerIdList) {
             OrderSelect orderSelect = OrderSelect.builder()
                     .orderId(order.getId())
                     .workerId(workerId)
                     .build();
-            orderSelectMapper.insert(orderSelect);
+            int result = orderSelectMapper.insert(orderSelect);
+            if (result <= 0) {
+                throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
+            }
         }
-        return false;
     }
 
     private CommunityOrder createOrder(CommunityOrderDto orderDto) {
@@ -170,9 +193,6 @@ public class OrderServiceImpl implements IOrderService {
         order.setOrderStatus(OrderStatus.PUBLISHED.getStatus());
         order.setOrderSn(OrderSnUtil.getOrderSn(user.getUserId()));
         order.setLatLon(getLatlon(orderDto));
-        LocalDateTime now = LocalDateTime.now();
-        order.setCreateTime(now);
-        order.setUpdateTime(now);
         return order;
     }
 
@@ -444,9 +464,9 @@ public class OrderServiceImpl implements IOrderService {
     @Transactional
     public Boolean createBroadcastOrder(CommunityOrderDto order) {
         CommunityOrder communityOrder = createOrder(order);
-        communityOrder.setBroadcast(false);
         communityOrder.setBroadcast(true);
         int rows = orderMapper.insert(communityOrder);
+        addOrderTag(order, communityOrder);
         String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT, order.getId());
         redisService.setCacheObject(key, order);
         return rows != 0;
@@ -492,6 +512,11 @@ public class OrderServiceImpl implements IOrderService {
         long userId = getUserId();
         communityOrder.setUserId(userId);
         return getOrderDetails(communityOrder);
+    }
+
+    @Override
+    public List<DelayOrderDetail> getDelayOrderList(Long workerId) {
+        return List.of();
     }
 
     private List<OrderDetail> getOrderDetails(CommunityOrder communityOrder) {

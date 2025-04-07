@@ -1,9 +1,9 @@
 package com.deeplove.neighborhelp.orderservice.controller;
 
 import com.deeplove.community.common.core.response.ApiResponse;
-import com.deeplove.community.common.core.type.OrderStatus;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
+import com.deeplove.neighborhelp.order.service.api.model.DelayOrderDetail;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
 import com.deeplove.neighborhelp.order.service.api.model.WorkerFinishInfo;
@@ -91,11 +91,8 @@ public class OrderServiceController extends BaseController {
      * @return
      */
     @PostMapping("/order/user")
-    R<Void> sendBroadcastOrder(@RequestBody CommunityOrderDto order){
-        if(orderService.createBroadcastOrder(order)){
-            return R.ok();
-        }
-        return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
+    R<Boolean> sendBroadcastOrder(@RequestBody CommunityOrderDto order){
+        return R.ok(orderService.createBroadcastOrder(order));
     }
 
     /**
@@ -230,5 +227,10 @@ public class OrderServiceController extends BaseController {
     @PutMapping("/order/worker/{orderId}/cancel")
     R<Object> workerCancelOrder(@PathVariable Long orderId) {
         return R.ok(orderService.workerCancelOrder(orderId));
+    }
+
+    @GetMapping("/worker/{id}/delay/order")
+    R<List<DelayOrderDetail>> getDelayOrderList(@PathVariable Long workerId) {
+        return R.ok(orderService.getDelayOrderList(workerId));
     }
 }

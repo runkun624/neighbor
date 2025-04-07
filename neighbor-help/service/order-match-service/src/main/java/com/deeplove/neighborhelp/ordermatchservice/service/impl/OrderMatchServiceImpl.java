@@ -165,13 +165,12 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
 
     private List<OrderDetail> filterMatchOrder(List<OrderDetail> nearbyOrderList, UserProfileVo user) {
         // 先不缓存了，找不到更新时机
-        // tag 性别直接过滤
-        nearbyOrderList = nearbyOrderList.stream().filter(orderDetail -> filterTagAndSex(orderDetail, user))
+        // 性别直接过滤
+        nearbyOrderList = nearbyOrderList.stream().filter(orderDetail -> filterSex(orderDetail, user))
                 .toList();
-        // age 和 rate 如果滤完没有了，需要回退
+        // age tag  rate 如果滤完没有了，需要回退
         List<OrderDetail> result = nearbyOrderList.stream().filter(
-                orderDetail -> filterAgeAndRate(orderDetail, user)
-        ).toList();
+                orderDetail -> tryFilterPrefer(orderDetail, user)).toList();
         if (CollectionUtils.isEmpty(result)) {
             result = nearbyOrderList;
         }
@@ -179,9 +178,8 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
     }
 
 
-    private boolean filterAgeAndRate(OrderDetail orderDetail, UserProfileVo user) {
+    private boolean tryFilterPrefer(OrderDetail orderDetail, UserProfileVo user) {
         // 过滤年龄
-
         int age = user.getAge();
         if (age < orderDetail.getPreferMinAge() || age > orderDetail.getPreferMaxAge()) {
             return false;
@@ -191,19 +189,6 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         if (socre == null || socre.intValue() < orderDetail.getPreferMinRate()) {
             return false;
         }
-        return true;
-    }
-
-
-    private boolean filterTagAndSex(OrderDetail orderDetail, UserProfileVo user) {
-        if (orderDetail.getBroadcast() != null && !orderDetail.getBroadcast()) {
-            return true;
-        }
-        if (orderDetail.getPreferGender() != null && orderDetail.getPreferGender() != Gender.unknow) {
-            if (orderDetail.getPreferGender().getValue() == Integer.parseInt(user.getSex())) {
-                return false;
-            }
-        }
         List<OrderTag> orderTags = remoteOrderService.getOrderTagListByOrder(orderDetail.getId()).getData();
         if (CollectionUtils.isEmpty(orderTags)) {
             return true;
@@ -212,10 +197,22 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         if (CollectionUtils.isEmpty(skillDetails)) {
             return false;
         }
-        // 邻工具备订单的所有技能
-        return orderTags.stream().allMatch(orderTag -> skillDetails.stream()
+        // 邻工具备订单的一个技能即可
+        return orderTags.stream().anyMatch(orderTag -> skillDetails.stream()
                 .anyMatch(workerSkill -> Objects.equals(workerSkill.getTagName(),
                         orderTag.getTagName())));
+    }
+
+    private boolean filterSex(OrderDetail orderDetail, UserProfileVo user) {
+        if (orderDetail.getBroadcast() != null && !orderDetail.getBroadcast()) {
+            return true;
+        }
+        if (orderDetail.getPreferGender() != null && orderDetail.getPreferGender() != Gender.unknow) {
+            if (orderDetail.getPreferGender().getValue() == Integer.parseInt(user.getSex())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
