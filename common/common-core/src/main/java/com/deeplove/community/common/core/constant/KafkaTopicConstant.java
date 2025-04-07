@@ -26,4 +26,8 @@ public class KafkaTopicConstant {
      * 用户注册事件
      */
     public static final String USER_REGISTER_TOPIC = "user:event:register";
+    /**
+     * 用户登录事件
+     */
+    public static final String USER_EVENT_LOGIN_TOPIC = "user:event:login";
 }

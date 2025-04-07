@@ -7,6 +7,5 @@ import lombok.Setter;
 @Setter
 public class UserPhoneEditDto extends BaseDto{
     private String newPhone;
-    private String oldAccessCode;
     private String newAccessCode;
 }

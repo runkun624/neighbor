@@ -221,4 +221,14 @@ public class OrderServiceController extends BaseController {
     R<Boolean> updateTagToOrder(@PathVariable("id") Long id, @RequestBody List<OrderTag> orderTagList) {
         return R.ok(orderService.updateTagToOrder(id, orderTagList));
     }
+
+    /**
+     * 邻工取消订单
+     * @param orderId
+     * @return
+     */
+    @PutMapping("/order/worker/{orderId}/cancel")
+    R<Object> workerCancelOrder(@PathVariable Long orderId) {
+        return R.ok(orderService.workerCancelOrder(orderId));
+    }
 }

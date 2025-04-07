@@ -65,7 +65,7 @@ public interface IUserController {
      * @return R
      */
     @DeleteMapping(PUBLIC_API_PREFIX+"/{verifyResult}")
-    R<Object> deleteUser(@PathVariable String verifyResult);
+    R<Object> deleteUser();
 
     @GetMapping(PUBLIC_API_PREFIX + "/sysinfo/{userId}")
     R<UserSysInfoVo> getSysInfo(@PathVariable Long userId);

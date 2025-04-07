@@ -57,7 +57,11 @@ public class UserController implements IUserController {
 
     @Override
     public R<Object> updatePhone(UserPhoneEditDto userPhoneEditDto) {
-        return handleUpdate(userApplication::updateUserProfile, userPhoneEditDto);
+        //用户未登录或者token无效
+        if(!userApplication.updatePhone(userPhoneEditDto)){
+            R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
+        }
+        return R.ok();
     }
 
     @Override
@@ -97,12 +101,12 @@ public class UserController implements IUserController {
 
 
     @Override
-    public R<Object> deleteUser(String verifyResult) {
+    public R<Object> deleteUser() {
         //用户未登录或者token无效
         if(!StpUtil.isLogin()){
             R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
         }
-        if(!userApplication.deleteUser((Long) StpUtil.getLoginIdAsLong(),verifyResult)){
+        if(!userApplication.deleteUser((Long) StpUtil.getLoginIdAsLong())){
             return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
         }
         return R.ok(ApiResponse.SUCCESS.getCode(),ApiResponse.SUCCESS.getMsg());

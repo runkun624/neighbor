@@ -519,4 +519,47 @@ public class OrderServiceImpl implements IOrderService {
         }
         return str1.substring(0, minLength);
     }
+
+    @Override
+    @Transactional
+    public boolean workerCancelOrder(Long orderId) {
+        CommunityOrder order = orderMapper.selectById(orderId);
+        if (order == null) {
+            throw new OrderOperateFailException(ORDER_NOTFOUND);
+        }
+        // 2. 验证用户所有权
+        if (!order.getUserId().equals(getUserId())) {
+            throw new OrderOperateFailException(ORDER_OWNERROR);
+        }
+        //更新订单信息
+        order.setOrderStatus(OrderStatus.PUBLISHED.getStatus());
+        order.setWorkerId(null);
+        orderMapper.updateById(order);
+        //获取order_detail 存入redis
+        String redisKey = ORDER_DETAIL_REDIS_PREFIX + orderId;
+        OrderDetail orderDetail=getOrderDetail(order);
+        if (order != null && order.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
+            redisService.setCacheObject(redisKey, orderDetail);
+        }
+        //发送减少邻工信誉积分的消息到kafka
+        sendCreditSubtractMsg(order,getUserId());
+        //发送取消订单的消息到kafka
+        sendOrderMsg(order, UserOrderNotifyEvent.orderCancel);
+        //释放订单分布式锁
+        String lockKey = ORDER_REDIS_LOCK + orderId;
+        RLock lock = redissonClient.getLock(lockKey);
+        lock.unlock();
+        return true;
+    }
+    private void sendCreditSubtractMsg(CommunityOrder order, long userId) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("orderId", order.getId());
+        data.put("userId", userId);
+        data.put("score", order.getPrice());
+        data.put("change_type", UserCreditNotifyEvent.subtract);
+        if (producerService != null) {
+            producerService.send(USER_CREDIT_NOTIFY_TOPIC, JSON.toJSONString(data));
+        }
+    }
+
 }
