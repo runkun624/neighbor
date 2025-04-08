@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.userService.domain.service;
 
+import com.deeplove.neighborhelp.userService.constant.CodeTypeConstant;
 import com.deeplove.neighborhelp.userService.domain.constant.RedisKeyConstants;
 import com.deeplove.neighborhelp.userService.domain.constant.SMSParamConstants;
 import com.deeplove.neighborhelp.userService.util.CaptchaUtil;
@@ -15,7 +16,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import java.util.concurrent.TimeUnit;
 
-import com.deeplove.community.common.core.constant.CodeTypeConstant;
+
 
 @Slf4j
 @Service

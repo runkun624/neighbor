@@ -15,15 +15,15 @@ import com.deeplove.neighborhelp.userService.domain.service.PhoneVerifyService;
 import com.deeplove.neighborhelp.userService.domain.service.UserProfileService;
 import com.deeplove.neighborhelp.userService.domain.service.VolunteerRoleService;
 import com.deeplove.neighborhelp.userService.infrastructure.redis.UserRedis;
-import com.deeplove.neighborhelp.userService.interfaces.dto.BaseDto;
-import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
-import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
+import com.deeplove.neighborhelp.userService.interfaces.dto.*;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.community.common.core.utils.GenericConverter;
 import com.deeplove.neighborhelp.fileService.infrastructure.feignClient.IFileClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.VerifyVolunteerVo;
 import com.deeplove.neighborhelp.userService.util.JsonUtil;
+import com.deeplove.neighborhelp.userService.util.FacialRecognitionUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +35,7 @@ import java.time.ZoneId;
 import java.util.*;
 
 import static com.deeplove.community.common.core.constant.KafkaTopicConstant.USER_EVENT_LOGIN_TOPIC;
-
+@Slf4j
 @Service
 public class UserApplication {
     @Autowired
@@ -59,6 +59,8 @@ public class UserApplication {
 
     @Autowired
     JsonUtil jsonUtil;
+    @Autowired
+    FacialRecognitionUtil facialRecognitionUtil;
     @Autowired(required = false)
     private KafkaProducerService producerService;
 
@@ -320,5 +322,24 @@ public class UserApplication {
         userRedis.updateUserInfo(user);
         return true;
     }
+
+    public boolean updateVerify(UserRealProfileEditDto userRealProfileEditDto){
+        if(!facialRecognitionUtil.checkIdentityInfo(userRealProfileEditDto).equals("0")){
+            return false;
+        }
+        Long userId=StpUtil.getLoginIdAsLong();
+        User user=sysUserRepository.getSysUserById(userId);
+        //更新用户实名信息
+        user.setIdNumber(userRealProfileEditDto.getIdNumber());
+        user.setRealName(userRealProfileEditDto.getRealName());
+        if(sysUserRepository.updateOnly(user)==false){
+            log.error("数据库更新用户实名信息失败",userRealProfileEditDto);
+            return false;
+        }
+        //更新实名信息到redis
+        userRedis.updateUserInfo(user);
+        return true;
+    }
+
 
 }
