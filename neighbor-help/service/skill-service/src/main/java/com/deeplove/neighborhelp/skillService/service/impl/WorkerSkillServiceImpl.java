@@ -4,29 +4,41 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
+import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
 import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillDetail;
 import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillSchedule;
 import com.deeplove.neighborhelp.skillService.domain.query.ScheduleKey;
 import com.deeplove.neighborhelp.skillService.domain.query.SkillClassificationResult;
 import com.deeplove.neighborhelp.skillService.domain.query.WorkSchedule;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
+import com.deeplove.neighborhelp.skillService.mapper.SkillTagMapper;
 import com.deeplove.neighborhelp.skillService.mapper.WorkerSkillDetailMapper;
 import com.deeplove.neighborhelp.skillService.mapper.WorkerSkillScheduleMapper;
 import com.deeplove.neighborhelp.skillService.service.IWorkerSkillScheduleService;
 import com.deeplove.neighborhelp.skillService.service.IWorkerSkillService;
 import com.deeplove.neighborhelp.skillService.util.UserContextUtils;
 import com.ruoyi.common.core.domain.R;
+import com.ruoyi.common.core.utils.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.connection.RedisStringCommands;
+import org.springframework.data.redis.connection.StringRedisConnection;
+import org.springframework.data.redis.core.RedisCallback;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.types.Expiration;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.deeplove.neighborhelp.skillService.enums.RedisKeyEnum;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -45,7 +57,9 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 	private final WorkerSkillDetailMapper workerSkillMapper;
 	private final WorkerSkillScheduleMapper workerSkillScheduleMapper;
 	private final WorkerSkillDetailMapper workerSkillDetailMapper;
-
+	private final RedisTemplate<String, Object> redisTemplate;
+	private final SkillTagMapper skillTagMapper;
+	
 	@Override
 	public R<List<WorkerSkillSimpleVo>> getSkillsByUserId(Long userId) {
 		// 参数校验
@@ -107,6 +121,71 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 			workerSkillScheduleMapper.insertBatch(schedulesToInsert);
 		}
 		return R.ok();
+	}
+
+	@Override
+	public R<List<TagVo>> getSkillTags(List<Long> tagIds) {
+		if (CollectionUtils.isEmpty(tagIds)) {
+			return R.ok(Collections.emptyList());
+		}
+		// 1. 构建Redis键列表
+		List<String> keys = tagIds.stream()
+				.map(id -> RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + id)
+				.toList();
+		// 2. 使用Pipeline批量获取缓存
+		List<Object> cachedNames = redisTemplate.executePipelined((RedisCallback<String>) connection -> {
+			StringRedisConnection stringConn = (StringRedisConnection) connection;
+			keys.forEach(stringConn::get);
+			return null;
+		});
+		// 3. 处理缓存结果
+		List<TagVo> result = new ArrayList<>();
+		Set<Long> missingIds = new LinkedHashSet<>();
+		for (int i = 0; i < tagIds.size(); i++) {
+			Long id = tagIds.get(i);
+			String name = (String) cachedNames.get(i);
+			if (StringUtils.isNotBlank(name)) {
+				result.add(new TagVo(id, name));
+			} else if (name == null) { // 缓存未命中
+				missingIds.add(id);
+			}
+		}
+		// 4. 处理未命中缓存的ID
+		if (!missingIds.isEmpty()) {
+			List<SkillTag> dbTags = skillTagMapper.selectList(
+					new LambdaQueryWrapper<SkillTag>()
+							.select(SkillTag::getId, SkillTag::getTagName)
+							.in(SkillTag::getId, missingIds)
+							.eq(SkillTag::getDeleted, 0)
+			);
+			// 更新Redis并合并结果
+			updateRedisCache(dbTags, result);
+		}
+		return R.ok(result);
+	}
+
+	private void updateRedisCache(List<SkillTag> dbTags, List<TagVo> result) {
+		// 1. 更新结果集
+		dbTags.forEach(tag -> {
+			result.add(new TagVo(tag.getId(), tag.getTagName()));
+			String key = RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + tag.getId();
+			redisTemplate.opsForValue().set(key, tag.getTagName(), 30, TimeUnit.MINUTES);
+		});
+
+		// 2. 处理不存在的数据（防穿透）
+		Set<Long> existIds = dbTags.stream().map(SkillTag::getId).collect(Collectors.toSet());
+		redisTemplate.executePipelined((RedisCallback<Void>) connection -> {
+			StringRedisConnection strConn = (StringRedisConnection) connection;
+			existIds.forEach(id ->
+					strConn.set(
+							RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + id,
+							"",
+							Expiration.seconds(300), // 过期时间300秒（5分钟）
+							RedisStringCommands.SetOption.SET_IF_ABSENT // 仅当键不存在时设置
+					)
+			);
+			return null;
+		});
 	}
 
 	// ==== 分类处理技能 ====

@@ -23,7 +23,7 @@ public class RedisConfig {
 		template.setKeySerializer(new StringRedisSerializer());
 		template.setHashKeySerializer(new StringRedisSerializer());
 		template.setValueSerializer(new GenericJackson2JsonRedisSerializer());
-		// 可根据需要设置Value序列化器，如Jackson2JsonRedisSerializer
+		template.afterPropertiesSet();
 		return template;
 	}
 }

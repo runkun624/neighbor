@@ -3,9 +3,9 @@ package com.deeplove.neighborhelp.skillService.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
 import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillDetail;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
 import com.ruoyi.common.core.domain.R;
-
 import java.util.List;
 
 /**
@@ -19,4 +19,6 @@ public interface IWorkerSkillService extends IService<WorkerSkillDetail> {
 	R<List<WorkerSkillSimpleVo>> getSkillsByUserId(Long userId);
 
 	R<Boolean> appendSkillById(Long userId, List<SkillCreateDTO> skills) ;
+
+	R<List<TagVo>> getSkillTags(List<Long> tagIds);
 }
