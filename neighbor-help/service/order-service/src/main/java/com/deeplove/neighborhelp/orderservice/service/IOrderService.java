@@ -47,12 +47,38 @@ public interface IOrderService {
      */
     boolean addDirectOrder(DirectOrderDto orderDto);
 
+    /**
+     * 取消订单
+     *
+     * @param id 订单编号
+     * @return
+     */
     boolean cancelOrder(Long id);
 
+    /**
+     * 邻工查看订单详情
+     *
+     * @param id 订单编号
+     * @return
+     */
     OrderDetail getOrderDetailForWorker(Long id);
 
+    /**
+     *
+     * 邻工开始订单
+     * @param id 订单编号
+     * @param workerStartInfo 开始输入信息
+     * @return
+     */
     boolean workerStartOrder(Long id, WorkerStartInfo workerStartInfo);
 
+    /**
+     * 邻工完成订单
+     *
+     * @param id
+     * @param workerFinishInfo
+     * @return
+     */
     boolean workerFinishOrder(Long id, WorkerFinishInfo workerFinishInfo);
 
     /**
@@ -77,4 +103,12 @@ public interface IOrderService {
     public boolean workerCancelOrder(Long orderId);
 
     List<DelayOrderDetail> getDelayOrderList(Long workerId);
+
+    /**
+     * 邻工接单
+     *
+     * @param id 订单id
+     * @return
+     */
+    Boolean acceptOrder(Long id);
 }

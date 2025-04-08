@@ -230,7 +230,12 @@ public class OrderServiceController extends BaseController {
     }
 
     @GetMapping("/worker/{id}/delay/order")
-    R<List<DelayOrderDetail>> getDelayOrderList(@PathVariable Long workerId) {
-        return R.ok(orderService.getDelayOrderList(workerId));
+    R<List<DelayOrderDetail>> getDelayOrderList(@PathVariable Long id) {
+        return R.ok(orderService.getDelayOrderList(id));
+    }
+
+    @PutMapping("/order/worker/{id}/accept")
+    R<Boolean> acceptOrder(@PathVariable Long id) {
+        return R.ok(orderService.acceptOrder(id));
     }
 }
