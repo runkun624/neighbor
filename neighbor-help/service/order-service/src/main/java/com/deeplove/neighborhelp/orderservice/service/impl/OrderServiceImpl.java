@@ -711,24 +711,29 @@ public class OrderServiceImpl implements IOrderService {
         if (!order.getUserId().equals(getUserId())) {
             throw new OrderOperateFailException(ORDER_OWNERROR);
         }
-        //更新订单信息
-        order.setOrderStatus(OrderStatus.PUBLISHED.getStatus());
-        order.setWorkerId(null);
-        orderMapper.updateById(order);
-        //获取order_detail 存入redis
-        String redisKey = ORDER_DETAIL_REDIS_PREFIX + orderId;
-        OrderDetail orderDetail=getOrderDetail(order);
-        if (order != null && order.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
-            redisService.setCacheObject(redisKey, orderDetail);
-        }
-        //发送减少邻工信誉积分的消息到kafka
-        sendCreditSubtractMsg(order,getUserId());
-        //发送取消订单的消息到kafka
-        sendOrderMsg(order, UserOrderNotifyEvent.orderCancel);
-        //释放订单分布式锁
         String lockKey = ORDER_REDIS_LOCK + orderId;
         RLock lock = redissonClient.getLock(lockKey);
-        lock.unlock();
+        try {
+            lock.lock();
+            //更新订单信息
+            order.setOrderStatus(OrderStatus.PUBLISHED.getStatus());
+            order.setWorkerId(null);
+            orderMapper.updateById(order);
+            //获取order_detail 存入redis
+            String redisKey = ORDER_DETAIL_KEY + orderId;
+            OrderDetail orderDetail = getOrderDetail(order);
+            if (order.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
+                redisService.setCacheObject(redisKey, orderDetail);
+            }
+            //发送减少邻工信誉积分的消息到kafka
+            sendCreditSubtractMsg(order,getUserId());
+            //发送取消订单的消息到kafka
+            sendOrderMsg(order, UserOrderNotifyEvent.orderCancel);
+
+        } finally {
+            //释放订单分布式锁
+            lock.unlock();
+        }
         return true;
     }
     private void sendCreditSubtractMsg(CommunityOrder order, long userId) {
