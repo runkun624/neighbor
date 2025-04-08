@@ -18,6 +18,7 @@ public class PaymentRecord {
     @GeneratedValue(generator = "snowflake-id")
     private Long id;                // 主键ID
 
+    @GeneratedValue(generator = "snowflake-id")
     @Column(name = "pay_id")
     private String payId;           // 微信支付订单号
 
@@ -46,8 +47,7 @@ public class PaymentRecord {
     @Column(name = "pay_type ")
     private PayType payType;        // 支付方式：WECHAT_PAY,ALIPAY,BALANCE,OTHER
 
-    public PaymentRecord(String payId, Long walletId, String outTradeNo, String prepayId, PayStatus payStatus, AddMoneyStatus addMoneyStatus, PayType payType) {
-        this.payId = payId;
+    public PaymentRecord( Long walletId, String outTradeNo, String prepayId, PayStatus payStatus, AddMoneyStatus addMoneyStatus, PayType payType) {
         this.walletId = walletId;
         this.outTradeNo = outTradeNo;
         this.prepayId = prepayId;
