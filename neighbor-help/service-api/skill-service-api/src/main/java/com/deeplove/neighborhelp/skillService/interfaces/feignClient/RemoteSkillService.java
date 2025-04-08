@@ -1,6 +1,7 @@
 package com.deeplove.neighborhelp.skillService.interfaces.feignClient;
 
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
+import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
 import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillDetail;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignFallback.RemoteSkillFallbackFactory;
@@ -14,6 +15,7 @@ import java.util.List;
 
 
 @FeignClient(contextId = "remoteSkillService", value =ServiceNameConstants.SKILL_SERVICE,
+        name = "skill-service",
         fallbackFactory = RemoteSkillFallbackFactory.class)
 public interface RemoteSkillService {
     /**
@@ -32,4 +34,13 @@ public interface RemoteSkillService {
      */
     @PostMapping("/skills/append")
     R<Boolean> appendSkillById(@RequestParam Long userId, @RequestParam List<SkillCreateDTO> skills);
+
+    /**
+     * 批量查询技能标签
+     * @param page
+     * @param size
+     * @return
+     */
+    @GetMapping("/skill/listTag")
+    R<List<SkillTag> > getSkillTags(@RequestParam("page") int page, @RequestParam("size") int size);
 }

@@ -24,7 +24,6 @@ public class UserContextServiceImpl implements UserContextService {
 	private final UserClient sysUserClient;
 	@Override
 	public Long getCurrentUserId() {
-		//TODO 测试时按情况可固定userid
 		return (long) StpUtil.getLoginId();
 	}
 

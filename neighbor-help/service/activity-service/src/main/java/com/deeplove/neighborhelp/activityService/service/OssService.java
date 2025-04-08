@@ -9,5 +9,5 @@ package com.deeplove.neighborhelp.activityService.service;
  */
 public interface OssService {
 	//TODO 实现OSS删除文件
-	void delete(String filePath);
+	void delete(String filePath, String phone);
 }

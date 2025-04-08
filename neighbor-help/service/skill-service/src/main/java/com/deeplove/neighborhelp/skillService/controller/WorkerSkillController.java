@@ -1,6 +1,7 @@
 package com.deeplove.neighborhelp.skillService.controller;
 
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
+import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
 import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillDetail;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
@@ -33,5 +34,10 @@ public class WorkerSkillController implements RemoteSkillService {
 	@PostMapping("/skills/append")
 	public R<Boolean> appendSkillById(@RequestParam Long userId, @RequestParam List<SkillCreateDTO> skills) {
 		return workerSkillService.appendSkillById(userId, skills);
+	}
+
+	@Override
+	public R<List<SkillTag>> getSkillTags(int page, int size) {
+		return null;
 	}
 }

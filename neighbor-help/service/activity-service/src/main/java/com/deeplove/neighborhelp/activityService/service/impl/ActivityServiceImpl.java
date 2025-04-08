@@ -1,6 +1,7 @@
 package com.deeplove.neighborhelp.activityService.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.activityService.domain.dto.ActivityDto;
@@ -15,7 +16,6 @@ import com.deeplove.neighborhelp.activityService.domain.query.PageResult;
 import com.deeplove.neighborhelp.activityService.domain.query.PositiveRatingResult;
 import com.deeplove.neighborhelp.activityService.domain.query.ReportItem;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
-//import com.deeplove.neighborhelp.activityService.domain.vo.ActivityListVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
@@ -24,6 +24,8 @@ import com.deeplove.neighborhelp.activityService.enums.ReportTypeEnum;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
 import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
+import com.deeplove.neighborhelp.activityService.interfaces.feignClient.FileFeignService;
+import com.deeplove.neighborhelp.activityService.interfaces.feignClient.UserFeignService;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityMapper;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityReportMapper;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
@@ -32,14 +34,27 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.neighborhelp.activityService.service.OssService;
 import com.deeplove.neighborhelp.activityService.service.UserContextService;
 import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
+import com.deeplove.neighborhelp.fileService.utils.FileUploadHelper;
+import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.WriterException;
+import com.google.zxing.client.j2se.MatrixToImageWriter;
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.qrcode.QRCodeWriter;
+import com.ruoyi.common.core.domain.R;
+import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.bean.BeanUtils;
 import jakarta.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
-import org.apache.catalina.User;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -49,6 +64,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -61,12 +77,16 @@ import java.util.stream.IntStream;
  */
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> implements IActivityService {
 	private final ActivityReportMapper activityReportMapper;
 	private final ActivityUserMapper activityUserMapper;
 	private final ActivityMapper activityMapper;
 	private final UserContextService userContextService;
+	private final UserFeignService userFeignService;
+	private final FileFeignService fileFeignService;
+	private final OssService ossService;
 
 	@Override
 	public ActivityDetailVo getActivityDetail(Long activityId) {
@@ -154,30 +174,65 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	}
 
 	@Override
+	@Transactional
 	public String publishActivity(ActivityDto activityDto) {
-		// 实现发布活动业务需求
-		// 1. 创建活动实体
 		Activity activity = new Activity();
-		// 2. 复制基础字段
 		BeanUtils.copyProperties(activityDto, activity);
-		// 3. 补充系统字段
 		activity.setStatus("published"); // 活动状态
 		activity.setEndTime(null);
-		activity.setCreateTime(LocalDateTime.now());
-		activity.setUpdateTime(LocalDateTime.now());
-		//补充签到二维码url
-		//TODO 目前这个字段无用
-		activity.setQrcode("http");
+		activity.setQrcode(""); // 初始化为空
 		long userId = userContextService.getCurrentUserId();
 		activity.setCreatedUserid(userId);
-		// 4. 插入数据库
-		if (baseMapper.insert(activity) > 0) {
-			// 5. 返回成功结果
-			return String.valueOf(activity.getId());
-		} else {
-			asyncDeleteOssData(activityDto.getPicture());
+		if (baseMapper.insert(activity) <= 0) {
 			throw new ActivityOperateFailException(ApiResponse.PUBLISH_ACTIVITY_FAILED);
 		}
+		String phone = null;
+		try {
+			R<User> userResult = userFeignService.getUserSelfProfile();
+			if (userResult == null || !Objects.equals(userResult.getCode(), "200") || userResult.getData() == null) {
+				log.error("调用用户模块失败");
+				throw new ActivityOperateFailException(ApiResponse.USER_SERVICE_UNAVAILABLE);
+			}
+			User user = userResult.getData();
+			phone = user.getPhonenumber();
+			if (StringUtils.isBlank(phone)) {
+				log.error("手机号为空");
+				throw new ActivityOperateFailException(ApiResponse.USER_SERVICE_UNAVAILABLE);
+			}
+			String qrContent = String.valueOf(activity.getId());
+			byte[] qrCodeBytes = generateQrCode(qrContent);
+			// 转换为MultipartFile
+			MultipartFile qrCodeFile = new FileUploadHelper.MockMultipartFile(
+					"file",
+					"qrcode_" + activity.getId() + ".png",
+					"image/png",
+					qrCodeBytes
+			);
+			R<String> uploadResult = fileFeignService.uploadFile(qrCodeFile, phone);
+			if (uploadResult == null || !Objects.equals(uploadResult.getCode(), "200") || userResult.getData() == null) {
+				log.error("文件名为空");
+				throw new ActivityOperateFailException(ApiResponse.File_SERVICE_UNAVAILABLE);
+			}
+			String fileName = uploadResult.getData();
+			activity.setQrcode(fileName);
+			if (baseMapper.updateById(activity) <= 0) {
+				log.error("更新qrcode失败");
+				asyncDeleteOssData(activityDto.getPicture(), phone);
+				throw new ActivityOperateFailException(ApiResponse.PUBLISH_ACTIVITY_FAILED);
+			}
+		} catch (Exception e) {
+			asyncDeleteOssData(activityDto.getPicture(), phone);
+			throw new ActivityOperateFailException(ApiResponse.PUBLISH_ACTIVITY_FAILED);
+		}
+		return String.valueOf(activity.getId());
+	}
+
+	private byte[] generateQrCode(String content) throws WriterException, IOException {
+		QRCodeWriter qrCodeWriter = new QRCodeWriter();
+		BitMatrix bitMatrix = qrCodeWriter.encode(content, BarcodeFormat.QR_CODE, 200, 200);
+		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+		MatrixToImageWriter.writeToStream(bitMatrix, "PNG", outputStream);
+		return outputStream.toByteArray();
 	}
 
 	@Override
@@ -219,9 +274,20 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		} catch (Exception e) {
 			log.error("简报发布失败", e);
 		}
+		R<User> userResult = userFeignService.getUserSelfProfile();
+		if (userResult == null || !Objects.equals(userResult.getCode(), "200") || userResult.getData() == null) {
+			log.error("调用用户模块失败");
+			throw new ActivityOperateFailException(ApiResponse.USER_SERVICE_UNAVAILABLE);
+		}
+		User user = userResult.getData();
+		String phone = user.getPhonenumber();
+		if (StringUtils.isBlank(phone)) {
+			log.error("手机号为空");
+			throw new ActivityOperateFailException(ApiResponse.USER_SERVICE_UNAVAILABLE);
+		}
 		//失败时清理OSS数据（同步删除）
 		if (attachments != null) {
-			deleteAttachmentsFromOSS(attachments);
+			deleteAttachmentsFromOSS(attachments, phone);
 		}
 		return null;
 	}
@@ -253,8 +319,6 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		}
 		// 更新状态
 		activity.setStatus(ActivityStatusEnum.STARTED.getValue());
-		activity.setUpdateTime(LocalDateTime.now());
-
 		if (baseMapper.updateById(activity) > 0) {
 			return activity.getStatus();
 		}
@@ -273,8 +337,6 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		}
 		// 更新状态
 		activity.setStatus(ActivityStatusEnum.ENDED.getValue());
-		activity.setUpdateTime(LocalDateTime.now());
-
 		if (baseMapper.updateById(activity) > 0) {
 			return activity.getStatus();
 		}
@@ -283,14 +345,10 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 
 	@Override
 	public PageResult<ActivityBrief> getActivityList(String tab, String status, String villageCode,
-	                                                  Integer page, Integer pageSize) throws Exception {
+	                                                 Integer page, Integer pageSize) throws Exception {
 		long userId = userContextService.getCurrentUserId();
 		String userRole = userContextService.getCurrentUserRole(userId);
 		boolean isVillageAccount = UserRoleEnum.VILLAGE.getValue().equals(userRole);
-		// 参数校验
-//		if (status != null && !List.of("published", "started", "ended", "my").contains(status)) {
-//			throw new IllegalArgumentException("非法的状态参数");
-//		}
 		if (status != null && Arrays.stream(ActivityStatusEnum.values())
 				.noneMatch(s -> s.getValue().equalsIgnoreCase(status))) {
 			throw new IllegalArgumentException("非法的状态参数: " + status);
@@ -315,14 +373,12 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	private void calculateRatingRates(Long activityId, CommentVo commentVo) {
 		// 获取统计结果
 		CommentStats stats = activityUserMapper.selectCommentStats(activityId);
-
 		// 计算好评率
 		if (stats.getTotalComments() > 0) {
 			commentVo.setPositiveRating((stats.getPositiveComments().doubleValue() / stats.getTotalComments()) * 100);
 		} else {
 			commentVo.setPositiveRating(0.0);
 		}
-
 		// 计算参与评价率
 		if (stats.getCheckedInUsers() > 0) {
 			commentVo.setReviewRate((stats.getTotalComments().doubleValue() / stats.getCheckedInUsers()) * 5.0);
@@ -332,7 +388,6 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	}
 
 	private List<CommentItem> getActivitySuggestions(Long activityId) {
-		// 1. 从 activity-user 表查询原始数据（含 userid）
 		List<ActivityUser> activityUsers = activityUserMapper.selectList(
 				new LambdaQueryWrapper<ActivityUser>()
 						.eq(ActivityUser::getActivityId, activityId)
@@ -342,21 +397,51 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 								ActivityUser::getCreateTime
 						)
 		);
+		if (CollectionUtils.isEmpty(activityUsers)) {
+			return Collections.emptyList();
+		}
 		// 2. 提取所有 userid 并去重
 		Set<Long> userIds = activityUsers.stream()
 				.map(ActivityUser::getUserId)
 				.collect(Collectors.toSet());
-		//根据userid调用用户模块接口查询用户名和头像
-		//TODO 调用用户模块，获取用户名和头像
-		return null;
+		List<UserSysInfoVo> userInfos = Collections.emptyList();
+		try {
+			R<List<UserSysInfoVo>> result = userFeignService.getUserListByIds(new ArrayList<>(userIds));
+			if (result != null && Objects.equals(result.getCode(), "200") && !CollectionUtils.isEmpty(result.getData())) {
+				userInfos = result.getData();
+			} else {
+				log.warn("调用用户模块接口失败, activityId={}, code={}", activityId, result != null ? result.getCode() : "N/A");
+			}
+		} catch (Exception e) {
+			log.error("调用用户模块接口异常, activityId={}", activityId, e);
+		}
+		// 4. 构建用户信息缓存Map（ID -> 用户信息）
+		Map<Long, UserSysInfoVo> userInfoMap = userInfos.stream()
+				.collect(Collectors.toMap(UserSysInfoVo::getUserId, Function.identity()));
+		// 5. 合并数据生成CommentItem列表
+		return activityUsers.stream()
+				.map(activityUser -> {
+					CommentItem item = new CommentItem();
+					item.setUserId(activityUser.getUserId());
+					item.setSuggestion(activityUser.getSuggestion());
+					item.setCreateTime(activityUser.getCreateTime());
+					// 获取用户名和头像，若用户信息不存在则设为默认值
+					UserSysInfoVo userInfo = userInfoMap.get(activityUser.getUserId());
+                    //TODO 用户模块该接口对返回实体类的定义错误，没有username和avtar字段，暂定为空
+					item.setUserName("未知用户");
+					item.setAvatar("");
+					//item.setUserName(userInfo != null ? userInfo.getUserName() : "未知用户");
+					//item.setAvatar(userInfo != null ? userInfo.getAvatar() : "");
+					return item;
+				})
+				.collect(Collectors.toList());
 	}
 
 	@Async
-	public void deleteAttachmentsFromOSS(List<String> attachments) {
-		OssService ossService = new OssServiceImpl(); // 建议通过@Autowired注入
+	public void deleteAttachmentsFromOSS(List<String> attachments,String phone) {
 		for (String attachment : attachments) {
 			try {
-				ossService.delete(attachment);
+				ossService.delete(attachment,phone);
 			} catch (Exception e) {
 				log.error("OSS附件删除失败", e);
 			}
@@ -375,47 +460,12 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	 * 异步删除 OSS 数据
 	 */
 	@Async
-	public void asyncDeleteOssData(String ossPath) {
+	public void asyncDeleteOssData(String ossPath, String phone) {
 		try {
-			OssService ossService = new OssServiceImpl();
-			ossService.delete(ossPath);
-
+			ossService.delete(ossPath, phone);
 		} catch (Exception e) {
 			log.error("OSS 数据清理失败");
 		}
-	}
-
-	private Map<Long, String> getUserInfoMap(Set<Long> userIds) {
-		if (userIds.isEmpty()) {
-			return Collections.emptyMap();
-		}
-		//TODO user-service模块或ruoyi-api-system模块没有提供批量查询用户名和头像的接口
-		//2. 调用用户服务批量接口
-//        List<UserInfo> userInfos = userServiceClient.batchGetUserInfo(new ArrayList<>(userIds));
-//
-//// 3. 转换为 Map<userId, UserInfo>
-//        Map<Long, UserInfo> userInfoMap = userInfos.stream()
-//                .collect(Collectors.toMap(UserInfo::getUserId, Function.identity()));
-//
-//// 4. 合并数据到 ActivityUser 对象
-//        List<CommentItem> commentItems = activityUsers.stream()
-//                .map(activityUser -> {
-//                    CommentItem item = new CommentItem();
-//                    BeanUtils.copyProperties(activityUser, item);
-//
-//                    // 填充用户信息
-//                    UserInfo userInfo = userInfoMap.get(activityUser.getUserId());
-//                    if (userInfo != null) {
-//                        item.setUsername(userInfo.getUsername());
-//                        item.setAvatar(userInfo.getAvatar());
-//                    } else {
-//                        item.setUsername("未知用户");
-//                        item.setAvatar("default-avatar.png");
-//                    }
-//                    return item;
-//                })
-//                .collect(Collectors.toList());
-		return null;
 	}
 
 	// 获取总报名人数

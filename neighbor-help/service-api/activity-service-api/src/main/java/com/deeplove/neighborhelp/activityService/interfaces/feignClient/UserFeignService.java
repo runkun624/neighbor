@@ -1,0 +1,28 @@
+package com.deeplove.neighborhelp.activityService.interfaces.feignClient;
+
+import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.infrastructure.feignFallback.IUserControllerFallBack;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
+import com.ruoyi.common.core.domain.R;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
+
+/**
+ * @author 邹璞
+ * @className UserFeignService
+ * @description
+ * @date 2025/4/8 上午11:54
+ * @Version 1.0
+ */
+@FeignClient(name = "user-service",fallbackFactory = IUserControllerFallBack.class)
+public interface UserFeignService {
+	@GetMapping("/user/profile")
+	R<User> getUserSelfProfile();
+	@GetMapping("/tobedefine1")
+	R<List<UserSysInfoVo>> getUserListByIds(
+			@RequestParam("userIds") List<Long> userIds // 参数名需与服务端接口匹配
+	);
+}
