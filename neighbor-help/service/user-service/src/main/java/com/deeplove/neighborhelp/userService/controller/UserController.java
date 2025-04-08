@@ -17,10 +17,11 @@ import com.ruoyi.common.core.domain.R;
 import java.util.List;
 import java.util.Map;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.List;
 import java.util.function.Function;
 
+/**
+ * 用户管理
+ */
 @RestController
 public class UserController implements IUserController {
     @Autowired
@@ -57,12 +58,23 @@ public class UserController implements IUserController {
 
     @Override
     public R<Object> updatePhone(UserPhoneEditDto userPhoneEditDto) {
-        return handleUpdate(userApplication::updateUserProfile, userPhoneEditDto);
+        if(!userApplication.updatePhone(userPhoneEditDto)){
+            R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
+        }
+        return R.ok();
     }
 
+    /**
+     * 用户修改实名认证信息
+     * @param userRealProfileEditDto 用户实名信息
+     * @return
+     */
     @Override
     public R<Object> updateVerify(UserRealProfileEditDto userRealProfileEditDto) {
-        return handleUpdate(userApplication::updateUserProfile, userRealProfileEditDto);
+        if(!userApplication.updateVerify(userRealProfileEditDto)){
+            R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
+        }
+        return R.ok();
     }
 
     @Override
@@ -97,12 +109,12 @@ public class UserController implements IUserController {
 
 
     @Override
-    public R<Object> deleteUser(String verifyResult) {
+    public R<Object> deleteUser() {
         //用户未登录或者token无效
         if(!StpUtil.isLogin()){
             R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
         }
-        if(!userApplication.deleteUser((Long) StpUtil.getLoginIdAsLong(),verifyResult)){
+        if(!userApplication.deleteUser((Long) StpUtil.getLoginIdAsLong())){
             return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
         }
         return R.ok(ApiResponse.SUCCESS.getCode(),ApiResponse.SUCCESS.getMsg());

@@ -19,16 +19,14 @@ public interface IPhoneController {
      * @return code
      */
     @GetMapping
-    R<Object> getPhoneCode(@RequestParam String phone);
+    R<Object> getPhoneCode(@RequestParam String phone,@RequestParam String templateId);
 
     /**
      * 检查手机验证码和手机号
      *
      * @param phoneVerifyDto 手机号和验证码
-     * @param apiRequire
      * @return accessToken
      */
     @PostMapping
-    R<String> checkPhoneCode(@RequestBody PhoneVerifyDto phoneVerifyDto,
-                                             @RequestParam String apiRequire);
+    R<String> checkPhoneCode(@RequestBody PhoneVerifyDto phoneVerifyDto);
 }

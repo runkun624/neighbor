@@ -66,4 +66,6 @@ public interface IOrderService {
     List<OrderDetail> getOrderListForWorker(OrderDetail orderDetail);
 
     List<OrderDetail> getOrderListForUser(CommunityOrder order);
+
+    public boolean workerCancelOrder(Long orderId);
 }

@@ -69,7 +69,7 @@ public class IUserControllerFallBack implements IUserClient {
 
 
     @Override
-    public R<Object> deleteUser(String verifyResult) {
+    public R<Object> deleteUser() {
         return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
     }
 

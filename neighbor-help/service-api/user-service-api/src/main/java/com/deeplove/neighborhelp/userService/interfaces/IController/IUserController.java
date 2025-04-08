@@ -64,8 +64,8 @@ public interface IUserController {
      *
      * @return R
      */
-    @DeleteMapping(PUBLIC_API_PREFIX+"/{verifyResult}")
-    R<Object> deleteUser(@PathVariable String verifyResult);
+    @DeleteMapping(PUBLIC_API_PREFIX)
+    R<Object> deleteUser();
 
     @GetMapping(PUBLIC_API_PREFIX + "/sysinfo/{userId}")
     R<UserSysInfoVo> getSysInfo(@PathVariable Long userId);
@@ -74,7 +74,7 @@ public interface IUserController {
      * 查询用户是否实名
      * @return
      */
-    @GetMapping(PUBLIC_API_PREFIX+"verify")
+    @GetMapping(PUBLIC_API_PREFIX+"/verify")
     R<String> checkVerified();
 
     /**

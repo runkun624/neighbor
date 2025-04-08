@@ -4,11 +4,13 @@ import com.tencentcloudapi.common.Credential;
 import com.tencentcloudapi.common.profile.ClientProfile;
 import com.tencentcloudapi.common.profile.HttpProfile;
 import com.tencentcloudapi.sms.v20190711.SmsClient;
+import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
+@Getter
 public class SMSUtil {
 
     @Value("${tencent.sms.secret-id}")
@@ -34,5 +36,7 @@ public class SMSUtil {
         // 实例化要请求产品(sms)的client对象，第二个参数是地域信息，
         return new SmsClient(cred, region, clientProfile);
     }
+
+
 }
 

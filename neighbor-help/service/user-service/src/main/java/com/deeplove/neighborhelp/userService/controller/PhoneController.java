@@ -19,18 +19,18 @@ public class PhoneController implements IPhoneController {
     private PhoneVerifyService phoneVerifyService;
 
     @Override
-    public R<Object> getPhoneCode(String phone) {
-        if (phoneVerifyService.sendPhoneCode(phone)==false) {
+    public R<Object> getPhoneCode(String phone,String templateId) {
+        if (phoneVerifyService.sendPhoneCode(phone,templateId)==false) {
             return R.fail(ApiResponse.PHONE_VERIFY_LIMITED.getCode(),ApiResponse.PHONE_VERIFY_LIMITED.getMsg());
         }
         return R.ok();
     }
 
     @Override
-    public R<String> checkPhoneCode(PhoneVerifyDto phoneVerifyDto, String apiRequire) {
-        if (!phoneVerifyService.checkPhoneCode(phoneVerifyDto.getPhone(), phoneVerifyDto.getAccessToken())) {
+    public R<String> checkPhoneCode(PhoneVerifyDto phoneVerifyDto) {
+        if (!phoneVerifyService.checkPhoneCode(phoneVerifyDto.getPhone(), phoneVerifyDto.getAccessCodeOld())) {
             return R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
         }
-        return R.ok(SaTempUtil.createToken(apiRequire, 60000));
+        return R.ok();
     }
 }
