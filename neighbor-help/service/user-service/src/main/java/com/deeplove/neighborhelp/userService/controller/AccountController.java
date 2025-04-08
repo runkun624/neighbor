@@ -40,7 +40,6 @@ public class AccountController implements IAccountController {
 
     @Override
     public R<UserSysInfoVo> loginByWx(LoginByWXDto loginByWXDto) {
-        //todo 前端获取的code一直无效
         Long userId=userApplication.loginByWxCode(loginByWXDto.getCode());
         if(userId==null){
             return R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());

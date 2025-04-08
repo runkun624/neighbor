@@ -1,6 +1,5 @@
 package com.deeplove.neighborhelp.userService.util;
 
-
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -17,9 +16,9 @@ import org.springframework.beans.factory.annotation.Value;
 import java.text.SimpleDateFormat;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Description;
 
 @Slf4j
-@Data
 @Configuration
 public class JsonUtil {
     @Value("${wechat.appid}")
@@ -113,7 +112,7 @@ public class JsonUtil {
         if (StringUtils.isEmpty(jsonString) || cls == null) {
             return null;
         }
-        return cls.equals(String.class) ? (T) jsonString :JSON.parseObject(jsonString, cls);
+        return cls.equals(String.class) ? (T) jsonString : JSON.parseObject(jsonString, cls);
     }
 
     /**
@@ -158,12 +157,14 @@ public class JsonUtil {
             jsonObject.put("code", code);
             String reqJsonStr = JsonUtil.objToString(jsonObject);
             phone = JSON.parseObject(HttpClientSslUtils.doPost(url, reqJsonStr));
+            JSONObject phoneInfo=phone.getJSONObject("phone_info");
+            String phoneNumber = phoneInfo.get("phoneNumber").toString();
             log.info("phone JSON: {}", phone.toJSONString());
             if (phone == null) {
                 log.info("获取手机号失败");
                 return null;
             }
-            return phone.getString("phoneNumber");
+            return phoneNumber;
         } catch (Exception e) {
             e.printStackTrace();
         }

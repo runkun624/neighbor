@@ -23,6 +23,7 @@ import com.deeplove.neighborhelp.fileService.infrastructure.feignClient.IFileCli
 import com.deeplove.neighborhelp.userService.interfaces.vo.VerifyVolunteerVo;
 import com.deeplove.neighborhelp.userService.util.JsonUtil;
 import com.deeplove.neighborhelp.userService.util.FacialRecognitionUtil;
+import com.deeplove.neighborhelp.userService.util.WXPhoneUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -60,7 +61,10 @@ public class UserApplication {
     @Autowired
     JsonUtil jsonUtil;
     @Autowired
+    WXPhoneUtil wxPhoneUtil;
+    @Autowired
     FacialRecognitionUtil facialRecognitionUtil;
+
     @Autowired(required = false)
     private KafkaProducerService producerService;
 
@@ -202,7 +206,8 @@ public class UserApplication {
     public Long loginByWxCode(String code) {
         // 1.接收小程序发送的code
         // 2.开发者服务器 登录凭证校验接口 appi + appsecret + code
-        String phone = jsonUtil.getPhoneNumber(code);
+        //String phone = jsonUtil.getPhoneNumber(code);
+        String phone = wxPhoneUtil.getPhoneNumber(code);
         System.out.println(phone);
         // 校验参数
         if (phone==null||phone.isEmpty()) {
