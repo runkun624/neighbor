@@ -1,6 +1,7 @@
 package com.deeplove.neighborhelp.userService.interfaces.IController;
 
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
@@ -106,8 +107,8 @@ public interface IUserController {
      * @param UserIds
      * @return
      */
-    @GetMapping("/tobedefine1")
-    List<UserSysInfoVo> getUserListByIds(List<Long> UserIds);
+
+    R<List<UserInfoByIdVo>> getUserListByIds(List<Long> UserIds);
 
     /**
      * 根据输入获取附近的用户

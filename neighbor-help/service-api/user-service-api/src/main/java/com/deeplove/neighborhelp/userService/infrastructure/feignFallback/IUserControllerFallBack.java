@@ -3,10 +3,8 @@ package com.deeplove.neighborhelp.userService.infrastructure.feignFallback;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
-import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
-import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
-import com.deeplove.neighborhelp.userService.interfaces.dto.UserRealProfileEditDto;
-import com.deeplove.neighborhelp.userService.interfaces.dto.VerifyVolunteerDto;
+import com.deeplove.neighborhelp.userService.interfaces.dto.*;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 
@@ -63,8 +61,8 @@ public class IUserControllerFallBack implements IUserClient {
     }
 
     @Override
-    public List<UserSysInfoVo> getUserListByIds(List<Long> UserIds) {
-        return null;
+    public R<List<UserInfoByIdVo>> getUserListByIds(List<Long> UserIds) {
+        return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
     }
 
 

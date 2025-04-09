@@ -16,6 +16,7 @@ import com.deeplove.neighborhelp.userService.domain.service.UserProfileService;
 import com.deeplove.neighborhelp.userService.domain.service.VolunteerRoleService;
 import com.deeplove.neighborhelp.userService.infrastructure.redis.UserRedis;
 import com.deeplove.neighborhelp.userService.interfaces.dto.*;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.community.common.core.utils.GenericConverter;
@@ -344,6 +345,32 @@ public class UserApplication {
         //更新实名信息到redis
         userRedis.updateUserInfo(user);
         return true;
+    }
+
+    /**
+     * 内部接口 根据用户id获取用户信息
+     * @param userIds
+     * @return
+     */
+    public List<UserInfoByIdVo> getUserInfoByIds(List<Long> userIds) {
+        List<UserInfoByIdVo> userList=new ArrayList<>();
+        for(Long userId:userIds){
+            User user = sysUserRepository.getSysUserById(userId);
+            if (user == null) {
+                return null;
+            }
+            user.desensitize();
+            UserInfoByIdVo userInfoByIdVo=new UserInfoByIdVo().builder()
+                    .userId(user.getUserId())
+                    .avatar(user.getHttpavatar())
+                    .realName(user.getRealName())
+                    .userName(user.getUserName())
+                    .nickName(user.getNickName())
+                    .build();
+            userList.add(userInfoByIdVo);
+        }
+
+        return userList;
     }
 
 
