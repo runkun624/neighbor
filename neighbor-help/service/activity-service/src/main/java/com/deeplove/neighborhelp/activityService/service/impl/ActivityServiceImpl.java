@@ -34,7 +34,6 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.neighborhelp.activityService.service.OssService;
 import com.deeplove.neighborhelp.activityService.service.UserContextService;
 import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
-
 import com.deeplove.neighborhelp.fileService.utils.FileUploadHelper;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
@@ -53,7 +52,6 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.Duration;

@@ -236,7 +236,7 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 						.filter(u -> u != null && id.equals(u.getUserId()))
 						.findFirst()
 						.orElse(null);
-				//TODO 用户模块该接口对返回实体类的定义错误，没有username和avtar字段，暂定为空
+				//TODO 用户模块该接口对返回实体类的定义错误，没有username字段，暂定为空
 				resultMap.put(id, user != null ?
 						Optional.ofNullable(/*user.getUserName()*/"默认用户")
 								.orElse("未知用户") : "用户不存在");
