@@ -5,7 +5,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class UserRealProfileEditDto extends BaseDto {
+public class UserRealProfileEditDto  {
     private String realName;
     private String idNumber;
 }

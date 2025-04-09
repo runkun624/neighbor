@@ -1,6 +1,9 @@
 package com.deeplove.neighborhelp.userService.application;
 
 
+import cn.dev33.satoken.stp.StpUtil;
+import com.alibaba.fastjson2.JSON;
+import com.deeplove.community.common.core.service.KafkaProducerService;
 import com.deeplove.neighborhelp.userService.domain.IRepository.ISysUserRepository;
 import com.deeplove.neighborhelp.userService.domain.IRepository.IUserAddressRepository;
 import com.deeplove.neighborhelp.userService.domain.IRepository.IUserContactsRepository;
@@ -12,14 +15,17 @@ import com.deeplove.neighborhelp.userService.domain.service.PhoneVerifyService;
 import com.deeplove.neighborhelp.userService.domain.service.UserProfileService;
 import com.deeplove.neighborhelp.userService.domain.service.VolunteerRoleService;
 import com.deeplove.neighborhelp.userService.infrastructure.redis.UserRedis;
-import com.deeplove.neighborhelp.userService.interfaces.dto.BaseDto;
-import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
-import com.deeplove.neighborhelp.userService.interfaces.dto.VerifyVolunteerDto;
+import com.deeplove.neighborhelp.userService.interfaces.dto.*;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.community.common.core.utils.GenericConverter;
 import com.deeplove.neighborhelp.fileService.infrastructure.feignClient.IFileClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.VerifyVolunteerVo;
+import com.deeplove.neighborhelp.userService.util.JsonUtil;
+import com.deeplove.neighborhelp.userService.util.FacialRecognitionUtil;
+import com.deeplove.neighborhelp.userService.util.WXPhoneUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,10 +34,10 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
+import static com.deeplove.community.common.core.constant.KafkaTopicConstant.USER_EVENT_LOGIN_TOPIC;
+@Slf4j
 @Service
 public class UserApplication {
     @Autowired
@@ -53,6 +59,15 @@ public class UserApplication {
     @Autowired
     IFileClient remoteFileService;
 
+    @Autowired
+    JsonUtil jsonUtil;
+    @Autowired
+    WXPhoneUtil wxPhoneUtil;
+    @Autowired
+    FacialRecognitionUtil facialRecognitionUtil;
+
+    @Autowired(required = false)
+    private KafkaProducerService producerService;
 
     public Long login(String phone, String accessCode) {
         // 校验参数
@@ -76,7 +91,19 @@ public class UserApplication {
         // 登录并保存该用户
         user.login();
         sysUserRepository.save(user);
+        //向kafka消息队列发送消息
+        sendLoginMsg(user);
         return user.getUserId();
+    }
+
+    private void sendLoginMsg(User user) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("userId", user.getUserId());
+        data.put("loginTime", user.getLoginDate());
+        data.put("roles", user.getRoleKeys());
+        if (producerService != null) {
+            producerService.send(USER_EVENT_LOGIN_TOPIC, JSON.toJSONString(data));
+        }
     }
 
     /**
@@ -130,13 +157,10 @@ public class UserApplication {
     /**
      * 注销用户
      * @param loginId
-     * @param verifyResult
      * @return
      */
-    public boolean deleteUser(Long loginId,String verifyResult) {
+    public boolean deleteUser(Long loginId) {
         User user = sysUserRepository.getSysUserById(loginId);
-
-        //todo 使用verifyResult字段进行人脸识别验证
         //用户订单和钱余额判定由前端调用 这里不在处理
         if (user == null) {
             return false;
@@ -180,9 +204,34 @@ public class UserApplication {
     }
 
 
-    public void loginByWxCode(String code) {
-        // 调用微信sdk获取phone
-        String phone = "";
+    public Long loginByWxCode(String code) {
+        // 1.接收小程序发送的code
+        // 2.开发者服务器 登录凭证校验接口 appi + appsecret + code
+        //String phone = jsonUtil.getPhoneNumber(code);
+        String phone = wxPhoneUtil.getPhoneNumber(code);
+        System.out.println(phone);
+        // 校验参数
+        if (phone==null||phone.isEmpty()) {
+            return null;
+        }
+        // 获取或新建用户
+        User user = sysUserRepository.getSysUserByPhone(phone);
+        if (user == null) {
+            user = User.register(phone);
+            //保存用户角色
+            volunteerRoleService.saveVolunteerRole(user.getUserId(), user.getRoleKeys().get(0));
+        }
+        //获取在线头像
+        if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){
+            String httpAvatar=remoteFileService.getPhotoUrl(user.getAvatar(),user.getPhonenumber()).getData();
+            user.setHttpavatar(httpAvatar);
+        }
+        // 登录并保存该用户
+        user.login();
+        sysUserRepository.save(user);
+        //向kafka消息队列发送消息
+        sendLoginMsg(user);
+        return user.getUserId();
     }
 
     /**
@@ -245,6 +294,7 @@ public class UserApplication {
                 .build();
     }
 
+
     /**
      * 根据生日计算年龄
      * @param birthday 生日
@@ -258,5 +308,70 @@ public class UserApplication {
         LocalDate currentDate = LocalDate.now();
         return Period.between(birthDate, currentDate).getYears();
     }
+    /**
+     * 修改手机号
+     */
+    public boolean updatePhone(UserPhoneEditDto userPhoneEditDto){
+        //校验手机验证码
+        if(phoneVerifyService.checkPhoneCode(userPhoneEditDto.getNewPhone(),userPhoneEditDto.getNewAccessCode())){
+            return false;
+        }
+        Long userId=StpUtil.getLoginIdAsLong();
+        //获取用户信息
+        User user=sysUserRepository.getSysUserById(userId);
+        user.setPhonenumber(userPhoneEditDto.getNewPhone());
+        //更新用户表
+        if(!sysUserRepository.updateOnly(user)){
+            return false;
+        }
+        //修改redis
+        userRedis.updateUserInfo(user);
+        return true;
+    }
+
+    public boolean updateVerify(UserRealProfileEditDto userRealProfileEditDto){
+        if(!facialRecognitionUtil.checkIdentityInfo(userRealProfileEditDto).equals("0")){
+            return false;
+        }
+        Long userId=StpUtil.getLoginIdAsLong();
+        User user=sysUserRepository.getSysUserById(userId);
+        //更新用户实名信息
+        user.setIdNumber(userRealProfileEditDto.getIdNumber());
+        user.setRealName(userRealProfileEditDto.getRealName());
+        if(sysUserRepository.updateOnly(user)==false){
+            log.error("数据库更新用户实名信息失败",userRealProfileEditDto);
+            return false;
+        }
+        //更新实名信息到redis
+        userRedis.updateUserInfo(user);
+        return true;
+    }
+
+    /**
+     * 内部接口 根据用户id获取用户信息
+     * @param userIds
+     * @return
+     */
+    public List<UserInfoByIdVo> getUserInfoByIds(List<Long> userIds) {
+        List<UserInfoByIdVo> userList=new ArrayList<>();
+        for(Long userId:userIds){
+            User user = sysUserRepository.getSysUserById(userId);
+            if (user == null) {
+                return null;
+            }
+            user.desensitize();
+            UserInfoByIdVo userInfoByIdVo=new UserInfoByIdVo().builder()
+                    .userId(user.getUserId())
+                    .avatar(user.getHttpavatar())
+                    .realName(user.getRealName())
+                    .userName(user.getUserName())
+                    .nickName(user.getNickName())
+                    .build();
+            userList.add(userInfoByIdVo);
+        }
+
+        return userList;
+    }
+
 
 }

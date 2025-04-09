@@ -58,7 +58,6 @@ public class User extends SysUser {
         List<String> roleKeys = new ArrayList<>();
         roleKeys.add(UserRole.USER.getRoleKey());
         user.setRoleKeys(roleKeys);
-        // todo:初始化用户信息，角色id 初始值暂未定 2替代-user
         return user;
     }
 

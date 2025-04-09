@@ -9,17 +9,16 @@ public class PhoneVerifyService {
     @Autowired
     private IVerifyRepository verifyRepository;
 
-    public boolean sendPhoneCode(String phone) {
+    public boolean sendPhoneCode(String phone,String templateId) {
         String code = verifyRepository.getPhoneCode(phone);
         if (code==null||code.isEmpty()) {
-            return verifyRepository.sendPhoneCode(phone);
+            return verifyRepository.sendPhoneCode(phone,templateId);
         }
         return true;
     }
 
     public boolean checkPhoneCode(String phone, String code) {
-//        String codeFromRedis = verifyRepository.getPhoneCode(phone);
-//        return codeFromRedis != null && codeFromRedis.equals(code);
-        return true;
+        String codeFromRedis = verifyRepository.getPhoneCode(phone);
+        return codeFromRedis != null && codeFromRedis.equals(code);
     }
 }

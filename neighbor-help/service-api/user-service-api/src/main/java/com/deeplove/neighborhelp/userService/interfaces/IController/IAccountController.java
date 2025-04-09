@@ -1,6 +1,7 @@
 package com.deeplove.neighborhelp.userService.interfaces.IController;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import com.deeplove.neighborhelp.userService.interfaces.dto.LoginByWXDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.LoginDto;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 
@@ -32,7 +33,7 @@ public interface IAccountController {
      * @return verifyResult
      */
     @PostMapping("/wx")
-    R<String> loginByWx(@RequestBody String code);
+    R<UserSysInfoVo> loginByWx(@RequestBody LoginByWXDto loginByWXDto);
 
     /**
      * 退出登陆

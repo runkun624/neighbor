@@ -28,12 +28,12 @@ public class VerifyRepository implements IVerifyRepository {
     }
 
     @Override
-    public boolean sendPhoneCode(String phone) {
+    public boolean sendPhoneCode(String phone,String codeType) {
         String phoneVerifyKey= RedisKeyConstants.PHONE_VERIFY + phone;
         if (redisTemplate.getExpire(phoneVerifyKey) > 0) {
             return false;
         }
-        return smsService.captcha(phone);
+        return smsService.captcha(phone,codeType);
     }
 
     @Override

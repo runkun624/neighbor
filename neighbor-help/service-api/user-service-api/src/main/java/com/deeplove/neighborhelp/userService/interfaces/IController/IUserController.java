@@ -1,6 +1,7 @@
 package com.deeplove.neighborhelp.userService.interfaces.IController;
 
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserProfileEditDto;
@@ -64,8 +65,8 @@ public interface IUserController {
      *
      * @return R
      */
-    @DeleteMapping(PUBLIC_API_PREFIX+"/{verifyResult}")
-    R<Object> deleteUser(@PathVariable String verifyResult);
+    @DeleteMapping(PUBLIC_API_PREFIX)
+    R<Object> deleteUser();
 
     @GetMapping(PUBLIC_API_PREFIX + "/sysinfo/{userId}")
     R<UserSysInfoVo> getSysInfo(@PathVariable Long userId);
@@ -74,7 +75,7 @@ public interface IUserController {
      * 查询用户是否实名
      * @return
      */
-    @GetMapping(PUBLIC_API_PREFIX+"verify")
+    @GetMapping(PUBLIC_API_PREFIX+"/verify")
     R<String> checkVerified();
 
     /**
@@ -106,8 +107,8 @@ public interface IUserController {
      * @param UserIds
      * @return
      */
-    @GetMapping("/tobedefine1")
-    List<UserSysInfoVo> getUserListByIds(List<Long> UserIds);
+
+    R<List<UserInfoByIdVo>> getUserListByIds(List<Long> UserIds);
 
     /**
      * 根据输入获取附近的用户
