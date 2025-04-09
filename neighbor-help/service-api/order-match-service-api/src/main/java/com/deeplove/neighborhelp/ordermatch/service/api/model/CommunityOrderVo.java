@@ -25,7 +25,7 @@ public class CommunityOrderVo {
     public CommunityOrderVo(OrderDetail orderDetail) {
         this.orderId = orderDetail.getId();
         this.userName = orderDetail.getUserName();
-        this.orderTag = orderDetail.getTagName();
+        this.orderTag = orderDetail.getTags();
         this.orderPrice = orderDetail.getPrice();
         this.orderStatus = orderDetail.getOrderStatus();
         this.orderAddress = orderDetail.getUserAddress();

@@ -28,9 +28,10 @@ public class OrderDetail {
     private LocalDateTime expectStartTime;
     private Integer expectDuration;
     private Integer price;
-    private List<String> tagName;
+    private List<String> tags;
     private String userName;
     private Boolean broadcast;
+    private LocalDateTime startTime;
 
     /**
      * 组合orderdetail输出
@@ -39,7 +40,7 @@ public class OrderDetail {
         this.id = communityOrder.getId();
         this.orderSn = communityOrder.getOrderSn();
         this.userName = userName;
-        this.tagName = tagNameList;
+        this.tags = tagNameList;
         this.price = communityOrder.getPrice();
         this.orderStatus = communityOrder.getOrderStatus();
         this.userAddress = communityOrder.getAddress();
@@ -50,6 +51,7 @@ public class OrderDetail {
         this.preferMinRate = communityOrder.getPreferMinRate();
         this.expectDuration = communityOrder.getExpectDuration();
         this.expectStartTime = communityOrder.getExpectStartTime();
+        this.startTime = communityOrder.getStartTime();
         this.broadcast = communityOrder.getBroadcast();
     }
 }

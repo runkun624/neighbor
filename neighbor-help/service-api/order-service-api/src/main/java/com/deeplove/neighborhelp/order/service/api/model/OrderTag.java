@@ -1,7 +1,10 @@
 package com.deeplove.neighborhelp.order.service.api.model;
 
 import com.baomidou.mybatisplus.annotation.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
@@ -10,6 +13,9 @@ import java.time.LocalDateTime;
  * @Date 2025/3/25 20:12
  **/
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @TableName("order_tag")
 public class OrderTag {
     /**
