@@ -6,6 +6,7 @@ import com.deeplove.neighborhelp.userService.domain.service.CheckVerifyService;
 import com.deeplove.neighborhelp.userService.interfaces.IController.IUserController;
 import com.deeplove.neighborhelp.userService.interfaces.dto.*;
 import com.deeplove.neighborhelp.userService.application.UserApplication;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.deeplove.community.common.core.response.ApiResponse;
@@ -103,8 +104,12 @@ public class UserController implements IUserController {
     }
 
     @Override
-    public List<UserSysInfoVo> getUserListByIds(List<Long> UserIds) {
-        return null;
+    public R<List<UserInfoByIdVo>> getUserListByIds(List<Long> userIds) {
+        List<UserInfoByIdVo> userInfoByIdVos=userApplication.getUserInfoByIds(userIds);
+        if(userInfoByIdVos==null||userInfoByIdVos.isEmpty()){
+            return  R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
+        }
+        return R.ok(userInfoByIdVos);
     }
 
 
