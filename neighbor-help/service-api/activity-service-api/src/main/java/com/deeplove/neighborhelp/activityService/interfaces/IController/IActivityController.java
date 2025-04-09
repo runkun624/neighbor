@@ -102,10 +102,10 @@ public interface IActivityController {
 	 */
 	@GetMapping()
 	R<PageResult<ActivityBrief>> getActivityList(
-			@RequestParam Integer tab,
-			@RequestParam String status,
-			@RequestParam String villageCode,
-			@RequestParam(defaultValue = "1") Integer page,
-			@RequestParam(defaultValue = "100") Integer pageSize
+			@RequestParam("tab") String tab,
+			@RequestParam("status") String status,
+			@RequestParam("villageCode") String villageCode,
+			@RequestParam(defaultValue = "1",value="page") Integer page,
+			@RequestParam(defaultValue = "100",value="pageSize") Integer pageSize
 			) throws Exception;
 }

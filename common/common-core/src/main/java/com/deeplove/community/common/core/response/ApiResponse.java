@@ -66,6 +66,8 @@ public enum ApiResponse {
 	SUGGEST_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000D", "提交建议失败"),
 	FILE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "0D000E", "文件下载失败"),
 	NO_DATA(HttpStatus.INTERNAL_SERVER_ERROR, "0D0002", "无数据导出"),
+	USER_SERVICE_UNAVAILABLE(HttpStatus.INTERNAL_SERVER_ERROR, "0D0004", "用户服务调用失败"),
+	File_SERVICE_UNAVAILABLE(HttpStatus.INTERNAL_SERVER_ERROR, "0D0006", "文件服务调用失败"),
 	/**
 	 * Authentic Service end
 	 */

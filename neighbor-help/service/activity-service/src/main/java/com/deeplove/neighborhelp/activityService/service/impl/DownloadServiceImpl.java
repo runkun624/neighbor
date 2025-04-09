@@ -1,29 +1,43 @@
 package com.deeplove.neighborhelp.activityService.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.neighborhelp.activityService.Strategy.ExportStrategy;
 import com.deeplove.neighborhelp.activityService.Strategy.ExportStrategyFactory;
+import com.deeplove.neighborhelp.activityService.domain.dto.UserBasicInfo;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
+import com.deeplove.neighborhelp.activityService.domain.query.CommentItem;
 import com.deeplove.neighborhelp.activityService.domain.vo.BaseExportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.SuggestionVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.TotalStatusVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.UserStatusForActivityVo;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
+import com.deeplove.neighborhelp.activityService.interfaces.feignClient.UserFeignService;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
 import com.deeplove.neighborhelp.activityService.service.IDownloadService;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
+import com.ruoyi.common.core.domain.R;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
 import java.io.ByteArrayOutputStream;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.List;
 import java.util.Map;
@@ -38,11 +52,12 @@ import java.util.stream.Collectors;
  * @Version 1.0
  */
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, ActivityUser> implements IDownloadService {
-	@Autowired
-	private ActivityUserMapper activityUserMapper;
-	@Autowired
-	private ExportStrategyFactory exportStrategyFactory;
+	private final ActivityUserMapper activityUserMapper;
+	private final ExportStrategyFactory exportStrategyFactory;
+	private final UserFeignService userFeignService;
 
 	@Override
 	public byte[] generateExcelFile(Long activityId, String type) throws IOException {
@@ -76,6 +91,7 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 			throw new RuntimeException("生成 Excel 失败: " + e.getMessage(), e);
 		}
 	}
+
 	private void generateSheetContent(Sheet sheet, ExportStrategy strategy, List<BaseExportVo> dataList) {
 		// 生成表头
 		String[] headers = strategy.getHeaders();
@@ -93,6 +109,7 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 			sheet.autoSizeColumn(i);
 		}
 	}
+
 	/**
 	 * 下载所有报名的人员名单
 	 *
@@ -198,12 +215,38 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 		if (userIds.isEmpty()) {
 			return Collections.emptyMap();
 		}
-		//TODO user-service模块或ruoyi-api-system模块没有提供批量查询用户名的接口
+		List<UserSysInfoVo> userInfos = Collections.emptyList();
 		try {
-			// 模拟远程调用（伪代码）
-			// return userServiceClient.batchGetRealnames(userIds);
-			return userIds.stream()
-					.collect(Collectors.toMap(id -> id, id -> "模拟用户_" + id));
+			R<List<UserSysInfoVo>> result = userFeignService.getUserListByIds(new ArrayList<>(userIds));
+			if (result != null && Objects.equals(result.getCode(), "200") && !CollectionUtils.isEmpty(result.getData())) {
+				userInfos = result.getData();
+			} else {
+				log.warn("调用用户模块接口失败,  code={}", result != null ? result.getCode() : "N/A");
+			}
+			final List<UserSysInfoVo> finalUserList = new ArrayList<>(userInfos);
+			// 2. 构建映射关系（自动处理顺序问题）
+			Map<Long, String> resultMap = new HashMap<>();
+			// 3. 双重校验保证数据完整性
+			Set<Long> receivedIds = finalUserList.stream()
+					.filter(Objects::nonNull)
+					.map(UserSysInfoVo::getUserId)
+					.collect(Collectors.toSet());
+			userIds.forEach(id -> {
+				UserSysInfoVo user = finalUserList.stream()
+						.filter(u -> u != null && id.equals(u.getUserId()))
+						.findFirst()
+						.orElse(null);
+				//TODO 用户模块该接口对返回实体类的定义错误，没有username字段，暂定为空
+				resultMap.put(id, user != null ?
+						Optional.ofNullable(/*user.getUserName()*/"默认用户")
+								.orElse("未知用户") : "用户不存在");
+			});
+			// 4. 数据一致性检查
+			if (resultMap.size() != userIds.size()) {
+				log.warn("用户数据不完整 请求数:{} 响应数:{}",
+						userIds.size(), receivedIds.size());
+			}
+			return resultMap;
 		} catch (Exception e) {
 			log.warn("获取用户实名信息失败，返回空映射");
 			return Collections.emptyMap();
@@ -228,6 +271,7 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 			return "未知状态";
 		}
 	}
+
 	/**
 	 * 复用查询逻辑
 	 *

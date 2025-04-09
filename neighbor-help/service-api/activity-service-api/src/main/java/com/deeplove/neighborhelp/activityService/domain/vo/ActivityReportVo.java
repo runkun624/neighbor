@@ -69,6 +69,12 @@ public class ActivityReportVo {
 	@Schema(description = "参与率")
 	private Double participationRate;
 
+	@Schema(description = "活动详情类型简报的数量")
+	private Integer activityDetailCount;
+
+	@Schema(description = "积极分子风采简报的数量")
+	private Integer activityActivistCount;
+
 	@Schema(description = "简报list")
 	private List<ReportItem> reportItems;
 }

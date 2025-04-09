@@ -26,7 +26,7 @@ public class ActivityUserController implements IActivityUserController {
 	@Override
 	public R<UserActivityVo> signUpActivity(Long activityId) {
 		//signed表示报名操作是否成功
-		boolean signed = activityUserService.signUpActivity(activityId);
+		boolean signed = activityUserService.signUpActivity(activityId).getData();
 		if (signed) {
 			UserActivityVo userActivityVo = new UserActivityVo();
 			userActivityVo.setSigned(true);
@@ -38,7 +38,7 @@ public class ActivityUserController implements IActivityUserController {
 	@Override
 	public R<UserActivityVo> cancelRegistrationForActivity(Long activityId) {
 		//取消报名操作是否成功
-		boolean signed = activityUserService.cancelRegistrationForActivity(activityId);
+		boolean signed = activityUserService.cancelRegistrationForActivity(activityId).getData();
 		if (signed) {
 			UserActivityVo userActivityVo = new UserActivityVo();
 			userActivityVo.setSigned(false);
@@ -51,13 +51,12 @@ public class ActivityUserController implements IActivityUserController {
 	@Override
 	public R<String> signInByQRCode(Long activityId) {
 //接收service返回的是否成功以及错误类型
-		UserRegistration result = activityUserService.signInByQRCode(activityId);
+		UserRegistration result = activityUserService.signInByQRCode(activityId).getData();
 		return switch (result) {
 			case NO_REGISTRATION -> R.fail(ApiResponse.NO_REGISTERATION.getCode(), ApiResponse.NO_REGISTERATION.getMsg());
 			case DUPLICATE_CHECK -> R.fail(ApiResponse.DUPLICATE_CKECK.getCode(), ApiResponse.DUPLICATE_CKECK.getMsg());
 			case CHECK_FAILED -> R.fail(ApiResponse.CKECK_FAILED.getCode(), ApiResponse.CKECK_FAILED.getMsg());
 			case CHECK_SUCCESS -> R.ok();
-			default -> null;
 		};
 	}
 	@Override

@@ -81,6 +81,6 @@ public interface IActivityService extends IService<Activity> {
      * @param villageCode
      * @return
      */
-    PageResult<ActivityBrief> getActivityList(Integer tab, String status, String villageCode,
+    PageResult<ActivityBrief> getActivityList(String tab, String status, String villageCode,
                                               Integer page, Integer pageSize) throws Exception;
 }

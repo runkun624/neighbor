@@ -1,6 +1,8 @@
 package com.deeplove.neighborhelp.skillService.interfaces.feignFallback;
 
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
+import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
 import com.ruoyi.common.core.domain.R;
@@ -22,6 +24,11 @@ public class RemoteSkillFallbackFactory implements FallbackFactory<RemoteSkillSe
             }
             @Override
             public R<Boolean> appendSkillById(Long userId, List<SkillCreateDTO> skills) {
+                return R.fail("服务不可用，请稍后重试");
+            }
+
+            @Override
+            public R<List<TagVo>> getSkillTags(List<Long> tagIds) {
                 return R.fail("服务不可用，请稍后重试");
             }
         };

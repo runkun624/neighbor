@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
 import com.deeplove.neighborhelp.activityService.enums.SuggestionResultEnum;
 import com.deeplove.neighborhelp.activityService.enums.UserRegistration;
+import com.ruoyi.common.core.domain.R;
 
 /**
  * @author 邹璞
@@ -18,14 +19,14 @@ public interface IActivityUserService extends IService<ActivityUser> {
 	 * @param activityId
 	 * @return
 	 */
-	boolean signUpActivity(Long activityId);
+	R<Boolean> signUpActivity(Long activityId);
 
 	/**
 	 * 用户取消报名活动
 	 * @param activityId
 	 * @return
 	 */
-	boolean cancelRegistrationForActivity(Long activityId);
+	R<Boolean> cancelRegistrationForActivity(Long activityId);
 
 	/**
 	 * 用户扫描二维码签到
@@ -33,7 +34,7 @@ public interface IActivityUserService extends IService<ActivityUser> {
 	 * @param activityId
 	 * @return
 	 */
-	UserRegistration signInByQRCode(Long activityId);
+	R<UserRegistration> signInByQRCode(Long activityId);
 
 	/**
 	 * 用户评论活动

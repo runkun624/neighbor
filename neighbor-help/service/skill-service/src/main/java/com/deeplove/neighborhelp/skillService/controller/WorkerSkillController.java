@@ -1,11 +1,14 @@
 package com.deeplove.neighborhelp.skillService.controller;
 
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
+import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
 import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillDetail;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
 import com.deeplove.neighborhelp.skillService.service.IWorkerSkillService;
 import com.ruoyi.common.core.domain.R;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,17 +24,30 @@ import java.util.List;
  * @Version 1.0
  */
 @RestController
+@RequiredArgsConstructor
 public class WorkerSkillController implements RemoteSkillService {
-	@Autowired
-	private IWorkerSkillService workerSkillService;
 
-	@GetMapping("/skills/userid")
-	public R<List<WorkerSkillSimpleVo>> getSkillsByUserId(@RequestParam Long userId) {
+	private final IWorkerSkillService workerSkillService;
+
+	//@GetMapping("/skills/userid")
+	@Override
+	public R<List<WorkerSkillSimpleVo>> getSkillsByUserId(Long userId) {
 		return workerSkillService.getSkillsByUserId(userId);
 	}
 
-	@PostMapping("/skills/append")
-	public R<Boolean> appendSkillById(@RequestParam Long userId, @RequestParam List<SkillCreateDTO> skills) {
+	//@PostMapping("/skills/append")
+	@Override
+	public R<Boolean> appendSkillById(Long userId, List<SkillCreateDTO> skills) {
 		return workerSkillService.appendSkillById(userId, skills);
 	}
+
+	@Override
+	public R<List<TagVo>> getSkillTags(List<Long> tagIds) {
+		return workerSkillService.getSkillTags(tagIds);
+	}
+	//@GetMapping("/skill/listTag")
+//	@Override
+//	public R<List<TagVo>> getSkillTags(List<Long> tagIds) {
+//		return workerSkillService.getSkillTags(tagIds);
+//	}
 }
