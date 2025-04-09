@@ -82,6 +82,7 @@ public class UserApplication {
         User user = sysUserRepository.getSysUserByPhone(phone);
         if (user == null) {
             user = User.register(phone);
+            volunteerRoleService.saveVolunteerRole(user.getUserId(),user.getRoleKeys().get(0));
         }
         //获取在线头像
         if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){

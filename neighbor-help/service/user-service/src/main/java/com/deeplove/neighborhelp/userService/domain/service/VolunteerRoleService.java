@@ -24,6 +24,7 @@ public class VolunteerRoleService {
         SysUserRole sysUserRole=new SysUserRole();
         sysUserRole.setRoleId(sysRole.getRoleId());
         sysUserRole.setUserId(userId);
+        sysUserRoleRepository.save(sysUserRole);
     }
 
 }
