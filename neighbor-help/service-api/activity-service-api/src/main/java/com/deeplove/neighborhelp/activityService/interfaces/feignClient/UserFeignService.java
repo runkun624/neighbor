@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.activityService.interfaces.feignClient;
 
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.infrastructure.feignFallback.IUserControllerFallBack;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -21,8 +22,8 @@ import java.util.List;
 public interface UserFeignService {
 	@GetMapping("/user/profile")
 	R<User> getUserSelfProfile();
-	@GetMapping("/tobedefine1")
-	R<List<UserSysInfoVo>> getUserListByIds(
-			@RequestParam("userIds") List<Long> userIds // 参数名需与服务端接口匹配
+	//@GetMapping("/tobedefine1")
+	R<List<UserInfoByIdVo>> getUserListByIds(
+			/*@RequestParam("userIds") */List<Long> userIds // 参数名需与服务端接口匹配
 	);
 }
