@@ -20,10 +20,10 @@ public class WorkSchedule {
 	private String dayOfWork;
     //TODO 和前端商量后这里可能需要传null值或特殊值
 	@JsonFormat(pattern = "HH:mm",timezone = "GMT+8")
-	@NotNull(message = "开始时间不能为空")
+	//@NotNull(message = "开始时间不能为空")
 	private LocalTime workStartTime;
 
 	@JsonFormat(pattern = "HH:mm",timezone = "GMT+8")
-	@NotNull(message = "结束时间不能为空")
+	//@NotNull(message = "结束时间不能为空")
 	private LocalTime workEndTime;
 }

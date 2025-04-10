@@ -27,10 +27,10 @@ public class WorkScheduleDTO {
 	private String dayOfWork;
 
 	@JsonFormat(pattern = "HH:mm",timezone = "GMT+8")
-	@NotNull(message = "工作开始时间不能为空")
+	//@NotNull(message = "工作开始时间不能为空")
 	private LocalTime workStartTime;
 
 	@JsonFormat(pattern = "HH:mm" ,timezone = "GMT+8")
-	@NotNull(message = "工作结束时间不能为空")
+	//@NotNull(message = "工作结束时间不能为空")
 	private LocalTime workEndTime;
 }
