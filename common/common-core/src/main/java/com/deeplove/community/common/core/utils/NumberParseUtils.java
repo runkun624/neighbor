@@ -29,4 +29,22 @@ public class NumberParseUtils {
     public static double parseDouble(String str) {
         return parseDouble(str, 0.0);
     }
+
+    /**
+     * 默认返回0
+     *
+     * @param str
+     * @return
+     */
+    public static int parseInt(String str) {
+        return parseInt(str, 0);
+    }
+
+    public static int parseInt(String str, int defaultValue) {
+        try {
+            return Integer.parseInt(str);
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
+    }
 }

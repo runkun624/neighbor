@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.orderservice.service;
 
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
+import com.deeplove.neighborhelp.order.service.api.model.DelayOrderDetail;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
 import com.deeplove.neighborhelp.order.service.api.model.WorkerFinishInfo;
@@ -38,14 +39,46 @@ public interface IOrderService {
      */
     List<OrderDetail> getOrderListByIdList(List<Long> orderIdList);
 
+    /**
+     * 创建定向订单
+     *
+     * @param orderDto
+     * @return
+     */
     boolean addDirectOrder(DirectOrderDto orderDto);
 
+    /**
+     * 取消订单
+     *
+     * @param id 订单编号
+     * @return
+     */
     boolean cancelOrder(Long id);
 
+    /**
+     * 邻工查看订单详情
+     *
+     * @param id 订单编号
+     * @return
+     */
     OrderDetail getOrderDetailForWorker(Long id);
 
+    /**
+     *
+     * 邻工开始订单
+     * @param id 订单编号
+     * @param workerStartInfo 开始输入信息
+     * @return
+     */
     boolean workerStartOrder(Long id, WorkerStartInfo workerStartInfo);
 
+    /**
+     * 邻工完成订单
+     *
+     * @param id
+     * @param workerFinishInfo
+     * @return
+     */
     boolean workerFinishOrder(Long id, WorkerFinishInfo workerFinishInfo);
 
     /**
@@ -68,4 +101,14 @@ public interface IOrderService {
     List<OrderDetail> getOrderListForUser(CommunityOrder order);
 
     public boolean workerCancelOrder(Long orderId);
+
+    List<DelayOrderDetail> getDelayOrderList(Long workerId);
+
+    /**
+     * 邻工接单
+     *
+     * @param id 订单id
+     * @return
+     */
+    Boolean acceptOrder(Long id);
 }

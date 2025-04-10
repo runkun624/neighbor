@@ -4,11 +4,14 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.deeplove.community.common.core.response.ApiResponse;
+import com.deeplove.community.common.core.type.Gender;
 import com.deeplove.community.common.core.type.UserCreditNotifyEvent;
 import com.deeplove.community.common.core.type.UserOrderNotifyEvent;
 import com.deeplove.community.common.core.service.KafkaProducerService;
+import com.deeplove.community.common.core.utils.NumberParseUtils;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
+import com.deeplove.neighborhelp.order.service.api.model.DelayOrderDetail;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.order.service.api.model.OrderSelect;
 import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
@@ -47,24 +50,33 @@ import ch.hsr.geohash.GeoHash;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.ConcurrentModificationException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import static com.deeplove.community.common.core.constant.KafkaTopicConstant.ORDER_NOTIFY_TOPIC;
 import static com.deeplove.community.common.core.constant.KafkaTopicConstant.USER_CHARITY_SCORE_NOTIFY_TOPIC;
 import static com.deeplove.community.common.core.constant.KafkaTopicConstant.USER_CREDIT_NOTIFY_TOPIC;
+import static com.deeplove.community.common.core.constant.RedisKeyConstants.WORKER_ORDER_CHECK;
+import static com.deeplove.community.common.core.constant.RedisKeyConstants.ORDER_DETAIL_KEY;
+import static com.deeplove.community.common.core.constant.RedisKeyConstants.WORKER_ORDER_KEY;
+import static com.deeplove.community.common.core.response.ApiResponse.ORDER_ACCEPTED;
+import static com.deeplove.community.common.core.response.ApiResponse.ORDER_ACCEPT_GENDER_ERROR;
+import static com.deeplove.community.common.core.response.ApiResponse.ORDER_ACCEPT_TIME_ERROR;
+import static com.deeplove.community.common.core.response.ApiResponse.ORDER_DIRECT_OPERATE_ERROR;
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_NOTFOUND;
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_OPERATE_ERROR;
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_OWNERROR;
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_STATUS_ERROR;
 import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.GEO_HASH_LENGTH;
-import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.ORDER_DETAIL_REDIS_PREFIX;
 import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.ORDER_REDIS_LOCK;
 
 /**
@@ -140,39 +152,52 @@ public class OrderServiceImpl implements IOrderService {
     public boolean addDirectOrder(DirectOrderDto orderDto) {
         if (orderDto == null || orderDto.getOrderDto() == null || CollectionUtils.isEmpty(orderDto.getWorkerIdList())) {
             log.error("Invalid orderDto {}", JSON.toJSONString(orderDto));
-            return false;
+            throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
         }
         CommunityOrder order = createOrder(orderDto.getOrderDto());
         order.setBroadcast(false);
-        orderMapper.insert(order);
+        if (orderMapper.insert(order) <= 0) {
+            throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
+        }
+        addOrderSelect(orderDto, order);
+        addOrderTag(orderDto.getOrderDto(), order);
+        return false;
+    }
+
+    // TODO获取tag内容
+    private void addOrderTag(CommunityOrderDto orderDto, CommunityOrder order) {
+        for (Long tagId : orderDto.getSkillIds()) {
+            int result = orderTagMapper.insert(OrderTag.builder()
+                            .tagId(tagId).orderId(order.getId())
+                    .build());
+            if (result <= 0) {
+                throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
+            }
+        }
+    }
+
+    private void addOrderSelect(DirectOrderDto orderDto, CommunityOrder order) {
         List<Long> workerIdList = orderDto.getWorkerIdList();
         for (Long workerId : workerIdList) {
             OrderSelect orderSelect = OrderSelect.builder()
                     .orderId(order.getId())
                     .workerId(workerId)
                     .build();
-            orderSelectMapper.insert(orderSelect);
+            int result = orderSelectMapper.insert(orderSelect);
+            if (result <= 0) {
+                throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
+            }
         }
-        return false;
     }
 
     private CommunityOrder createOrder(CommunityOrderDto orderDto) {
-        UserProfileVo user;
-        if (isDev()) {
-            user = new UserProfileVo();
-            user.setUserId(123L);
-        } else {
-            user = userClient.getUserPublicProfile(getUserId()).getData();
-        }
+        UserProfileVo user = getUserProfile();
         CommunityOrder order = new CommunityOrder();
         BeanUtils.copyProperties(orderDto, order);
         order.setUserId(user.getUserId());
         order.setOrderStatus(OrderStatus.PUBLISHED.getStatus());
         order.setOrderSn(OrderSnUtil.getOrderSn(user.getUserId()));
         order.setLatLon(getLatlon(orderDto));
-        LocalDateTime now = LocalDateTime.now();
-        order.setCreateTime(now);
-        order.setUpdateTime(now);
         return order;
     }
 
@@ -199,7 +224,7 @@ public class OrderServiceImpl implements IOrderService {
             if (order.getOrderStatus() == OrderStatus.ACCEPTED.getStatus()) {
                 String payStatus = getPayStatus(orderId);
                 if (StringUtils.isNotBlank(payStatus)) {
-                    throw new OrderOperateFailException(ApiResponse.ORDER_ACCEPTED);
+                    throw new OrderOperateFailException(ORDER_ACCEPTED);
                 } else {
                     updateOrderStatus(order);
                     sendOrderMsg(order, UserOrderNotifyEvent.orderCancel);
@@ -223,7 +248,7 @@ public class OrderServiceImpl implements IOrderService {
         order.setWorkerId(null);
         int updated = orderMapper.updateById(order); // 自动处理乐观锁版本号
         // TODO 考虑redis操作失败的场景
-        redisService.deleteObject(ORDER_DETAIL_REDIS_PREFIX + order.getId());
+        redisService.deleteObject(ORDER_DETAIL_KEY + order.getId());
         // 可选的更新结果检查
         if (updated == 0) {
             throw new ConcurrentModificationException("Order update failed due to concurrent modification");
@@ -248,7 +273,7 @@ public class OrderServiceImpl implements IOrderService {
             order.setOrderStatus(OrderStatus.STARTED.getStatus());
             int update = orderMapper.updateById(order);
             if (update > 0) {
-                String redisKey = ORDER_DETAIL_REDIS_PREFIX + orderId;
+                String redisKey = ORDER_DETAIL_KEY + orderId;
                 redisService.deleteObject(redisKey);
             } else {
                 throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
@@ -285,8 +310,15 @@ public class OrderServiceImpl implements IOrderService {
             order.setVoluntary(workerFinishInfo.getType() == WorkerFinishInfo.WorkFinishType.voluntary.getValue());
             int update = orderMapper.updateById(order);
             if (update > 0) {
-                String redisKey = ORDER_DETAIL_REDIS_PREFIX + orderId;
-                redisService.deleteObject(redisKey);
+                String orderDetailKey = ORDER_DETAIL_KEY + orderId;
+                redisService.deleteObject(orderDetailKey);
+                long workerId = StpUtil.getLoginIdAsLong();
+                String workOrderKey = WORKER_ORDER_KEY + workerId;
+                Set<Long> orderIdSet = redisService.getCacheSet(workOrderKey);
+                if (orderIdSet != null) {
+                    orderIdSet.removeIf(id -> Objects.equals(id, orderId));
+                    redisService.setCacheSet(workOrderKey, orderIdSet);
+                }
             } else {
                 throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
             }
@@ -314,6 +346,16 @@ public class OrderServiceImpl implements IOrderService {
 
     private static long getUserId() {
         return isDev() ? 222L : StpUtil.getLoginIdAsLong();
+    }
+
+    private UserProfileVo getUserProfile() {
+        if (isDev()) {
+            UserProfileVo userProfileVo = new UserProfileVo();
+            userProfileVo.setUserId(getUserId());
+            return userProfileVo;
+        } else {
+            return userClient.getUserPublicProfile(StpUtil.getLoginIdAsLong()).getData();
+        }
     }
 
     private void sendCreditMsg(CommunityOrder order, long userId) {
@@ -377,7 +419,7 @@ public class OrderServiceImpl implements IOrderService {
 
     private OrderDetail getOrderDetail(Long orderId) {
         // 1 优先从缓存查询
-        String redisKey = ORDER_DETAIL_REDIS_PREFIX + orderId;
+        String redisKey = ORDER_DETAIL_KEY + orderId;
         OrderDetail orderDetail = redisService.getCacheObject(redisKey, OrderDetail.class);
         if (orderDetail != null) {
             return orderDetail;
@@ -394,13 +436,7 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     private OrderDetail getOrderDetail(CommunityOrder order) {
-        UserProfileVo user;
-        if (isDev()) {
-            user = new UserProfileVo();
-            user.setUserId(123L);
-        } else {
-            user  = userClient.getUserPublicProfile(order.getUserId()).getData();
-        }
+        UserProfileVo user = getUserProfile();
         LambdaQueryWrapper<OrderTag> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(OrderTag::getOrderId, order.getId());
         List<OrderTag> tagList = orderTagMapper.selectList(wrapper);
@@ -444,9 +480,9 @@ public class OrderServiceImpl implements IOrderService {
     @Transactional
     public Boolean createBroadcastOrder(CommunityOrderDto order) {
         CommunityOrder communityOrder = createOrder(order);
-        communityOrder.setBroadcast(false);
         communityOrder.setBroadcast(true);
         int rows = orderMapper.insert(communityOrder);
+        addOrderTag(order, communityOrder);
         String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT, order.getId());
         redisService.setCacheObject(key, order);
         return rows != 0;
@@ -494,6 +530,150 @@ public class OrderServiceImpl implements IOrderService {
         return getOrderDetails(communityOrder);
     }
 
+
+    @Override
+    public List<DelayOrderDetail> getDelayOrderList(Long workerId) {
+        if (workerId == null || workerId <= 0) {
+            throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
+        }
+        // 1 从缓存读取
+        String redisKey = WORKER_ORDER_CHECK + workerId;
+        List<DelayOrderDetail> delayOrderList = redisService.getCacheList(redisKey);
+        if (!CollectionUtils.isEmpty(delayOrderList)) {
+            return delayOrderList;
+        }
+        // 2 查询数据库
+        LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(CommunityOrder::getWorkerId, workerId);
+        queryWrapper.in(CommunityOrder::getOrderStatus, OrderStatus.STARTED.getStatus(), OrderStatus.ACCEPTED.getStatus());
+        List<CommunityOrder> orderList = orderMapper.selectList(queryWrapper);
+        if (CollectionUtils.isEmpty(orderList)) {
+            return new ArrayList<>();
+        } else {
+            orderList.removeIf(OrderServiceImpl::isNotDelay);
+            if (CollectionUtils.isEmpty(orderList)) {
+                return new ArrayList<>();
+            }
+            List<DelayOrderDetail> delayOrderDetailList = orderList.stream().map(this::getDelayOrderDetail).toList();
+            redisService.setCacheObject(redisKey, delayOrderDetailList);
+            return delayOrderDetailList;
+        }
+    }
+
+    @Override
+    public Boolean acceptOrder(Long id) {
+        CommunityOrder communityOrder = orderMapper.selectById(id);
+        UserProfileVo user = getUserProfile();
+        // 校验订单
+        checkOrderAccept(id, communityOrder, user);
+        String lockKey = ORDER_REDIS_LOCK + id;
+        RLock lock = redissonClient.getLock(lockKey);
+
+        // 用户当前已接的订单
+        Set<Long> orderIdSet = getAcceptedOrder(user.getUserId());
+        if (orderIdSet == null) {
+            orderIdSet = new HashSet<>();
+        }
+        // 判断是否存在订单时间冲突
+        if (orderIdSet.stream().anyMatch(orderId -> !timeNotConflict(orderId, communityOrder))) {
+            throw new OrderOperateFailException(ORDER_ACCEPT_TIME_ERROR);
+        }
+
+        try {
+            if (!lock.tryLock(3, TimeUnit.SECONDS)) {
+                throw new OrderOperateFailException(ORDER_ACCEPT_GENDER_ERROR);
+            }
+            if (communityOrder.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
+                communityOrder.setOrderStatus(OrderStatus.ACCEPTED.getStatus());
+                communityOrder.setAcceptedTime(LocalDateTime.now());
+                int result = orderMapper.updateById(communityOrder);
+                if (result != 1) {
+                    throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
+                }
+                // 刷新redis
+                String workOrderKey = WORKER_ORDER_KEY + user;
+                orderIdSet.add(communityOrder.getId());
+                redisService.setCacheObject(workOrderKey, orderIdSet);
+                redisService.deleteObject(ORDER_DETAIL_KEY + communityOrder.getId());
+                return true;
+            }
+
+        } catch (InterruptedException e) {
+            throw new OrderOperateFailException(ORDER_ACCEPT_GENDER_ERROR);
+        } finally {
+            lock.unlock();
+        }
+
+        throw new OrderOperateFailException(ORDER_ACCEPTED);
+    }
+
+    private boolean timeNotConflict(Long orderId, CommunityOrder communityOrder) {
+        OrderDetail orderDetail = getOrderDetail(orderId);
+        LocalDateTime startTime = orderDetail.getStartTime() == null ? orderDetail.getExpectStartTime() :
+                orderDetail.getStartTime();
+        LocalDateTime endTime = startTime.plusMinutes(orderDetail.getExpectDuration());
+        LocalDateTime newOrderStart = communityOrder.getExpectStartTime();
+        LocalDateTime newOrderEnd = newOrderStart.plusMinutes(communityOrder.getExpectDuration());
+        return newOrderStart.isAfter(endTime) || newOrderEnd.isBefore(startTime);
+    }
+
+    private Set<Long> getAcceptedOrder(Long user) {
+        // 优先从redis获取
+        String workOrderKey = WORKER_ORDER_KEY + user;
+        Set<Long> orderIdSet = redisService.getCacheSet(workOrderKey);
+        if (!CollectionUtils.isEmpty(orderIdSet)) {
+            return orderIdSet;
+        }
+        // 缓存没有，从数据库查一遍，兼容redis数据可能没刷的场景
+        LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(CommunityOrder::getWorkerId, user);
+        queryWrapper.in(CommunityOrder::getOrderStatus, OrderStatus.STARTED.getStatus(), OrderStatus.ACCEPTED.getStatus());
+        List<CommunityOrder> orderList = orderMapper.selectList(queryWrapper);
+        if (CollectionUtils.isEmpty(orderList)) {
+            return new HashSet<>();
+        } else {
+            return orderList.stream().map(CommunityOrder::getId).collect(Collectors.toSet());
+        }
+    }
+
+    private void checkOrderAccept(Long id, CommunityOrder communityOrder, UserProfileVo user) {
+        if (communityOrder == null) {
+            throw new OrderOperateFailException(ORDER_NOTFOUND);
+        }
+        if (communityOrder.getOrderStatus() != OrderStatus.PUBLISHED.getStatus()) {
+            throw new OrderOperateFailException(ORDER_ACCEPTED);
+        }
+        if (communityOrder.getBroadcast() != null && !communityOrder.getBroadcast()) {
+            LambdaQueryWrapper<OrderSelect> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(OrderSelect::getOrderId, id);
+            OrderSelect orderSelect = orderSelectMapper.selectOne(wrapper);
+            if (orderSelect == null || orderSelect.getWorkerId() != user.getUserId()) {
+                throw new OrderOperateFailException(ORDER_DIRECT_OPERATE_ERROR);
+            }
+        }
+        if (communityOrder.getPreferGender() != Gender.unknow &&
+                communityOrder.getPreferGender().getValue() != NumberParseUtils.parseInt(user.getSex())) {
+            throw new OrderOperateFailException(ORDER_ACCEPT_GENDER_ERROR);
+        }
+    }
+
+    private DelayOrderDetail getDelayOrderDetail(CommunityOrder communityOrder) {
+        List<OrderTag> orderTagList = getOrderTagListByOrder(communityOrder.getId());
+        return DelayOrderDetail.builder()
+                .id(communityOrder.getId())
+                .orderSn(communityOrder.getOrderSn())
+                .startTime(communityOrder.getStartTime())
+                .tags(orderTagList.stream().map(OrderTag::getTagName).collect(Collectors.toList()))
+                .build();
+    }
+
+    private static boolean isNotDelay(CommunityOrder order) {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime acceptedTime = order.getAcceptedTime();
+        LocalDateTime expectEndTime = acceptedTime.plusMinutes(order.getExpectDuration());
+        return expectEndTime.isBefore(now);
+    }
+
     private List<OrderDetail> getOrderDetails(CommunityOrder communityOrder) {
         LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.setEntity(communityOrder);
@@ -531,24 +711,29 @@ public class OrderServiceImpl implements IOrderService {
         if (!order.getUserId().equals(getUserId())) {
             throw new OrderOperateFailException(ORDER_OWNERROR);
         }
-        //更新订单信息
-        order.setOrderStatus(OrderStatus.PUBLISHED.getStatus());
-        order.setWorkerId(null);
-        orderMapper.updateById(order);
-        //获取order_detail 存入redis
-        String redisKey = ORDER_DETAIL_REDIS_PREFIX + orderId;
-        OrderDetail orderDetail=getOrderDetail(order);
-        if (order != null && order.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
-            redisService.setCacheObject(redisKey, orderDetail);
-        }
-        //发送减少邻工信誉积分的消息到kafka
-        sendCreditSubtractMsg(order,getUserId());
-        //发送取消订单的消息到kafka
-        sendOrderMsg(order, UserOrderNotifyEvent.orderCancel);
-        //释放订单分布式锁
         String lockKey = ORDER_REDIS_LOCK + orderId;
         RLock lock = redissonClient.getLock(lockKey);
-        lock.unlock();
+        try {
+            lock.lock();
+            //更新订单信息
+            order.setOrderStatus(OrderStatus.PUBLISHED.getStatus());
+            order.setWorkerId(null);
+            orderMapper.updateById(order);
+            //获取order_detail 存入redis
+            String redisKey = ORDER_DETAIL_KEY + orderId;
+            OrderDetail orderDetail = getOrderDetail(order);
+            if (order.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
+                redisService.setCacheObject(redisKey, orderDetail);
+            }
+            //发送减少邻工信誉积分的消息到kafka
+            sendCreditSubtractMsg(order,getUserId());
+            //发送取消订单的消息到kafka
+            sendOrderMsg(order, UserOrderNotifyEvent.orderCancel);
+
+        } finally {
+            //释放订单分布式锁
+            lock.unlock();
+        }
         return true;
     }
     private void sendCreditSubtractMsg(CommunityOrder order, long userId) {
