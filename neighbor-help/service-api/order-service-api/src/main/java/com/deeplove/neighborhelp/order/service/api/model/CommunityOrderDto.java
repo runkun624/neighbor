@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Set;
+import java.util.List;
 
 /**
  * @Author wangxinran1
@@ -20,5 +20,5 @@ public class CommunityOrderDto extends CommunityOrder {
     private double longitude;
 
     // 技能列表
-    private Set<Long> skillIds;
+    private List<Long> skillIds;
 }
