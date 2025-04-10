@@ -1,6 +1,18 @@
 package com.deeplove.neighborhelp.commentService.service;
 
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.deeplove.neighborhelp.comment.service.api.domain.Comment;
+import com.deeplove.neighborhelp.comment.service.api.vo.UploadCommentVo;
+import com.deeplove.neighborhelp.comment.service.api.vo.UserCommentScoreVo;
+import org.springframework.transaction.annotation.Transactional;
+
 public interface ICommentService {
 
+    @Transactional
+    void uploadComment(UploadCommentVo uploadCommentVo);
+
+    Page<Comment> getCommentsByWorkerId(Long workerId, int pageNum, int pageSize);
+
+    UserCommentScoreVo getUserCommentScore(Long userId);
 }

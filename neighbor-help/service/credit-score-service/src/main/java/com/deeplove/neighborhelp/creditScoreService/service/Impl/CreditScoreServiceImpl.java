@@ -34,7 +34,6 @@ public class CreditScoreServiceImpl implements ICreditScoreService {
         Credit credit = creditMapper.selectOne(lambdaQueryWrapper);
         CreditScoreResponseVo creditScoreResponseVo = CreditScoreResponseVo.builder()
                 .score(credit.getScore()).build();
-
         return creditScoreResponseVo;
     }
 
@@ -65,13 +64,7 @@ public class CreditScoreServiceImpl implements ICreditScoreService {
         CreditTransaction creditTransaction = CreditTransaction.builder()
                 .workerId(workId)
                 .orderId(creditScoreRequestVo.getOrderId())
-                .changeValue(creditScoreRequestVo.getChangeValue())
-                .changeType(creditScoreRequestVo.getChangeType())
-                .createTime(LocalDateTime.now()).build();
+                .changeValue(creditScoreRequestVo.getChangeValue()).build();
         return creditTransactionMapper.insert(creditTransaction);
     }
-
-
-
-
 }

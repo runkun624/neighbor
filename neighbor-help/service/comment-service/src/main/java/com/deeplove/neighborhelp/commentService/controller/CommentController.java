@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.commentService.controller;
 
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.deeplove.neighborhelp.commentService.service.ICommentService;
 import com.deeplove.neighborhelp.commentService.service.Impl.CommentService;
 import com.deeplove.neighborhelp.comment.service.api.domain.Comment;
 import com.deeplove.neighborhelp.comment.service.api.vo.UploadCommentVo;
@@ -15,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class CommentController {
     @Resource
-    private CommentService commentService;
+    private ICommentService commentService;
 
     /**
      * 根据用户ID 获取评论列表，并支持分页查询。

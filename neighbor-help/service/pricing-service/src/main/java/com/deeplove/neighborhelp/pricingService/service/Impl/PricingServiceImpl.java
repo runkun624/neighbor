@@ -124,7 +124,6 @@ public class PricingServiceImpl implements IPricingService {
         );
         if (existing != null) {
             existing.setMinFee(minFee);
-            existing.setUpdateTime(LocalDateTime.now());
             priceSettingMapper.updateById(existing);
 
             // 更新 Redis

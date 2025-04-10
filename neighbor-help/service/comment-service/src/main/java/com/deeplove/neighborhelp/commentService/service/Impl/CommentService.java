@@ -28,7 +28,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
-import java.time.LocalDateTime;
 import java.util.Map;
 
 
@@ -51,6 +50,7 @@ public class CommentService implements ICommentService {
     RedisTemplate<String,Object> redisTemplate;
 
     @Transactional
+    @Override
     public void uploadComment(UploadCommentVo uploadCommentVo) {
         if(!(StpUtil.getLoginId() instanceof Long)){
             return;
@@ -60,8 +60,6 @@ public class CommentService implements ICommentService {
 //        Long userId = 3L;   //测试使用
         Comment comment = uploadCommentVo.toComment(uploadCommentVo);
         comment.setUserId(userId);              //这个评价用户id，workerId是被评价用户id
-        comment.setCreateTime(LocalDateTime.now());
-        comment.setUpdateTime(LocalDateTime.now());
         comment.setId(snowflake.nextId());
         updateCommentAndScore(comment);
     }
@@ -105,15 +103,13 @@ public class CommentService implements ICommentService {
         userCommentScore.setFinalQuantityScore(BigDecimal.valueOf(comment.getQualityScore()));
         userCommentScore.setFinalCostEffectiveScore(BigDecimal.valueOf(comment.getCostEffectiveScore()));
         userCommentScore.setFinalScore(calculateFinalScore(comment));
-        userCommentScore.setCreateTime(LocalDateTime.now());
-        userCommentScore.setUpdateTime(LocalDateTime.now());
+
         userCommentScoreMapper.insert(userCommentScore);
     }
 
     private void updateExistingUserCommentScore(Comment comment, UserCommentScoreVo userCommentScoreVo) {
         UserCommentScoreVo newUserCommentScoreVo = calculateUpdatedUserScore(userCommentScoreVo, comment);
         UserCommentScore userCommentScore = newUserCommentScoreVo.toUserCommentScore();
-        userCommentScore.setUpdateTime(LocalDateTime.now());
         QueryWrapper<UserCommentScore> queryWrapper = new QueryWrapper<UserCommentScore>()
                 .eq("user_id", comment.getWorkerId());
         userCommentScoreMapper.update(userCommentScore, queryWrapper);
@@ -171,6 +167,7 @@ public class CommentService implements ICommentService {
                 .build();
     }
 
+    @Override
     public Page<Comment> getCommentsByWorkerId(Long workerId, int pageNum, int pageSize) {
         if (workerId == null || pageNum < 1 || pageSize < 1) {
             throw new IllegalArgumentException("参数不合法");
@@ -188,6 +185,7 @@ public class CommentService implements ICommentService {
         return commentMapper.selectPage(page, queryWrapper);
     }
 
+    @Override
     public UserCommentScoreVo getUserCommentScore(Long userId) {
         String redisKey = REDIS_PREFIX + userId;
         // 2. 先查询 Redis
