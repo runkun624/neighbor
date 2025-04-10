@@ -53,8 +53,8 @@ public class AccountController implements IAccountController {
 
     @Override
     @SaCheckLogin
-    public R<String> logout() {
+    public R<Object> logout() {
         StpUtil.logout();
-        return R.ok("good bye");
+        return R.ok();
     }
 }

@@ -330,6 +330,11 @@ public class UserApplication {
         return true;
     }
 
+    /**
+     * 实名认证接口
+     * @param userRealProfileEditDto
+     * @return
+     */
     public boolean updateVerify(UserRealProfileEditDto userRealProfileEditDto){
         if(!facialRecognitionUtil.checkIdentityInfo(userRealProfileEditDto).equals("0")){
             return false;

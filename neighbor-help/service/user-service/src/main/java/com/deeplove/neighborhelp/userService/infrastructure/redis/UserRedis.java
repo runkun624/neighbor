@@ -99,5 +99,4 @@ public class UserRedis {
         hashOps.put(profileKey,"avatar", user.getAvatar());
     }
 
-
 }
