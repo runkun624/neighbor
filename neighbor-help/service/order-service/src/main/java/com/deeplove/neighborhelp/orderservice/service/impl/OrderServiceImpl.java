@@ -28,6 +28,8 @@ import com.deeplove.neighborhelp.orderservice.mapper.OrderTagMapper;
 import com.deeplove.neighborhelp.orderservice.mapper.WorkerServiceEvidenceMapper;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
 import com.deeplove.neighborhelp.orderservice.util.OrderSnUtil;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
+import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.ruoyi.common.core.utils.SpringUtils;
@@ -76,6 +78,7 @@ import static com.deeplove.community.common.core.response.ApiResponse.ORDER_NOTF
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_OPERATE_ERROR;
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_OWNERROR;
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_STATUS_ERROR;
+import static com.deeplove.community.common.core.response.ApiResponse.USER_NOT_FOUND;
 import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.GEO_HASH_LENGTH;
 import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.ORDER_REDIS_LOCK;
 
@@ -108,6 +111,9 @@ public class OrderServiceImpl implements IOrderService {
 
     @Autowired
     WorkerServiceEvidenceMapper workerServiceEvidenceMapper;
+
+    @Autowired(required = false)
+    RemoteSkillService skillService;
 
     @Override
     public List<OrderDetail> getDirectOrderListByWorkerId(long workerId) {
@@ -164,11 +170,17 @@ public class OrderServiceImpl implements IOrderService {
         return false;
     }
 
-    // TODO获取tag内容
     private void addOrderTag(CommunityOrderDto orderDto, CommunityOrder order) {
-        for (Long tagId : orderDto.getSkillIds()) {
+        List<TagVo> tagVos = skillService.getSkillTags(orderDto.getSkillIds()).getData();
+        if (CollectionUtils.isEmpty(tagVos)) {
+            log.error("getSkillTags from skillIds is empty, " + JSON.toJSONString(orderDto.getSkillIds()));
+            return;
+        }
+        for (TagVo tagVo : tagVos) {
             int result = orderTagMapper.insert(OrderTag.builder()
-                            .tagId(tagId).orderId(order.getId())
+                            .tagId(tagVo.getTagId())
+                            .tagName(tagVo.getTagName())
+                    .orderId(order.getId())
                     .build());
             if (result <= 0) {
                 throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
@@ -354,7 +366,11 @@ public class OrderServiceImpl implements IOrderService {
             userProfileVo.setUserId(getUserId());
             return userProfileVo;
         } else {
-            return userClient.getUserPublicProfile(StpUtil.getLoginIdAsLong()).getData();
+            UserProfileVo  userProfileVo = userClient.getUserPublicProfile(StpUtil.getLoginIdAsLong()).getData();
+            if (userProfileVo == null) {
+                throw new OrderOperateFailException(USER_NOT_FOUND);
+            }
+            return userProfileVo;
         }
     }
 
@@ -607,6 +623,55 @@ public class OrderServiceImpl implements IOrderService {
         throw new OrderOperateFailException(ORDER_ACCEPTED);
     }
 
+    @Override
+    @Transactional
+    public Boolean rejectOrder(Long id) {
+        CommunityOrder communityOrder = orderMapper.selectById(id);
+        // 校验订单
+        checkRejectOrder(communityOrder);
+        // 修改状态
+        updateOrderSelect(id);
+        // 判断是否所有worker都已拒绝
+        updateOrderIfAllReject(id, communityOrder);
+        return true;
+    }
+
+    private void updateOrderIfAllReject(Long id, CommunityOrder communityOrder) {
+        LambdaQueryWrapper<OrderSelect> queryAllWorker = new LambdaQueryWrapper<>();
+        queryAllWorker.eq(OrderSelect::getOrderId, id);
+        queryAllWorker.ne(OrderSelect::getAccepted, 0);
+        long remainWork = orderSelectMapper.selectCount(queryAllWorker);
+        if (remainWork <= 0) {
+            log.info("all Reject order id:{}", id);
+            communityOrder.setBroadcast(true);
+            orderMapper.updateById(communityOrder);
+            redisService.deleteObject(ORDER_DETAIL_KEY + communityOrder.getId());
+            sendOrderMsg(communityOrder, UserOrderNotifyEvent.orderReject);
+        }
+    }
+
+    private void updateOrderSelect(Long id) {
+        LambdaQueryWrapper<OrderSelect> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(OrderSelect::getOrderId, id);
+        UserProfileVo user = getUserProfile();
+        queryWrapper.eq(OrderSelect::getWorkerId, user.getUserId());
+        OrderSelect orderSelect = orderSelectMapper.selectOne(queryWrapper);
+        if (orderSelect == null) {
+            throw new OrderOperateFailException(ORDER_DIRECT_OPERATE_ERROR);
+        }
+        orderSelect.setAccepted(0);
+        orderSelectMapper.updateById(orderSelect);
+    }
+
+    private static void checkRejectOrder(CommunityOrder communityOrder) {
+        if (communityOrder == null) {
+            throw new OrderOperateFailException(ORDER_NOTFOUND);
+        }
+        if (communityOrder.getOrderStatus() != OrderStatus.PUBLISHED.getStatus()) {
+            throw new OrderOperateFailException(ORDER_STATUS_ERROR);
+        }
+    }
+
     private boolean timeNotConflict(Long orderId, CommunityOrder communityOrder) {
         OrderDetail orderDetail = getOrderDetail(orderId);
         LocalDateTime startTime = orderDetail.getStartTime() == null ? orderDetail.getExpectStartTime() :
@@ -647,7 +712,7 @@ public class OrderServiceImpl implements IOrderService {
             LambdaQueryWrapper<OrderSelect> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(OrderSelect::getOrderId, id);
             OrderSelect orderSelect = orderSelectMapper.selectOne(wrapper);
-            if (orderSelect == null || orderSelect.getWorkerId() != user.getUserId()) {
+            if (orderSelect == null || !Objects.equals(orderSelect.getWorkerId(), user.getUserId())) {
                 throw new OrderOperateFailException(ORDER_DIRECT_OPERATE_ERROR);
             }
         }

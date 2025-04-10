@@ -229,13 +229,36 @@ public class OrderServiceController extends BaseController {
         return R.ok(orderService.workerCancelOrder(orderId));
     }
 
+    /**
+     * 检查订单超时
+     *
+     * @param id
+     * @return
+     */
     @GetMapping("/worker/{id}/delay/order")
     R<List<DelayOrderDetail>> getDelayOrderList(@PathVariable Long id) {
         return R.ok(orderService.getDelayOrderList(id));
     }
 
+    /**
+     * 邻工接单
+     *
+     * @param id
+     * @return
+     */
     @PutMapping("/order/worker/{id}/accept")
     R<Boolean> acceptOrder(@PathVariable Long id) {
         return R.ok(orderService.acceptOrder(id));
+    }
+
+    /**
+     * 邻工拒单
+     *
+     * @param id 订单ID
+     * @return 操作结果
+     */
+    @PutMapping("/order/worker/{id}/reject")
+    public R<Boolean> rejectOrder(@PathVariable Long id) {
+        return R.ok(orderService.rejectOrder(id));
     }
 }
