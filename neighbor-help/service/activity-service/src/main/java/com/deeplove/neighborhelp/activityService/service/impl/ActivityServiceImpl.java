@@ -36,6 +36,7 @@ import com.deeplove.neighborhelp.activityService.service.UserContextService;
 import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
 import com.deeplove.neighborhelp.fileService.utils.FileUploadHelper;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.WriterException;
@@ -403,9 +404,9 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		Set<Long> userIds = activityUsers.stream()
 				.map(ActivityUser::getUserId)
 				.collect(Collectors.toSet());
-		List<UserSysInfoVo> userInfos = Collections.emptyList();
+		List<UserInfoByIdVo> userInfos = Collections.emptyList();
 		try {
-			R<List<UserSysInfoVo>> result = userFeignService.getUserListByIds(new ArrayList<>(userIds));
+			R<List<UserInfoByIdVo>> result = userFeignService.getUserListByIds(new ArrayList<>(userIds));
 			if (result != null && Objects.equals(result.getCode(), "200") && !CollectionUtils.isEmpty(result.getData())) {
 				userInfos = result.getData();
 			} else {
@@ -415,8 +416,8 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 			log.error("调用用户模块接口异常, activityId={}", activityId, e);
 		}
 		// 4. 构建用户信息缓存Map（ID -> 用户信息）
-		Map<Long, UserSysInfoVo> userInfoMap = userInfos.stream()
-				.collect(Collectors.toMap(UserSysInfoVo::getUserId, Function.identity()));
+		Map<Long, UserInfoByIdVo> userInfoMap = userInfos.stream()
+				.collect(Collectors.toMap(UserInfoByIdVo::getUserId, Function.identity()));
 		// 5. 合并数据生成CommentItem列表
 		return activityUsers.stream()
 				.map(activityUser -> {
@@ -425,12 +426,9 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 					item.setSuggestion(activityUser.getSuggestion());
 					item.setCreateTime(activityUser.getCreateTime());
 					// 获取用户名和头像，若用户信息不存在则设为默认值
-					UserSysInfoVo userInfo = userInfoMap.get(activityUser.getUserId());
-                    //TODO 用户模块该接口对返回实体类的定义错误，没有username和avtar字段，暂定为空
-					item.setUserName("未知用户");
-					item.setAvatar("");
-					//item.setUserName(userInfo != null ? userInfo.getUserName() : "未知用户");
-					//item.setAvatar(userInfo != null ? userInfo.getAvatar() : "");
+					UserInfoByIdVo userInfo = userInfoMap.get(activityUser.getUserId());
+					item.setUserName(userInfo != null ? userInfo.getUserName() : "未知用户");
+					item.setAvatar(userInfo != null ? userInfo.getAvatar() : "");
 					return item;
 				})
 				.collect(Collectors.toList());

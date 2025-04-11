@@ -11,7 +11,10 @@ import org.springframework.cloud.openfeign.FeignClient;
 import com.deeplove.community.common.core.constant.ServiceNameConstants;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import java.util.List;
 
 
@@ -34,7 +37,7 @@ public interface RemoteSkillService {
      * @return
      */
     @PostMapping("/skills/append")
-    R<Boolean> appendSkillById(@RequestParam Long userId, @RequestParam List<SkillCreateDTO> skills);
+    R<Boolean> appendSkillById(@RequestParam Long userId, @RequestBody List<SkillCreateDTO> skills);
 
     /**
      * 批量查询技能标签

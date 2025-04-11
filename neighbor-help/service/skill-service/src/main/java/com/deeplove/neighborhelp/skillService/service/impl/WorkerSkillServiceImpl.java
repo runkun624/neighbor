@@ -27,9 +27,12 @@ import org.springframework.data.redis.connection.StringRedisConnection;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.types.Expiration;
+import org.springframework.data.redis.serializer.StringRedisSerializer;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.deeplove.neighborhelp.skillService.enums.RedisKeyEnum;
+
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -59,7 +62,9 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 	private final WorkerSkillDetailMapper workerSkillDetailMapper;
 	private final RedisTemplate<String, Object> redisTemplate;
 	private final SkillTagMapper skillTagMapper;
-	
+	private final RedisTemplate<String, String> stringStringRedisTemplate;
+	private final RedisTemplate<String, Object> jsonRedisTemplate;
+
 	@Override
 	public R<List<WorkerSkillSimpleVo>> getSkillsByUserId(Long userId) {
 		// 参数校验
@@ -133,9 +138,14 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 				.map(id -> RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + id)
 				.toList();
 		// 2. 使用Pipeline批量获取缓存
-		List<Object> cachedNames = redisTemplate.executePipelined((RedisCallback<String>) connection -> {
-			StringRedisConnection stringConn = (StringRedisConnection) connection;
-			keys.forEach(stringConn::get);
+		List<Object> cachedNames = stringStringRedisTemplate.executePipelined((RedisCallback<String>) connection -> {
+//			StringRedisConnection stringConn = (StringRedisConnection) connection;
+//			keys.forEach(stringConn::get);
+			keys.forEach(key ->{
+				// 使用stringCommands()替代弃用的get(byte[])
+				byte[] keyBytes = key.getBytes(StandardCharsets.UTF_8);
+				connection.stringCommands().get(keyBytes);
+			});
 			return null;
 		});
 		// 3. 处理缓存结果
@@ -169,22 +179,33 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 		dbTags.forEach(tag -> {
 			result.add(new TagVo(tag.getId(), tag.getTagName()));
 			String key = RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + tag.getId();
-			redisTemplate.opsForValue().set(key, tag.getTagName(), 30, TimeUnit.MINUTES);
+			stringStringRedisTemplate.opsForValue().set(key, tag.getTagName(), 30, TimeUnit.MINUTES);
 		});
 
 		// 2. 处理不存在的数据（防穿透）
 		Set<Long> existIds = dbTags.stream().map(SkillTag::getId).collect(Collectors.toSet());
-		redisTemplate.executePipelined((RedisCallback<Void>) connection -> {
-			StringRedisConnection strConn = (StringRedisConnection) connection;
-			existIds.forEach(id ->
-					strConn.set(
-							RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + id,
-							"",
-							Expiration.seconds(300), // 过期时间300秒（5分钟）
-							RedisStringCommands.SetOption.SET_IF_ABSENT // 仅当键不存在时设置
-					)
+		stringStringRedisTemplate.executePipelined((RedisCallback<Void>) connection -> {
+			StringRedisSerializer keySerializer = new StringRedisSerializer();
+			existIds.forEach(id ->{
+					// 手动序列化键和值
+			byte[] keyBytes = keySerializer.serialize(
+					RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + id
 			);
-			return null;
+			byte[] valueBytes = keySerializer.serialize(""); // 空字符串防穿透
+
+			// 调用stringCommands().set()方法
+				if (keyBytes != null) {
+					if (valueBytes != null) {
+						connection.stringCommands().set(
+								keyBytes,
+								valueBytes,
+								Expiration.seconds(300),
+								RedisStringCommands.SetOption.SET_IF_ABSENT
+						);
+					}
+				}
+			});
+		return null;
 		});
 	}
 
