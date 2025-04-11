@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.userService.infrastructure.feignFallback;
 
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.deeplove.neighborhelp.userService.interfaces.dto.*;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
@@ -67,6 +68,20 @@ public class IUserControllerFallBack implements IUserClient {
 
     @Override
     public R<Object> deleteAddress(Long addressId) {
+        return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
+    }
+
+    @Override
+    public R<Object> saveAddress(UserAddress userAddress) {
+        return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
+    }
+
+    @Override
+    public R<Object> updateAddress(UserAddress userAddress) {
+        return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
+    }
+    @Override
+    public R<UserAddress> searchAddress(Long addressId) {
         return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
     }
 

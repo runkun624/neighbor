@@ -62,4 +62,14 @@ public class UserAddressRepository implements IUserAddressRepository {
     public UserAddress getUserAddressesByAddressId(Long addressId) {
         return userAddressMapper.selectById(addressId);
     }
+
+    @Override
+    public boolean saveAddresses(UserAddress userAddress) {
+        return userAddressMapper.insertOrUpdate(userAddress);
+    }
+
+    @Override
+    public UserAddress searchAddresses(Long addressId) {
+        return userAddressMapper.selectById(addressId);
+    }
 }

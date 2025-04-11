@@ -23,6 +23,9 @@ public enum ApiResponse {
     ACCOUNT_DELETE_UNWITHDRAW(HttpStatus.OK, "020003", "用户有未体现余额"),
     UPDATE_DEFAULT_ADDRESS_FALED(HttpStatus.OK,"020005","修改该默认地址失败"),
     DELETE_ADDRESS_FALED(HttpStatus.OK,"020006","删除地址失败"),
+    UPDATE_ADDRESS_FALED(HttpStatus.OK,"020007","更新地址失败"),
+    SAVE_ADDRESS_FALED(HttpStatus.OK,"020008","新增地址失败"),
+    NOT_FOUND_ADDRESS(HttpStatus.OK,"020009","该地址不存在"),
     /**
      * Order Service
      */
