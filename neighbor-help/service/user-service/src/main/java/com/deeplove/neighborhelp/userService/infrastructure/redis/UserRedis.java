@@ -52,6 +52,7 @@ public class UserRedis {
         profileMap.put("httpAvatar", user.getHttpavatar());
         profileMap.put("realName", user.getRealName());
         profileMap.put("idNumber", user.getIdNumber());
+        profileMap.put("remark", user.getRemark());
         profileHashOps.putAll(profileKey, profileMap);
         return true;
     }
@@ -69,6 +70,7 @@ public class UserRedis {
         profileHashOps.put(profileKey,"birthday", user.getBirthday());
         profileHashOps.put(profileKey,"realName", user.getRealName());
         profileHashOps.put(profileKey,"idNumber", user.getIdNumber());
+        profileHashOps.put(profileKey,"remark", user.getRemark());
         return true;
     }
     /**

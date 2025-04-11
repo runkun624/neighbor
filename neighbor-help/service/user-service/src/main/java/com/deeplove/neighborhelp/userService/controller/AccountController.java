@@ -10,6 +10,7 @@ import com.deeplove.neighborhelp.userService.application.UserApplication;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -57,4 +58,5 @@ public class AccountController implements IAccountController {
         StpUtil.logout();
         return R.ok();
     }
+
 }
