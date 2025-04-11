@@ -58,6 +58,22 @@ public class UserController implements IUserController {
     }
 
     @Override
+    public R<Object> updateDefaultAddress(Long addressId) {
+        if(!userApplication.updateDefaultAddress(addressId)){
+            return R.fail(ApiResponse.UPDATE_DEFAULT_ADDRESS_FALED.getCode(),ApiResponse.UPDATE_DEFAULT_ADDRESS_FALED.getMsg());
+        }
+        return R.ok();
+    }
+
+    @Override
+    public R<Object> deleteAddress(Long addressId) {
+        if(!userApplication.deleteAddress(addressId)){
+            return R.fail(ApiResponse.DELETE_ADDRESS_FALED.getCode(),ApiResponse.DELETE_ADDRESS_FALED.getMsg());
+        }
+        return R.ok();
+    }
+
+    @Override
     public R<Object> updatePhone(UserPhoneEditDto userPhoneEditDto) {
         if(!userApplication.updatePhone(userPhoneEditDto)){
             R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());

@@ -12,15 +12,17 @@ public enum ApiResponse {
     /**
      * Authentic Service
      */
-    SYSTEM_ERROR(HttpStatus.NOT_FOUND, "000001", "系统错误"),
-    SMS_FAIL(HttpStatus.NOT_FOUND, "000002", "SMS服务发送错误"),
-    INVAILD_PARAMETER(HttpStatus.NOT_FOUND, "000003", "参数不合法"),
-    INVALID_ACCESS(HttpStatus.NOT_FOUND, "010000", "凭证无效"),
-    USER_NOT_FOUND(HttpStatus.NOT_FOUND, "020000", "用户未找到"),
-    AVATAR_UPLOAD_FAIL(HttpStatus.NOT_FOUND, "020004", "上传照片失败"),
-    PHONE_VERIFY_LIMITED(HttpStatus.BAD_REQUEST, "020001", "手机号验证码达到限制"),
-    ACCOUNT_DELETE_UNFINISHED_ORDER(HttpStatus.BAD_REQUEST, "020002", "用户有未完成订单"),
-    ACCOUNT_DELETE_UNWITHDRAW(HttpStatus.BAD_REQUEST, "020003", "用户有未体现余额"),
+    SYSTEM_ERROR(HttpStatus.OK, "000001", "系统错误"),
+    SMS_FAIL(HttpStatus.OK, "000002", "SMS服务发送错误"),
+    INVAILD_PARAMETER(HttpStatus.OK, "000003", "参数不合法"),
+    INVALID_ACCESS(HttpStatus.OK, "010000", "凭证无效"),
+    USER_NOT_FOUND(HttpStatus.OK, "020000", "用户未找到"),
+    AVATAR_UPLOAD_FAIL(HttpStatus.OK, "020004", "上传照片失败"),
+    PHONE_VERIFY_LIMITED(HttpStatus.OK, "020001", "手机号验证码达到限制"),
+    ACCOUNT_DELETE_UNFINISHED_ORDER(HttpStatus.OK, "020002", "用户有未完成订单"),
+    ACCOUNT_DELETE_UNWITHDRAW(HttpStatus.OK, "020003", "用户有未体现余额"),
+    UPDATE_DEFAULT_ADDRESS_FALED(HttpStatus.OK,"020005","修改该默认地址失败"),
+    DELETE_ADDRESS_FALED(HttpStatus.OK,"020006","删除地址失败"),
     /**
      * Order Service
      */

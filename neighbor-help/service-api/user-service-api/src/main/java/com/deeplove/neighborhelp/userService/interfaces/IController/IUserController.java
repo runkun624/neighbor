@@ -101,6 +101,21 @@ public interface IUserController {
     @PutMapping(value = PUBLIC_API_PREFIX+"/avatar")
     R<Object> updateAvatar(@RequestPart MultipartFile file);
 
+    /**
+     * 修改用户默认地址
+     * @param addressId
+     * @return
+     */
+    @PostMapping(PUBLIC_API_PREFIX+"/updateDefaultAddress")
+    public R<Object> updateDefaultAddress(@RequestParam("addressId")  Long addressId);
+
+    /**
+     * 删除用户地址
+     * @param addressId
+     * @return
+     */
+    @DeleteMapping(PUBLIC_API_PREFIX+"/updateDefaultAddress")
+    public R<Object> deleteAddress(@RequestParam("addressId")  Long addressId);
 
     /**
      * 内部调用接口
@@ -123,4 +138,6 @@ public interface IUserController {
      */
     @GetMapping("/tobedefine")
     R<Map<String, List<UserProfileVo>>> getNearbyUser(@RequestParam("level") int level, @RequestParam String centGeoHash);
+
+
 }

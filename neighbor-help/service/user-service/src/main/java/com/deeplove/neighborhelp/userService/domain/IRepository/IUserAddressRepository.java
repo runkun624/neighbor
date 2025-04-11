@@ -10,7 +10,24 @@ public interface IUserAddressRepository {
 
     void deleteUserAddresses(List<Long> deletedAddresses);
 
+    boolean deleteUserAddresses(Long addressId);
+
     List<UserAddress> getUserAddressesByUserId(Long id);
 
     UserAddress getUserAddressesByDeauft(Long userId);
+
+    /**
+     * 更新地址
+     * @param userAddress
+     * @return
+     */
+    boolean updateUserAddress(UserAddress userAddress);
+
+    /**
+     * 根据地址id获取地址信息
+     * @param addressId
+     * @return
+     */
+    UserAddress getUserAddressesByAddressId(Long addressId);
+
 }

@@ -29,6 +29,11 @@ public class UserAddressRepository implements IUserAddressRepository {
     }
 
     @Override
+    public boolean deleteUserAddresses(Long addressId) {
+        return userAddressMapper.deleteById(addressId)>0;
+    }
+
+    @Override
     public List<UserAddress> getUserAddressesByUserId(Long id) {
         return userAddressMapper.selectList(Wrappers.<UserAddress>lambdaQuery()
                 .eq(UserAddress::getUserId, id));
@@ -46,5 +51,15 @@ public class UserAddressRepository implements IUserAddressRepository {
                           .eq(UserAddress::getIsDefault, AddressStateConstants.DEFAULT_ADDRESS);
         return userAddressMapper.selectOne(lambdaQueryWrapper);
 
+    }
+
+    @Override
+    public boolean updateUserAddress(UserAddress userAddress) {
+        return userAddressMapper.updateById(userAddress)>0;
+    }
+
+    @Override
+    public UserAddress getUserAddressesByAddressId(Long addressId) {
+        return userAddressMapper.selectById(addressId);
     }
 }
