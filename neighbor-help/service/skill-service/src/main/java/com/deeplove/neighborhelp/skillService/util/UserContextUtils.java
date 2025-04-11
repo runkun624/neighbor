@@ -14,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 public class UserContextUtils {
 
 	public static Long getCurrentUserId() {
-		//return (long) StpUtil.getLoginId();
-		return 4L;
+		return (long) StpUtil.getLoginId();
 	}
 }

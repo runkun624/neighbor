@@ -107,8 +107,8 @@ public interface IUserController {
      * @param UserIds
      * @return
      */
-
-    R<List<UserInfoByIdVo>> getUserListByIds(List<Long> UserIds);
+    @PostMapping("/user/list")
+    R<List<UserInfoByIdVo>> getUserListByIds(@RequestBody List<Long> UserIds);
 
     /**
      * 根据输入获取附近的用户
