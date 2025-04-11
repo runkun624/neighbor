@@ -9,12 +9,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 
+/**
+ * 推荐模块
+ */
 @RestController
 @RequestMapping("/collection")
 public class CollectionController implements ICollectionController {
     @Autowired
     private CollectionService collectionService;
 
+    /**
+     * 获取推荐
+     * @return
+     */
     @Override
     @GetMapping("/getCollection")
     public R<CollectionListVo> getCollection() {
@@ -24,6 +31,11 @@ public class CollectionController implements ICollectionController {
     }
 
 
+    /**
+     * 添加推荐
+     * @param collection
+     * @return
+     */
     @Override
     @PostMapping("/addCollection")
     public R addCollection(@RequestBody Collection collection) {
@@ -33,6 +45,11 @@ public class CollectionController implements ICollectionController {
         return collectionService.addCollection(collection);
     }
 
+    /**
+     * 取消推荐
+     * @param collection
+     * @return
+     */
     @Override
     @PostMapping("/cancelCollection")
     public R cancelCollection(@RequestBody Collection collection) {

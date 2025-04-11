@@ -6,13 +6,13 @@ import org.springframework.context.annotation.Configuration;
 
 @Data
 @Configuration
-@ConfigurationProperties(prefix = "wechat.pay.v3")
-public class WechatPayProperties {
+@ConfigurationProperties(prefix = "wx.pay.v3")
+public class WxPayConfig {
     private String appId;
     private String mchId;
-    private String mchKey;
     private String apiV3Key;
-    private String certPath;
+    private String privateKeyPath;
     private String notifyUrl;
+    private String certSerialNo;
     private String domain;
 }
