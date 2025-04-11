@@ -402,9 +402,31 @@ public class UserApplication {
         return userAddressRepository.updateUserAddress(userDefaultAddress);
     }
 
+    /**
+     * 删除地址
+     * @param addressId
+     * @return
+     */
     public boolean deleteAddress(Long addressId){
         return userAddressRepository.deleteUserAddresses(addressId);
     }
 
+    /**
+     * 根据地址id查询地址
+     * @param addressId
+     * @return
+     */
+    public UserAddress searchAddress(Long addressId){
+        return userAddressRepository.searchAddresses(addressId);
+    }
+
+    /**
+     * 插入或更新用户地址
+     * @param userAddress
+     * @return
+     */
+    public boolean saveAddress(UserAddress userAddress){
+        return userAddressRepository.saveAddresses(userAddress);
+    }
 
 }

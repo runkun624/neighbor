@@ -30,4 +30,19 @@ public interface IUserAddressRepository {
      */
     UserAddress getUserAddressesByAddressId(Long addressId);
 
+    /**
+     * 新增或编辑地址信息
+     * @param userAddress
+     * @return
+     */
+    boolean saveAddresses(UserAddress userAddress);
+
+    /**
+     * 查询地址信息
+     * @param addressId
+     * @return
+     */
+   UserAddress searchAddresses(Long addressId);
+
+
 }
