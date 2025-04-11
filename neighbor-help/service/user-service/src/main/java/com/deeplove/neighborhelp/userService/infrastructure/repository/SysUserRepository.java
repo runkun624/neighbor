@@ -79,6 +79,7 @@ public class SysUserRepository implements ISysUserRepository {
         user.setAvatar((String)profileMap.get("avatar"));
         user.setRealName((String)profileMap.get("realName"));
         user.setIdNumber((String)profileMap.get("idNumber"));
+        user.setRemark((String)profileMap.get("remark"));
         return user;
     }
 

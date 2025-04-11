@@ -42,5 +42,5 @@ public interface IAccountController {
      */
     @DeleteMapping
     @SaCheckLogin
-    R<String> logout();
+    R<Object> logout();
 }

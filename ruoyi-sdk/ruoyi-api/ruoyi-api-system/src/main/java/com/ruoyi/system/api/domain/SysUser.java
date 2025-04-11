@@ -52,6 +52,7 @@ public class SysUser extends BaseEntity {
     @Excel(name = "用户性别", readConverterExp = "0=男,1=女,2=未知")
     protected String sex;
     protected String avatar;
+    protected String remark;
 
     /**
      * 帐号状态

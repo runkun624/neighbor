@@ -131,10 +131,10 @@ public class UserApplication {
                 .avatar(user.getHttpavatar())
                 .realName(user.getRealName())
                 .idNumber(user.getIdNumber())
+                .remark(user.getRemark())
                 .addresses(userAddress)
                 .contacts(userContacts)
                 .build();
-
         return userProfileVo;
     }
 
@@ -241,6 +241,7 @@ public class UserApplication {
      * @return
      */
     public User updateUserCompleteProfile(UserProfileEditDto userProfileEditDto) {
+        userProfileEditDto.setUserId(StpUtil.getLoginIdAsLong());
         User user = this.<UserProfileEditDto>updateUserProfile(userProfileEditDto);
         //更新缓存
         userRedis.updateUserInfo(sysUserRepository.getSysUserById(user.getUserId()));
@@ -330,6 +331,11 @@ public class UserApplication {
         return true;
     }
 
+    /**
+     * 实名认证接口
+     * @param userRealProfileEditDto
+     * @return
+     */
     public boolean updateVerify(UserRealProfileEditDto userRealProfileEditDto){
         if(!facialRecognitionUtil.checkIdentityInfo(userRealProfileEditDto).equals("0")){
             return false;

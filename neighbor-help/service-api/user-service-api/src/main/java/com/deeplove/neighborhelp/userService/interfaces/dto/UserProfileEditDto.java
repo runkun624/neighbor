@@ -13,6 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 public class UserProfileEditDto extends BaseDto  {
     private String sex;
+    private String remark;
 
     private List<Long> deletedAddresses;
 

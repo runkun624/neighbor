@@ -17,8 +17,12 @@ public class UserAddress extends StandardAddress  {
     private Long addressId;
     private Long userId;
     private String userAddress;
+    /**
+     * 用户身份(1-业主,2-租户,3-访客，4-其他)
+     */
     private Integer urole;
     private Integer isDefault;
     private Date createTime;
     private Date updateTime;
+    private String remark;
 }
