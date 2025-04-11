@@ -3,14 +3,15 @@ package com.deeplove.neighborhelp.paymentService.interfaces.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
-
 @Data
 public class OrderRequest {
-    @NotBlank(message = "订单号不能为空")
     private long orderId;
 
-    @NotBlank(message = "微信用户id不能为空")
-    private String openId;
+    /**
+     * 微信code，需要后端根据小程序id和secret以及code获取微信的openid
+     */
+    @NotBlank(message = "微信code不能为空")
+    private String code;
 
     @NotBlank(message = "商品名称不能为空")
     private String goodsName;

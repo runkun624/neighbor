@@ -1,8 +1,10 @@
 package com.deeplove.neighborhelp.paymentService.dto.entity;
 
-import com.deeplove.neighborhelp.paymentService.paymentEnum.AddMoneyStatus;
-import com.deeplove.neighborhelp.paymentService.paymentEnum.PayStatus;
-import com.deeplove.neighborhelp.paymentService.paymentEnum.PayType;
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.deeplove.neighborhelp.paymentService.paymentEnum.AddMoneyStatusEnum;
+import com.deeplove.neighborhelp.paymentService.paymentEnum.PayStatusEnum;
+import com.deeplove.neighborhelp.paymentService.paymentEnum.PayTypeEnum;
 import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Table;
@@ -33,26 +35,26 @@ public class PaymentRecord {
 
     // 使用枚举类型定义状态
     @Column(name = "pay_status")
-    private PayStatus payStatus;    // 支付状态：SUCCESS,REFUND,NOTPAY,CLOSED
+    private PayStatusEnum payStatusEnum;    // 支付状态：SUCCESS,REFUND,NOTPAY,CLOSED
 
     @Column(name = "add_money_status")
-    private AddMoneyStatus addMoneyStatus; // 加钱状态：pending,processing,completed,failed
+    private AddMoneyStatusEnum addMoneyStatusEnum; // 加钱状态：pending,processing,completed,failed
 
-    @Column(name = "create_time")
+    @TableField(value = "create_time")
     private LocalDateTime createTime; // 创建时间
 
-    @Column(name = "update_time")
+    @TableField(value = "update_time", fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime; // 更新时间
 
     @Column(name = "pay_type ")
-    private PayType payType;        // 支付方式：WECHAT_PAY,ALIPAY,BALANCE,OTHER
+    private PayTypeEnum payTypeEnum;        // 支付方式：WECHAT_PAY,ALIPAY,BALANCE,OTHER
 
-    public PaymentRecord( Long walletId, String outTradeNo, String prepayId, PayStatus payStatus, AddMoneyStatus addMoneyStatus, PayType payType) {
+    public PaymentRecord(Long walletId, String outTradeNo, String prepayId, PayStatusEnum payStatusEnum, AddMoneyStatusEnum addMoneyStatusEnum, PayTypeEnum payTypeEnum) {
         this.walletId = walletId;
         this.outTradeNo = outTradeNo;
         this.prepayId = prepayId;
-        this.payStatus = payStatus;
-        this.addMoneyStatus = addMoneyStatus;
-        this.payType = payType;
+        this.payStatusEnum = payStatusEnum;
+        this.addMoneyStatusEnum = addMoneyStatusEnum;
+        this.payTypeEnum = payTypeEnum;
     }
 }
