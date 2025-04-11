@@ -24,6 +24,7 @@ public class UserProfileVo {
      * 只返回姓
      */
     String realName;
+    String remark;
     String idNumber;
     /**
      * 只返回默认地址

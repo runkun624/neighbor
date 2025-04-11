@@ -91,7 +91,7 @@ public interface IUserController {
      * 社工认证
      * @return
      */
-    @PutMapping("verify/volunteer")
+    @PutMapping(PUBLIC_API_PREFIX+"/verify/volunteer")
     R<VerifyVolunteerVo> verifyVolunteer(@RequestPart List<MultipartFile> pictures);
 
     /**
@@ -107,8 +107,9 @@ public interface IUserController {
      * @param UserIds
      * @return
      */
+
     @PostMapping("/user/list")
-    R<List<UserInfoByIdVo>> getUserListByIds(@RequestBody List<Long> UserIds);
+    R<List<UserInfoByIdVo>> getUserListByIds(List<Long> UserIds);
 
     /**
      * 根据输入获取附近的用户

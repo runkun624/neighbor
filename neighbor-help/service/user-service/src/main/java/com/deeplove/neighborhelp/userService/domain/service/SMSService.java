@@ -14,6 +14,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 
@@ -28,10 +31,14 @@ public class SMSService {
 
     @Value("${tencent.sms.sign-name}")
     private  String SIGN_NAME;
-
+    /**
+     * 登录注册时发送验证码服务的templateId
+     */
     @Value("${tencent.sms.captcha-template-id}")
     private  String CAPTCHA_TEMPLATE_ID ;
-
+    /**
+     * 更新手机号时发送验证码服务的templateId
+     */
     @Value("${tencent.sms.captcha-update-template-id}")
     private  String CAPTCHA_UPDATE_TEMPLATE_ID ;
 
@@ -65,8 +72,7 @@ public class SMSService {
         // 短信签名内容: 使用 UTF-8 编码，必须填写已审核通过的签名；签名信息可前往 [国内短信](https://console.cloud.tencent.com/smsv2/csms-sign) 或 [国际/港澳台短信](https://console.cloud.tencent.com/smsv2/isms-sign) 的签名管理查看
         req.setSign(SIGN_NAME);
         // 模板参数: 模板参数的个数需要与 TemplateId 对应模板的变量个数保持一致，若无模板参数，则设置为空
-        String[] code = captchaUtil.generateCaptcha();
-        String[] captcha={code[0], SMSParamConstants.LIMIT_TIME};
+        String[] captcha=getSMSParam(codeType);
         //将验证码存在redis里面
         String phoneVerifyKey= RedisKeyConstants.PHONE_VERIFY + phone;
         redisTemplate.opsForValue().set(phoneVerifyKey,captcha[0], 3, TimeUnit.MINUTES);
@@ -82,6 +88,12 @@ public class SMSService {
         }
         return true;
     }
+
+    /**
+     * 根据不同的请求类型获取TemplateId
+     * @param codeType
+     * @return
+     */
     public String getTemplateId(String codeType){
         String templateID=null;
         switch (templateID){
@@ -93,6 +105,24 @@ public class SMSService {
                 break;
         }
         return templateID;
+    }
+
+    /**
+     * 根据不同的请求类型获取参数
+     * @param codeType
+     * @return
+     */
+    public String[] getSMSParam(String codeType){
+        List<String> captchaList =new ArrayList<>();
+        captchaList.add(captchaUtil.generateCaptcha()[0]);
+        switch (codeType){
+            case CodeTypeConstant.LOGIN_CODE :
+                captchaList.add(SMSParamConstants.LIMIT_TIME);
+                break;
+        }
+        String[] captcha = captchaList.toArray(new String[0]);
+        return captcha;
+
     }
 
 }

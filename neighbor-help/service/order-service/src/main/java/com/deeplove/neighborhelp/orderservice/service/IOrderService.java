@@ -111,4 +111,6 @@ public interface IOrderService {
      * @return
      */
     Boolean acceptOrder(Long id);
+
+    Boolean rejectOrder(Long id);
 }
