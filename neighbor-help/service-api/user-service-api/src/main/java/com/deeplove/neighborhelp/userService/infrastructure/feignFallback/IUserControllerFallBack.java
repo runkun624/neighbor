@@ -61,6 +61,16 @@ public class IUserControllerFallBack implements IUserClient {
     }
 
     @Override
+    public R<Object> updateDefaultAddress(Long addressId) {
+        return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
+    }
+
+    @Override
+    public R<Object> deleteAddress(Long addressId) {
+        return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
+    }
+
+    @Override
     public R<List<UserInfoByIdVo>> getUserListByIds(List<Long> UserIds) {
         return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
     }
