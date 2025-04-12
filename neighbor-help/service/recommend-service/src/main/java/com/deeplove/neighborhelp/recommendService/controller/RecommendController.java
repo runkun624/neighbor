@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 /**
- * 收藏模块控制类
+ * 推荐模块
  */
 @RestController
 @RequestMapping("/recommend")
@@ -19,7 +19,7 @@ public class RecommendController implements IRecommendController {
     private RecommendService collectionService;
 
     /**
-     * 获取收藏列表
+     * 获取推荐列表
      * @return
      */
     @GetMapping("/getRecommend")
@@ -30,7 +30,7 @@ public class RecommendController implements IRecommendController {
     }
 
     /**
-     * 添加收藏
+     * 添加推荐
      * @param collection
      * @return
      */
@@ -47,7 +47,7 @@ public class RecommendController implements IRecommendController {
     }
 
     /**
-     * 取消抽藏
+     * 取消推荐
      * @param collection
      * @return
      */
