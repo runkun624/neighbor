@@ -26,15 +26,15 @@ public class CreditScoreServiceImpl implements ICreditScoreService {
     private CreditTransactionMapper creditTransactionMapper;
     @Override
     public CreditScoreResponseVo getCreditScore() {
-        if(!(StpUtil.getLoginId() instanceof Long)){
-            return null;
-        }
-        long workId = (Long) StpUtil.getLoginId();
+
+        Long workId =  StpUtil.getLoginIdAsLong();
         LambdaQueryWrapper<Credit> lambdaQueryWrapper = new LambdaQueryWrapper<Credit>().eq(Credit::getWorkerId, workId);
         Credit credit = creditMapper.selectOne(lambdaQueryWrapper);
+        if(credit == null) {
+            return null;
+        }
         CreditScoreResponseVo creditScoreResponseVo = CreditScoreResponseVo.builder()
                 .score(credit.getScore()).build();
-
         return creditScoreResponseVo;
     }
 
@@ -53,10 +53,7 @@ public class CreditScoreServiceImpl implements ICreditScoreService {
     @Override
     @Transactional
     public Integer updateCreditScore(CreditScoreRequestVo creditScoreRequestVo){
-        if(!(StpUtil.getLoginId() instanceof Long)){
-            return 0;
-        }
-        long workId = (Long) StpUtil.getLoginId();
+        Long workId =  StpUtil.getLoginIdAsLong();
         creditScoreRequestVo.setWorkerId(workId);
         LambdaQueryWrapper<Credit> lambdaQueryWrapper = new LambdaQueryWrapper<Credit>().eq(Credit::getWorkerId, workId);
         Credit credit = creditMapper.selectOne(lambdaQueryWrapper);
@@ -65,13 +62,7 @@ public class CreditScoreServiceImpl implements ICreditScoreService {
         CreditTransaction creditTransaction = CreditTransaction.builder()
                 .workerId(workId)
                 .orderId(creditScoreRequestVo.getOrderId())
-                .changeValue(creditScoreRequestVo.getChangeValue())
-                .changeType(creditScoreRequestVo.getChangeType())
-                .createTime(LocalDateTime.now()).build();
+                .changeValue(creditScoreRequestVo.getChangeValue()).build();
         return creditTransactionMapper.insert(creditTransaction);
     }
-
-
-
-
 }

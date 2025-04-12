@@ -27,7 +27,7 @@ public class CreditTransaction {
     @TableField("change_value")
     private Integer changeValue; // 变动数值（正数加分，负数减分）
 
-    @TableField(value = "create_time", fill = FieldFill.INSERT)
+    @TableField(value = "create_time")
     private LocalDateTime createTime; // 创建时间
 
 }
