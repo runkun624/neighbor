@@ -8,6 +8,7 @@ import com.deeplove.neighborhelp.userService.domain.IRepository.ISysUserReposito
 import com.deeplove.neighborhelp.userService.domain.IRepository.IUserAddressRepository;
 import com.deeplove.neighborhelp.userService.domain.IRepository.IUserContactsRepository;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.domain.constant.AddressStateConstants;
 import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import com.deeplove.neighborhelp.userService.domain.entity.UserContact;
 import com.deeplove.neighborhelp.userService.domain.enums.UserRole;
@@ -380,5 +381,52 @@ public class UserApplication {
         return userList;
     }
 
+    /**
+     * 更新默认地址
+     * @param addressId
+     * @return
+     */
+    @Transactional
+    public boolean updateDefaultAddress(Long addressId){
+        Long userId=StpUtil.getLoginIdAsLong();
+        //将原来的默认地址改为非默认地址
+        UserAddress userAddress=userAddressRepository.getUserAddressesByDeauft(userId);
+        userAddress.setIsDefault(AddressStateConstants.NOT_DEFAULT_ADDRESS);
+        if(userAddressRepository.updateUserAddress(userAddress)==false)
+        {
+            return false;
+        }
+        //修改新的默认地址
+        UserAddress userDefaultAddress=userAddressRepository.getUserAddressesByAddressId(addressId);
+        userDefaultAddress.setIsDefault(AddressStateConstants.DEFAULT_ADDRESS);
+        return userAddressRepository.updateUserAddress(userDefaultAddress);
+    }
+
+    /**
+     * 删除地址
+     * @param addressId
+     * @return
+     */
+    public boolean deleteAddress(Long addressId){
+        return userAddressRepository.deleteUserAddresses(addressId);
+    }
+
+    /**
+     * 根据地址id查询地址
+     * @param addressId
+     * @return
+     */
+    public UserAddress searchAddress(Long addressId){
+        return userAddressRepository.searchAddresses(addressId);
+    }
+
+    /**
+     * 插入或更新用户地址
+     * @param userAddress
+     * @return
+     */
+    public boolean saveAddress(UserAddress userAddress){
+        return userAddressRepository.saveAddresses(userAddress);
+    }
 
 }
