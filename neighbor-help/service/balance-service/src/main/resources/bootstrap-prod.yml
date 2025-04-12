@@ -1,0 +1,29 @@
+spring:
+  application:
+    # 应用名称
+    name: balance-service
+  cloud:
+    nacos:
+      discovery:
+        # 服务注册地址
+        server-addr: 1.15.14.41:8848
+      config:
+        # 配置中心地址
+        server-addr: 1.15.14.41:8848
+        # 配置文件格式
+        file-extension: yml
+  config:
+    import:
+      - nacos:application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+      #      #optional是可选的，启动的时候没有配置文件不会报错，nacos：表示从nacos获取配置文件
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+
+
+##  TODO 这些特有的还是建议直接移动到特有配置文件中比如
+#  1、nacos中特有配置文件中，比如 balance-service-dev(prod).yml ${spring.application.name}-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+#  2、application.yml或者bootstrap.yml中
+    compatibility-verifier:
+      enabled: false
+mybatis-plus:
+  type-aliases-package:
+    - com.deeplove.neighborhelp.balanceService.domain.**

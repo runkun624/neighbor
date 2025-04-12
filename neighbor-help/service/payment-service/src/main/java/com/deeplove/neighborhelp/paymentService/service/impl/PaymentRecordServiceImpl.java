@@ -12,7 +12,6 @@ import com.deeplove.neighborhelp.paymentService.paymentEnum.PayTypeEnum;
 import com.deeplove.neighborhelp.paymentService.service.PaymentRecordService;
 import com.deeplove.neighborhelp.paymentService.service.WeChatAuthService;
 import com.ruoyi.common.core.domain.R;
-import com.wechat.pay.java.core.notification.NotificationConfig;
 import com.wechat.pay.java.core.notification.NotificationParser;
 import com.wechat.pay.java.core.notification.RequestParam;
 import com.wechat.pay.java.service.payments.jsapi.model.*;
@@ -79,7 +78,7 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
         request.setOutTradeNo(payDTO.getOutTradeNo());
         request.setPayer(payer);
 
-        JsapiService service = wxPayConfig.jsapiService(wxPayConfig.weChatPayConfig());
+        JsapiService service = wxPayConfig.jsapiService(wxPayConfig.rsaAutoCertificateConfig());
         PrepayResponse response = service.prepay(request);
         return generatePayParamas(response.getPrepayId());
     }
@@ -95,7 +94,7 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
                 "prepay_id=" + prepayId + "\n";
 
         // 生成签名
-        Signer signer = wxPayConfig.wechatPaySigner(wxPayConfig.weChatPayConfig());
+        Signer signer = wxPayConfig.wechatPaySigner(wxPayConfig.rsaAutoCertificateConfig());
         String paySign = signer.sign(message).getSign();
 
         // 返回前端参数
@@ -179,12 +178,14 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
                 .body(requestBody)
                 .build();
 
-        // 初始化NotificationParser
-        NotificationParser parser = new NotificationParser((NotificationConfig) wxPayConfig.weChatPayConfig());
+//        // 初始化NotificationParser
+//        NotificationParser parser = new NotificationParser(wxPayConfig.rsaAutoCertificateConfig());
 
         try {
             // 验签并解密报文
-            Transaction transaction = parser.parse(requestParam, Transaction.class);
+//            Notification notification = wxPayConfig.parser(wxPayConfig.rsaAutoCertificateConfig()).parse(requestParam);
+
+            Transaction transaction = wxPayConfig.notificationParser(wxPayConfig.rsaAutoCertificateConfig()).parse(requestParam,Transaction.class);
 
             // 处理业务逻辑，例如更新订单状态
             String orderNo = transaction.getOutTradeNo();
@@ -209,7 +210,7 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
         QueryOrderByOutTradeNoRequest request = new QueryOrderByOutTradeNoRequest();
         request.setOutTradeNo(orderId);
         request.setMchid(wxPayConfig.getMchId());
-        JsapiService service = new JsapiService.Builder().config(wxPayConfig.weChatPayConfig()).build();
+        JsapiService service = new JsapiService.Builder().config(wxPayConfig.rsaAutoCertificateConfig()).build();
         Transaction transaction = service.queryOrderByOutTradeNo(request);
         Transaction.TradeStateEnum payStatusEnum = transaction.getTradeState();
         return R.ok(payStatusEnum.toString());

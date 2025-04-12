@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.paymentService.config;
 
 import com.wechat.pay.contrib.apache.httpclient.util.PemUtil;
 import com.wechat.pay.java.core.cipher.Signer;
+import com.wechat.pay.java.core.notification.NotificationParser;
 import com.wechat.pay.java.service.payments.jsapi.JsapiService;
 import lombok.Data;
 import lombok.Setter;
@@ -46,7 +47,7 @@ public class WxPayConfig {
     }
 
     @Bean
-    public Config weChatPayConfig() throws IOException {
+    public RSAAutoCertificateConfig rsaAutoCertificateConfig() throws IOException {
 
         // 路径处理（兼容classpath:和直接路径）
         String path = privateKeyPath.startsWith("classpath:")
@@ -66,14 +67,20 @@ public class WxPayConfig {
                 .apiV3Key(apiV3Key)
                 .build();
     }
+
     @Bean
-    public JsapiService jsapiService(Config config) {
-        return new JsapiService.Builder().config(config).build();
+    public JsapiService jsapiService(RSAAutoCertificateConfig rsaAutoCertificateConfig) {
+        return new JsapiService.Builder().config(rsaAutoCertificateConfig).build();
     }
 
     @Bean
-    public Signer wechatPaySigner(Config config) {
-        return config.createSigner();
+    public NotificationParser notificationParser(RSAAutoCertificateConfig rsaAutoCertificateConfig) {
+        return new NotificationParser(rsaAutoCertificateConfig);
+    }
+
+    @Bean
+    public Signer wechatPaySigner(Config rsaAutoCertificateConfig) {
+        return rsaAutoCertificateConfig.createSigner();
     }
 
     @Bean
