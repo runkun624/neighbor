@@ -12,12 +12,16 @@ import com.deeplove.neighborhelp.skillService.exceptionhandle.SkillOperateFailEx
 import com.deeplove.neighborhelp.skillService.mapper.SkillTagMapper;
 import com.deeplove.neighborhelp.skillService.service.ITagService;
 import com.ruoyi.common.core.domain.R;
+import com.zaxxer.hikari.HikariDataSource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.LocalDateTime;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import javax.sql.DataSource;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,6 +37,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implements ITagService {
 	private final RedisTemplate<String, Object> redisTemplate;
+	private final DataSource dataSource;
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
@@ -58,19 +63,29 @@ public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implem
 					.toList();
 			// 添加到tag_list:ids集合
 			if (!tagIds.isEmpty()) {
-				redisTemplate.opsForSet().add(RedisKeyEnum.TAG_LIST_KEY.getValue(), tagIds.toArray());
-				// 批量设置tag_name缓存
-				tagList.forEach(tag -> redisTemplate.opsForValue().set(
-						RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + tag.getId(),
-						tag.getTagName()
-				));
+				TransactionSynchronizationManager.registerSynchronization(
+						new TransactionSynchronization() {
+							@Override
+							public void afterCommit() {
+								// Redis操作移到这里
+								redisTemplate.opsForSet().add(RedisKeyEnum.TAG_LIST_KEY.getValue(), tagIds.toArray());
+								// 批量设置tag_name缓存
+								tagList.forEach(tag -> redisTemplate.opsForValue().set(
+										RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + tag.getId(),
+										tag.getTagName()
+								));
+							}
+						});
 			}
-
 			return R.ok(null);
 		} catch (Exception e) {
 			// 事务自动回滚
 			throw new SkillOperateFailException(ApiResponse.CREATE_TAG_FAILED);
-		}
+		} /*finally {
+			((HikariDataSource) dataSource).evictConnection(
+					TransactionSynchronizationManager.getResource(dataSource)
+			);
+		}*/
 	}
 
 	@Override
