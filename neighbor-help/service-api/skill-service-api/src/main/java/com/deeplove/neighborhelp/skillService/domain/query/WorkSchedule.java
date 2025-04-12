@@ -2,7 +2,10 @@ package com.deeplove.neighborhelp.skillService.domain.query;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -15,6 +18,7 @@ import java.time.LocalTime;
  * @Version 1.0
  */
 @Data
+@Accessors(chain = true)
 public class WorkSchedule {
 	@NotNull(message = "工作日不能为空")
 	private String dayOfWork;

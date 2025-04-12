@@ -30,6 +30,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -60,7 +61,7 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 	private final WorkerSkillScheduleMapper workerSkillScheduleMapper;
 
 	@Override
-	public R<PageResult<WorkerSkillDetailVo>> getWorkerSkillsList(Integer page , Integer size,Long workerId) {
+	public R<PageResult<WorkerSkillDetailVo>> getWorkerSkillsList(Integer page, Integer size, Long workerId) {
 		// 1. 参数校验
 		if (workerId == null) {
 			workerId = UserContextUtils.getCurrentUserId();
@@ -259,6 +260,55 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 			updateRedisCache(dbTags, tagList);
 		}
 		return new PageResult<>((long) tagList.size(), tagList);
+	}
+
+	@Override
+	public R<WorkerSkillDetailVo> getWorkerSkillDetailBySkillId(Long skillId) {
+		try {
+			// 1. 参数校验
+			if (skillId == null || skillId <= 0) {
+				throw new IllegalArgumentException("非法的状态参数: " + skillId);
+			}
+			WorkerSkillDetail workerSkillDetail = skillDetailMapper.selectOne(
+					new LambdaQueryWrapper<WorkerSkillDetail>()
+							.eq(WorkerSkillDetail::getId, skillId)
+							.select(
+									WorkerSkillDetail::getTagId,
+									WorkerSkillDetail::getTagName,
+									WorkerSkillDetail::getDescription
+							)
+			);
+			if (workerSkillDetail == null) {
+				throw new SkillOperateFailException(ApiResponse.SKILL_LIST_NOT_FOUND);
+			}
+			List<WorkerSkillSchedule> schedules = skillScheduleMapper.selectList(
+					new LambdaQueryWrapper<WorkerSkillSchedule>()
+							.eq(WorkerSkillSchedule::getSkillId, skillId)
+							.select(
+									WorkerSkillSchedule::getId,
+									WorkerSkillSchedule::getDayOfWork,
+									WorkerSkillSchedule::getWorkStartTime,
+									WorkerSkillSchedule::getWorkEndTime
+							)
+			);
+			WorkerSkillDetailVo detailVo = new WorkerSkillDetailVo();
+			detailVo.setSkillId(workerSkillDetail.getId());
+			detailVo.setTagId(workerSkillDetail.getTagId());
+			detailVo.setTagName(workerSkillDetail.getTagName());
+			detailVo.setDescription(workerSkillDetail.getDescription());
+			List<WorkSchedule> scheduleList = schedules.stream()
+					.map(schedule -> new WorkSchedule()
+							.setDayOfWork(schedule.getDayOfWork())
+							.setWorkStartTime(schedule.getWorkStartTime())
+							.setWorkEndTime(schedule.getWorkEndTime())
+					)
+					.collect(Collectors.toList());
+			detailVo.setWorkSchedule(scheduleList);
+			return R.ok(detailVo);
+		} catch (Exception e) {
+			log.error("查询技能详情异常 skillId:{}", skillId, e);
+			return null;
+		}
 	}
 
 	private void batchInsertSchedules(Long skillId, List<WorkSchedule> schedules) {
