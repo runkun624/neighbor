@@ -1,53 +1,29 @@
 package com.deeplove.neighborhelp.collectionService.domain.entity;
 
+import com.baomidou.mybatisplus.annotation.*;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.LocalDateTime;
 
-/**
- * 用户收藏邻工表实体类
- */
-@Entity
 @Data
-@Table(name = "star",
-        indexes = {
-                @Index(name = "idx_user_id", columnList = "user_id"),
-                @Index(name = "idx_worker_id", columnList = "worker_id"),
-                @Index(name = "idx_update_time", columnList = "update_time")
-        })
+@TableName("star")
 public class Collection {
-    /**
-     * 主键ID
-     */
-    @Id
-    @GeneratedValue(generator = "snowflake-id")
-    @Column(name = "id", nullable = false, columnDefinition = "BIGINT COMMENT '主键ID'")
+    @TableId(type = IdType.ASSIGN_ID) // 雪花ID
     private Long id;
 
-    /**
-     * 用户ID
-     */
-    @Column(name = "user_id", nullable = false, columnDefinition = "BIGINT COMMENT '用户ID'")
+    @TableField("user_id")
     private Long userId;
 
-    /**
-     * 邻工ID
-     */
-    @Column(name = "worker_id", nullable = false, columnDefinition = "BIGINT COMMENT '邻工ID'")
+    @TableField("worker_id")
     private Long workerId;
 
-    /**
-     * 创建时间
-     */
-    @Column(name = "create_time", nullable = false, updatable = false,
-            columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'")
+    @TableField(value = "create_time", fill = FieldFill.INSERT) // 插入时自动填充
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
 
-    /**
-     * 更新时间
-     */
-    @Column(name = "update_time", nullable = false,
-            columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'")
+    @TableField(value = "update_time", fill = FieldFill.INSERT_UPDATE) // 插入和更新时自动填充
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;
 }

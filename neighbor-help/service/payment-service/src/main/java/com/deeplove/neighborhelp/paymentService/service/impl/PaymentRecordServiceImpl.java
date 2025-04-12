@@ -23,11 +23,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.wechat.pay.java.service.payments.jsapi.JsapiService;
 import com.deeplove.neighborhelp.paymentService.interfaces.dto.request.WeChatPayDTO;
+import com.wechat.pay.java.core.cipher.Signer;
 
 
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -41,6 +43,7 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
 
     @Autowired
     private WeChatAuthService weChatAuthService;
+
 
     @Transactional
     @Override
@@ -57,34 +60,7 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
             System.out.println("ssss");
         }
 
-//        Config config = new RSAAutoCertificateConfig.Builder()
-//                .merchantId(wxPayConfig.getMchId())
-//                .privateKey(PemUtil.loadPrivateKey(wxPayConfig.getPrivateKeyPath()))
-//                .merchantSerialNumber(wxPayConfig.getCertSerialNo())
-//                .apiV3Key(wxPayConfig.getApiV3Key())
-//                .build();
-        JsapiService service = new JsapiService.Builder().config(wxPayConfig.weChatPayConfig()).build();
 
-        // 构建service
-//        JsapiServiceExtension service = new JsapiServiceExtension.Builder().config(wxPayConfig.weChatPayConfig()).build();
-//        // request.setXxx(val)设置所需参数，具体参数可见Request定义
-//        PrepayRequest request = new PrepayRequest();
-//        Amount amount = new Amount();
-//        amount.setTotal(1);
-//        request.setAmount(amount);
-//        request.setAppid(wxPayConfig.weChatPayAppId());
-//        request.setMchid(wxPayConfig.getMchId());
-//        request.setDescription("测试商品标题");
-//        request.setNotifyUrl("https://notify_url");
-//        request.setOutTradeNo(payDTO.getOut_trade_no());
-//
-//        Payer payer = new Payer();
-//        payer.setOpenid("oizSm7VJeXzMcljuYZ_ePBa0PzKI");
-//        request.setPayer(payer);
-//        // 调用下单方法，得到应答
-//        PrepayWithRequestPaymentResponse response = service.prepayWithRequestPayment(request);
-//        Gson gson = new Gson();
-//        JsapiResponse jsapiResponse = gson.fromJson(gson.toJson(response), JsapiResponse.class);
         Amount amount = new Amount();
         amount.setTotal((int) payDTO.getAmount());
         amount.setCurrency("CNY");
@@ -103,13 +79,34 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
         request.setOutTradeNo(payDTO.getOutTradeNo());
         request.setPayer(payer);
 
+        JsapiService service = wxPayConfig.jsapiService(wxPayConfig.weChatPayConfig());
         PrepayResponse response = service.prepay(request);
+        return generatePayParamas(response.getPrepayId());
+    }
 
-        // 3. 返回前端需要的支付参数
-        Map<String, String> result = new HashMap<>();
-        result.put("prepayId", response.getPrepayId());
-//        result.put("orderNo", orderNo);
-        return result;
+    private Map<String, String> generatePayParamas(String prepayId) throws IOException {
+        String timeStamp = String.valueOf(System.currentTimeMillis() / 1000);
+        String nonceStr = UUID.randomUUID().toString().replace("-", "");
+
+        // 构造签名字符串
+        String message = wxPayConfig.getMchId() + "\n" +
+                timeStamp + "\n" +
+                nonceStr + "\n" +
+                "prepay_id=" + prepayId + "\n";
+
+        // 生成签名
+        Signer signer = wxPayConfig.wechatPaySigner(wxPayConfig.weChatPayConfig());
+        String paySign = signer.sign(message).getSign();
+
+        // 返回前端参数
+        Map<String, String> params = new HashMap<>();
+        params.put("appId", wxPayConfig.getMchId());
+        params.put("timeStamp", timeStamp);
+        params.put("nonceStr", nonceStr);
+        params.put("package", "prepay_id=" + prepayId);
+        params.put("signType", "RSA");
+        params.put("paySign", paySign);
+        return params;
     }
 
     @Override
@@ -171,7 +168,7 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
     }
 
     @Override
-    public String handlePaymentNotify(String requestBody, Map<String, String> headers) {
+    public String handlePaymentNotify(String requestBody, Map<String, String> headers) throws IOException {
         boolean updateStatus = updateRecordStatus("1234567890", PayStatusEnum.SUCCESS);
         // 构建RequestParam
         RequestParam requestParam = new RequestParam.Builder()
@@ -183,12 +180,11 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
                 .build();
 
         // 初始化NotificationParser
-        NotificationParser parser = new NotificationParser((NotificationConfig) wxPayConfig);
+        NotificationParser parser = new NotificationParser((NotificationConfig) wxPayConfig.weChatPayConfig());
 
         try {
             // 验签并解密报文
-            com.wechat.pay.java.service.payments.model.Transaction transaction =
-                    parser.parse(requestParam, com.wechat.pay.java.service.payments.model.Transaction.class);
+            Transaction transaction = parser.parse(requestParam, Transaction.class);
 
             // 处理业务逻辑，例如更新订单状态
             String orderNo = transaction.getOutTradeNo();

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 public interface ICollectionController {
 
     @GetMapping("/getCollection")
-    R<CollectionListVo> getCollection();
+    R<CollectionListVo> getCollection(@RequestParam long userId);
 
     @PostMapping("/addCollection")
     R addCollection(@RequestBody Collection collection);

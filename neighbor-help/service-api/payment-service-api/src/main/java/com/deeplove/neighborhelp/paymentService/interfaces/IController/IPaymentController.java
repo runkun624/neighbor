@@ -16,9 +16,12 @@ public interface IPaymentController {
     @PostMapping("/jsapi")
     Map<String, String> jsapiPay(@RequestBody WeChatPayDTO payDTO) throws IOException;
 
-
     @PostMapping("/notify")
-    String payNotify(@RequestBody String requestBody, HttpServletRequest request);
+    String payNotify(@RequestHeader("Wechatpay-Signature") String signature,
+                     @RequestHeader("Wechatpay-Timestamp") String timestamp,
+                     @RequestHeader("Wechatpay-Nonce") String nonce,
+                     @RequestHeader("Wechatpay-Serial") String serial,
+                     @RequestBody String body) throws IOException;
 
     /**
      * 查询订单的支付状态

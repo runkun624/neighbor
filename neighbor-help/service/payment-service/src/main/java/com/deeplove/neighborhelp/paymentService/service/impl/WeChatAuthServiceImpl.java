@@ -42,6 +42,11 @@ public class WeChatAuthServiceImpl implements WeChatAuthService {
             throw new IOException("Unexpected code " + response);
         }
         String responseBody = response.body().string();
-        return objectMapper.readValue(responseBody, WeChatAuthResponse.class);
+        WeChatAuthResponse  weChatAuthResponse = objectMapper.readValue(responseBody, WeChatAuthResponse.class);
+        if(weChatAuthResponse.getErrcode()==40229){
+            //无效的code
+
+        }
+        return weChatAuthResponse;
     }
 }
