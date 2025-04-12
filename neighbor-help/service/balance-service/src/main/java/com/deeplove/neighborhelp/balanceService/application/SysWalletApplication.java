@@ -103,23 +103,24 @@ public class SysWalletApplication {
     }
 
     @Transactional
-    public boolean withdrawBalance(Long userId, Long walletId) {
+    public boolean withdrawBalance(Long userId, WithdrawOrder withdrawOrder) {
+        Long withdrawalAmount = withdrawOrder.getMoney();
         // 检查钱包是否存在
-        UserWallet userWallet = userWalletRepository.findWalletByWalletId(walletId);
+        UserWallet userWallet = userWalletRepository.findWalletByWalletId(withdrawOrder.getWalletId());
         if (userWallet == null || !userWallet.getUserId().equals(userId) || userWallet.getBalance() <= 0) {
             return false;
         }
 
         // 创建提现记录
-        WithdrawOrder withdrawOrder = WithdrawOrder.userWithdraw(userWallet.getUserId(), userWallet.getBalance());
+        WithdrawOrder withdrawOrderRecord = WithdrawOrder.userWithdraw(userWallet.getUserId(), withdrawalAmount);
         TransactionRecord transactionRecord = TransactionRecord.builder()
                 .id(IdUtils.snowflakeId())
-                .walletId(withdrawOrder.getWalletId())
-                .money(withdrawOrder.getMoney())
+                .walletId(withdrawOrderRecord.getWalletId())
+                .money(withdrawOrderRecord.getMoney())
                 .type(TransactionType.WITHDRAW_COST)
                 .description(TransactionType.WITHDRAW_COST.getDescription())
                 .relatedUserId(userId)
-                .orderId(withdrawOrder.getId())
+                .orderId(withdrawOrderRecord.getId())
                 .build();
 
         try {

@@ -4,6 +4,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.deeplove.neighborhelp.balanceService.application.SysWalletApplication;
 import com.deeplove.neighborhelp.balanceService.application.UserWalletApplication;
 import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
+import com.deeplove.neighborhlep.balanceService.domain.entity.WithdrawOrder;
 import com.deeplove.neighborhlep.balanceService.interfaces.IController.IWalletUserController;
 import com.deeplove.neighborhlep.balanceService.interfaces.vo.BalanceVo;
 import com.ruoyi.common.core.domain.R;
@@ -43,11 +44,11 @@ public class WalletUserController implements IWalletUserController {
     }
 
     @Override
-    public R<Object> withdrawBalance(Long walletId) {
+    public R<Object> withdrawBalance(WithdrawOrder withdrawOrder) {
         //todo: 合伙人角色的提现只能发起后由管理员审核，由管理员进行转账
         // 不走跑批流程，这里需要完善这个逻辑
         Long userId = (Long) StpUtil.getLoginId();
-        if (!sysWalletApplication.withdrawBalance(userId, walletId)) {
+        if (!sysWalletApplication.withdrawBalance(userId, withdrawOrder)) {
             return R.fail();
         }
         return R.ok();
