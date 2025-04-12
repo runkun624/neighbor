@@ -1,22 +1,5 @@
-# Spring
+#优先级最高，不同的环境配置根据应用名去找对应的配置文件名
 spring:
   application:
     # 应用名称
     name: user-service
-  profiles:
-    active: dev
-  cloud:
-    nacos:
-      discovery:
-        # 服务注册地址
-        server-addr: 192.168.68.10:8848
-      config:
-        # 配置中心地址
-        server-addr: 192.168.68.10:8848
-        # 配置文件格式
-        file-extension: yml
-        shared-configs:
-        - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
-mybatis-plus:
-  type-aliases-package:
-    - com.deeplove.neighborhelp.userService.domain.*
