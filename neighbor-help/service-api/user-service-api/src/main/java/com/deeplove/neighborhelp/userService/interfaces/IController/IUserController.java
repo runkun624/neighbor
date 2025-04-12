@@ -151,18 +151,16 @@ public interface IUserController {
     @PostMapping("/user/list")
     R<List<UserInfoByIdVo>> getUserListByIds(List<Long> UserIds);
 
-    /**
+    /**内部调用接口
      * 根据输入获取附近的用户
      * 匹配逻辑参考 com.deeplove.neighborhelp.orderservice.service.impl.OrderServiceImpl#getNearbyOrderList(java.lang.String, int)
      * 经纬度转geohash方法参考 com.deeplove.neighborhelp.orderservice.service.impl.OrderServiceImpl#getLatlon(com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto)
-     * 将获取到的用户根据geohash值分组返回，参考实现 stream.collect(Collectors.groupby
-     *
      * @param level 范围级别
      * @param centGeoHash geohash
      * @return 附近用户列表, map 的key为 geohash, value为 geohash相相同的用户列表
      */
-    @GetMapping("/tobedefine")
-    R<Map<String, List<UserProfileVo>>> getNearbyUser(@RequestParam("level") int level, @RequestParam String centGeoHash);
+    @GetMapping("/user/getNearbyUser")
+    R<Map<String, List<UserProfileVo>>> getNearbyUser(@RequestParam("level") Integer level, @RequestParam String centGeoHash);
 
 
 }

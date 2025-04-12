@@ -30,6 +30,7 @@
         <module>pricing-service-api</module>
         <module>charity-score-service-api</module>
         <module>payment-service-api</module>
+        <module>complaint-service-api</module>
     </modules>
 
     <artifactId>service-api</artifactId>

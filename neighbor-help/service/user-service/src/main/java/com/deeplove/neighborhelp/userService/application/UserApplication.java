@@ -3,7 +3,9 @@ package com.deeplove.neighborhelp.userService.application;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.alibaba.fastjson2.JSON;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.deeplove.community.common.core.service.KafkaProducerService;
+import com.deeplove.neighborhelp.userService.constant.UserMatchConstant;
 import com.deeplove.neighborhelp.userService.domain.IRepository.ISysUserRepository;
 import com.deeplove.neighborhelp.userService.domain.IRepository.IUserAddressRepository;
 import com.deeplove.neighborhelp.userService.domain.IRepository.IUserContactsRepository;
@@ -26,6 +28,7 @@ import com.deeplove.neighborhelp.userService.interfaces.vo.VerifyVolunteerVo;
 import com.deeplove.neighborhelp.userService.util.JsonUtil;
 import com.deeplove.neighborhelp.userService.util.FacialRecognitionUtil;
 import com.deeplove.neighborhelp.userService.util.WXPhoneUtil;
+import com.ruoyi.common.core.utils.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -36,8 +39,11 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.time.ZoneId;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static com.deeplove.community.common.core.constant.KafkaTopicConstant.USER_EVENT_LOGIN_TOPIC;
+import static org.apache.commons.lang3.StringUtils.getCommonPrefix;
+
 @Slf4j
 @Service
 public class UserApplication {
@@ -429,4 +435,57 @@ public class UserApplication {
         return userAddressRepository.saveAddresses(userAddress);
     }
 
+    /**
+     * 匹配附近用户
+     * @param level
+     * @param centGeoHash
+     * @return
+     */
+    public Map<String, List<UserProfileVo>> getNearbyUser(Integer level, String centGeoHash) {
+        if (centGeoHash == null || centGeoHash.length() != 12 || level <= 0 || level > 3) {
+            throw new IllegalArgumentException("Invalid geohash or level");
+        }
+        // 匹配前缀相同的地址
+        List<UserAddress> userAddressList = userAddressRepository.likeRightAddress(centGeoHash, level);
+
+        userAddressList.sort(Comparator.comparingInt(userAddress ->
+                getMatchLength(userAddress.getGeohash(), centGeoHash)));
+        Collections.reverse(userAddressList);
+
+        // 分组操作
+        return userAddressList.stream()
+                .map(this::getUserProfile)
+                .filter(Objects::nonNull)
+                .collect(Collectors.groupingBy(userProfileVo -> {
+                    // 假设 UserProfileVo 关联的 UserAddress 可以通过某种方式获取 GeoHash
+                    // 这里简化为从原始的 UserAddress 列表中获取对应的 GeoHash
+                    for (UserAddress address : userAddressList) {
+                        if (address.getUserId().equals(userProfileVo.getUserId())) {
+                            return address.getGeohash();
+                        }
+                    }
+                    return null;
+                }));
+    }
+
+    /**
+     * 从地址信息获取userId 进一步获取UserProfile
+     * @param userAddress
+     * @return
+     */
+    private UserProfileVo getUserProfile(UserAddress userAddress) {
+        return getUserPublicProfile(userAddress.getUserId());
+    }
+    private int getMatchLength(String geoHash, String centGeohash) {
+        if (StringUtils.isEmpty(geoHash) || StringUtils.isEmpty(centGeohash)) {
+            return 0;
+        }
+        int minLength = Math.min(geoHash.length(), centGeohash.length());
+        for (int i = 0; i < minLength; i++) {
+            if (geoHash.charAt(i) != centGeohash.charAt(i)) {
+                return i;
+            }
+        }
+        return minLength;
+    }
 }

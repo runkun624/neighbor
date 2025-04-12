@@ -25,6 +25,15 @@ public interface RemoteCommentService {
     R<Page<Comment>> getCommentByWorkerId(Long workerId, int pageNum, int pageSize);
 
     /**
+     * 根据用户ID 获取评论列表，并支持分页查询。
+     * @param pageNum  当前页码，从 1 开始计数。
+     * @param pageSize 每页显示的评论数量。
+     * @return 返回一个包含分页评论列表的响应对象，状态码为成功。
+     */
+    @GetMapping("/mycomment")
+    R<Page<Comment>> getCommentByUserId( int pageNum, int pageSize);
+
+    /**
      * 根据用户ID获取用户评论得分信息。
      *
      * @param userId 用户的ID，用于查询该用户的评论得分信息。
