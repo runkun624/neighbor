@@ -189,8 +189,9 @@ public class UserController implements IUserController {
     }
 
     @Override
-    public R<Map<String, List<UserProfileVo>>> getNearbyUser(int level, String centGeoHash) {
-        return null;
+    public R<Map<String, List<UserProfileVo>>> getNearbyUser(Integer level, String centGeoHash) {
+        Map<String, List<UserProfileVo>> userProfileVoMap=userApplication.getNearbyUser(level,centGeoHash);
+        return R.ok(userProfileVoMap);
     }
 
     /**
