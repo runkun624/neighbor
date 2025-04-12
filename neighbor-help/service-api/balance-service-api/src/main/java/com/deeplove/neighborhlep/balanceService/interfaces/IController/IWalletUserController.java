@@ -1,6 +1,7 @@
 package com.deeplove.neighborhlep.balanceService.interfaces.IController;
 
 import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
+import com.deeplove.neighborhlep.balanceService.domain.entity.WithdrawOrder;
 import com.deeplove.neighborhlep.balanceService.interfaces.vo.BalanceVo;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,5 +38,5 @@ public interface IWalletUserController {
      * @return 提现结果
      */
     @PostMapping(PREFIX + "/{walletId}/withdraw")
-    R<Object> withdrawBalance(@PathVariable Long walletId);
+    R<Object> withdrawBalance(@RequestBody WithdrawOrder withdrawOrder);
 }

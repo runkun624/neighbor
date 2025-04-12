@@ -14,7 +14,7 @@ import java.util.List;
 public interface IRecommendController {
 
     @GetMapping("/getRecommend")
-    R<RecommendListVo> getCollection();
+    R<RecommendListVo> getCollection(@RequestParam long userId);
 
 
     @PostMapping("/addRecommend")

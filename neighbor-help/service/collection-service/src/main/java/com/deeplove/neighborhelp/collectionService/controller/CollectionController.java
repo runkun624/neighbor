@@ -24,10 +24,10 @@ public class CollectionController implements ICollectionController {
      */
     @Override
     @GetMapping("/getCollection")
-    public R<CollectionListVo> getCollection() {
+    public R<CollectionListVo> getCollection(@RequestParam long userId) {
         //TODO 认证模块获取用户id
-        long userid = 1123;
-        return collectionService.getCollection(userid);
+//        long userid = 1123;
+        return collectionService.getCollection(userId);
     }
 
 

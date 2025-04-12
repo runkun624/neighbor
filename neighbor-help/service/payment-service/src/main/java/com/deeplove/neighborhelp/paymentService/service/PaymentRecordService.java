@@ -25,7 +25,7 @@ public interface PaymentRecordService extends IService<PaymentRecord> {
 
     boolean existsByPayId(String payId);
 
-    String handlePaymentNotify(String requestBody, Map<String, String> headers);
+    String handlePaymentNotify(String requestBody, Map<String, String> headers) throws IOException;
 
     R<Object> queryOrder(String orderId) throws IOException;
 
