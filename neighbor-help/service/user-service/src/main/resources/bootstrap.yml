@@ -1,0 +1,5 @@
+#优先级最高，不同的环境配置根据应用名去找对应的配置文件名
+spring:
+  application:
+    # 应用名称
+    name: user-service

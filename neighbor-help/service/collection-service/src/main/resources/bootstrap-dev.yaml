@@ -1,7 +1,4 @@
 spring:
-  application:
-    # 应用名称
-    name: collection-service
   cloud:
     nacos:
       discovery:

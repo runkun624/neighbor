@@ -1,7 +1,4 @@
 spring:
-  application:
-      # 应用名称
-    name: payment-service
   cloud:
     nacos:
       discovery:
