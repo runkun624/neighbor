@@ -3,13 +3,16 @@ package com.deeplove.neighborhelp.commentService.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.deeplove.neighborhelp.commentService.service.ICommentService;
-import com.deeplove.neighborhelp.commentService.service.Impl.CommentService;
 import com.deeplove.neighborhelp.comment.service.api.domain.Comment;
 import com.deeplove.neighborhelp.comment.service.api.vo.UploadCommentVo;
 import com.deeplove.neighborhelp.comment.service.api.vo.UserCommentScoreVo;
 import com.ruoyi.common.core.domain.R;
 import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -18,6 +21,9 @@ public class CommentController {
     @Resource
     private ICommentService commentService;
 
+    @Autowired
+    @Qualifier("stringObjectRedisTemplate")
+    RedisTemplate<String,Object> redisTemplate;
     /**
      * 根据用户ID 获取评论列表，并支持分页查询。
      *
@@ -29,6 +35,17 @@ public class CommentController {
     @GetMapping("/comment")
     public R<Page<Comment>> getCommentByWorkerId(Long workerId, int pageNum, int pageSize){
         return R.ok(commentService.getCommentsByWorkerId(workerId,pageNum,pageSize));
+    }
+
+    /**
+     * 根据用户ID 获取评论列表，并支持分页查询。
+     * @param pageNum  当前页码，从 1 开始计数。
+     * @param pageSize 每页显示的评论数量。
+     * @return 返回一个包含分页评论列表的响应对象，状态码为成功。
+     */
+    @GetMapping("/mycomment")
+    public R<Page<Comment>> getCommentByUserId(int pageNum, int pageSize){
+        return R.ok(commentService.getCommentsByUserId(pageNum,pageSize));
     }
 
     /**

@@ -21,11 +21,7 @@ public class ComplaintServiceImpl implements IComplaintService {
 
     @Override
     public void addComplaint(ComplaintVo complaintVo) {
-        if (!(StpUtil.getLoginId() instanceof Long)) {
-            return;
-        }
-
-        long userId = (Long) StpUtil.getLoginId();
+        Long userId=  StpUtil.getLoginIdAsLong();
         Snowflake snowflake = IdUtil.getSnowflake();
 
         // 将 Vo 转为实体类
@@ -43,10 +39,7 @@ public class ComplaintServiceImpl implements IComplaintService {
 
     @Override
     public Page<Complaint> getComplaintListByUserId(int pageNum, int pageSize) {
-        if(!(StpUtil.getLoginId() instanceof Long)){
-            return null;
-        }
-        long userId = (Long) StpUtil.getLoginId();
+        Long userId =  StpUtil.getLoginIdAsLong();
         // 设置分页参数（使用 MyBatis-Plus 自带分页）
         Page<Complaint> page = new Page<>(pageNum, pageSize);
 

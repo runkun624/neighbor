@@ -19,6 +19,17 @@ public class ComplaintController {
     private IComplaintService complaintService;
 
     /**
+     * 获取投诉详情
+     *
+     * @param id 投诉的唯一标识符
+     * @return 包含单个投诉信息的通用响应对象 R，其中响应数据为 ComplaintVo 类型
+     */
+    @GetMapping("/complaint")
+    public R<Complaint> getComplaintById(Integer id) {
+        return R.ok(complaintService.getComplaintById(id));
+    }
+
+    /**
      * 对某订单进行投诉
      * @return 返回一个包含投诉列表的通用响应对象 R
      */
@@ -36,19 +47,8 @@ public class ComplaintController {
      * @return 返回一个包含投诉列表的通用响应对象 R，其中列表元素为 ComplaintVo 类型
      */
     @GetMapping("/complaint/list")
-    public R<Page<Complaint>> getComplaintList(int pageNum, int pageSize) {
+    public R<Page<Complaint>> getComplaintList(Integer pageNum, Integer pageSize) {
         return R.ok(complaintService.getComplaintListByUserId(pageNum, pageSize));
-    }
-
-    /**
-     * 获取投诉详情
-     *
-     * @param id 投诉的唯一标识符
-     * @return 包含单个投诉信息的通用响应对象 R，其中响应数据为 ComplaintVo 类型
-     */
-    @GetMapping("/complaint")
-    public R<Complaint> getComplaintById(int id) {
-        return R.ok(complaintService.getComplaintById(id));
     }
 
 
@@ -59,7 +59,7 @@ public class ComplaintController {
      * @return 返回一个包含投诉列表的通用响应对象 R，其中列表元素为 ComplaintVo 类型
      */
     @GetMapping("complaint/admin")
-    public R<Page<Complaint>> getAllComplaintList(int pageNum, int pageSize) {
+    public R<Page<Complaint>> getAllComplaintList(Integer pageNum, Integer pageSize) {
         return R.ok(complaintService.getAllComplaintList(pageNum, pageSize));
     }
 

@@ -1,5 +1,7 @@
 package com.deeplove.neighborhelp.pricingService.service.Impl;
 
+import cn.hutool.core.lang.Snowflake;
+import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.deeplove.neighborhelp.pricing.serivce.api.constant.PricingConstants;
 import com.deeplove.neighborhelp.pricing.serivce.api.domain.PriceSetting;
@@ -107,6 +109,8 @@ public class PricingServiceImpl implements IPricingService {
 
     @Override
     public void addPriceSetting(PriceSetting priceSetting) {
+        Snowflake snowflake = IdUtil.getSnowflake();
+        priceSetting.setId(snowflake.nextId());
         int result = priceSettingMapper.insert(priceSetting);
         if (result > 0) {
             // 写入 Redis

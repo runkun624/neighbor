@@ -46,18 +46,13 @@ public class CommentService implements ICommentService {
     private static final String REDIS_PREFIX = "comment_score:";
 
     @Autowired
-    @Qualifier("stringObjectRedisTemplate")
     RedisTemplate<String,Object> redisTemplate;
 
     @Transactional
     @Override
     public void uploadComment(UploadCommentVo uploadCommentVo) {
-        if(!(StpUtil.getLoginId() instanceof Long)){
-            return;
-        }
-        long userId = (Long) StpUtil.getLoginId();
+        Long userId =  StpUtil.getLoginIdAsLong();
         Snowflake snowflake = IdUtil.getSnowflake();
-//        Long userId = 3L;   //测试使用
         Comment comment = uploadCommentVo.toComment(uploadCommentVo);
         comment.setUserId(userId);              //这个评价用户id，workerId是被评价用户id
         comment.setId(snowflake.nextId());
@@ -166,6 +161,18 @@ public class CommentService implements ICommentService {
                 .finalScore(newFinalScore)
                 .build();
     }
+
+
+    @Override
+    public Page<Comment> getCommentsByUserId(int pageNum, int pageSize) {
+        Long userId =  StpUtil.getLoginIdAsLong();
+        Page<Comment> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<Comment> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Comment::getUserId, userId)
+               .orderByDesc(Comment::getCreateTime);
+        return commentMapper.selectPage(page, queryWrapper);
+    }
+
 
     @Override
     public Page<Comment> getCommentsByWorkerId(Long workerId, int pageNum, int pageSize) {

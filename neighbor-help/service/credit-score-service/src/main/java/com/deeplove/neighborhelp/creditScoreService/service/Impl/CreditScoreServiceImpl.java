@@ -26,9 +26,7 @@ public class CreditScoreServiceImpl implements ICreditScoreService {
     private CreditTransactionMapper creditTransactionMapper;
     @Override
     public CreditScoreResponseVo getCreditScore() {
-//        if(!(StpUtil.getLoginIdAsLong() instanceof Long)){
-//            return null;
-//        }
+
         Long workId =  StpUtil.getLoginIdAsLong();
         LambdaQueryWrapper<Credit> lambdaQueryWrapper = new LambdaQueryWrapper<Credit>().eq(Credit::getWorkerId, workId);
         Credit credit = creditMapper.selectOne(lambdaQueryWrapper);
@@ -55,10 +53,7 @@ public class CreditScoreServiceImpl implements ICreditScoreService {
     @Override
     @Transactional
     public Integer updateCreditScore(CreditScoreRequestVo creditScoreRequestVo){
-        if(!(StpUtil.getLoginId() instanceof Long)){
-            return 0;
-        }
-        long workId = (Long) StpUtil.getLoginId();
+        Long workId =  StpUtil.getLoginIdAsLong();
         creditScoreRequestVo.setWorkerId(workId);
         LambdaQueryWrapper<Credit> lambdaQueryWrapper = new LambdaQueryWrapper<Credit>().eq(Credit::getWorkerId, workId);
         Credit credit = creditMapper.selectOne(lambdaQueryWrapper);

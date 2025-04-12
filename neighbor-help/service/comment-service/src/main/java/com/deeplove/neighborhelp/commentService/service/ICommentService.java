@@ -12,6 +12,8 @@ public interface ICommentService {
     @Transactional
     void uploadComment(UploadCommentVo uploadCommentVo);
 
+    Page<Comment> getCommentsByUserId(int pageNum, int pageSize);
+
     Page<Comment> getCommentsByWorkerId(Long workerId, int pageNum, int pageSize);
 
     UserCommentScoreVo getUserCommentScore(Long userId);
