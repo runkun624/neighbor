@@ -1,25 +1,25 @@
-# Tomcat 改从nacos获取
-#server:
-#  port: 9200
-spring:
-  application:
-    # 应用名称
-    name: activity-service
-  profiles:
-    # 环境配置
-    active: dev
-  cloud:
-    nacos:
-      discovery:
-        # 服务注册地址
-        server-addr: 1.15.14.41:8848
-      config:
-        # 配置中心地址
-        server-addr: 1.15.14.41:8848
-        # 配置文件格式
-        file-extension: yml
-  config:
-    import:
-      - optional:nacos:application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
-      #      #optional是可选的，启动的时候没有配置文件不会报错，nacos：表示从nacos获取配置文件
-      - optional:nacos:${spring.application.name}-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+## Tomcat 改从nacos获取
+##server:
+##  port: 9200
+#spring:
+#  application:
+#    # 应用名称
+#    name: activity-service
+#  profiles:
+#    # 环境配置
+#    active: dev
+#  cloud:
+#    nacos:
+#      discovery:
+#        # 服务注册地址
+#        server-addr: 1.15.14.41:8848
+#      config:
+#        # 配置中心地址
+#        server-addr: 1.15.14.41:8848
+#        # 配置文件格式
+#        file-extension: yml
+#  config:
+#    import:
+#      - optional:nacos:application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+#      #      #optional是可选的，启动的时候没有配置文件不会报错，nacos：表示从nacos获取配置文件
+#      - optional:nacos:${spring.application.name}-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
