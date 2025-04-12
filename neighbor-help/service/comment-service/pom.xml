@@ -26,12 +26,7 @@
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.ruoyi</groupId>
-            <artifactId>ruoyi-common-security</artifactId>
-            <version>3.6.5</version>
-            <scope>compile</scope>
-        </dependency>
+
         <!-- redis pools  -->
         <dependency>
             <groupId>org.apache.commons</groupId>
@@ -53,6 +48,12 @@
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-all</artifactId>
             <version>5.8.27</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>ruoyi-common-redis</artifactId>
+            <version>3.6.5</version>
             <scope>compile</scope>
         </dependency>
 

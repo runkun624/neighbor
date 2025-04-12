@@ -30,8 +30,8 @@ public class CreditScoreController {
     }
 
     @PostMapping("/credit/list")
-    public R<Page<CreditTransaction>> getTransactionsByWorkerId(Long workerId, int page, int size){
-        return R.ok(creditScoreService.getTransactionsByWorkerId(workerId,page,size));
+    public R<Page<CreditTransaction>> getTransactionsByWorkerId(Long workerId, int pageNum, int pageSize){
+        return R.ok(creditScoreService.getTransactionsByWorkerId(workerId,pageNum,pageSize));
     }
 
 }

@@ -44,5 +44,5 @@ public interface IUserAddressRepository {
      */
    UserAddress searchAddresses(Long addressId);
 
-
+    List<UserAddress> likeRightAddress(String centGeoHash, int level);
 }
