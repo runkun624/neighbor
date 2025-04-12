@@ -1,0 +1,3 @@
+spring:
+  profiles:
+    active: dev  # 默认开发环境，但可通过命令行覆盖

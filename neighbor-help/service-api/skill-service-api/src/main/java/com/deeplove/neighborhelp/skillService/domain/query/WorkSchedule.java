@@ -19,6 +19,8 @@ import java.time.LocalTime;
  */
 @Data
 @Accessors(chain = true)
+@AllArgsConstructor
+@NoArgsConstructor
 public class WorkSchedule {
 	@NotNull(message = "工作日不能为空")
 	private String dayOfWork;
