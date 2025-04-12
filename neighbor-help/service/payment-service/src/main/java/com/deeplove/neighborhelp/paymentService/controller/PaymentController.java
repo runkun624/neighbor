@@ -4,7 +4,6 @@ import com.deeplove.neighborhelp.paymentService.interfaces.dto.request.WeChatPay
 import com.deeplove.neighborhelp.paymentService.interfaces.IController.IPaymentController;
 import com.deeplove.neighborhelp.paymentService.service.PaymentRecordService;
 import com.ruoyi.common.core.domain.R;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -39,20 +38,26 @@ public class PaymentController implements IPaymentController {
 
     /**
      * 支付回调
-     *
-     * @param requestBody
-     * @param request
+     * @param signature
+     * @param timestamp
+     * @param nonce
+     * @param serial
+     * @param body
      * @return
      */
     @PostMapping("/notify")
     @Override
-    public String payNotify(@RequestBody String requestBody, HttpServletRequest request) {
+    public String payNotify(@RequestHeader("Wechatpay-Signature") String signature,
+                            @RequestHeader("Wechatpay-Timestamp") String timestamp,
+                            @RequestHeader("Wechatpay-Nonce") String nonce,
+                            @RequestHeader("Wechatpay-Serial") String serial,
+                            @RequestBody String body) throws IOException {
         Map<String, String> headers = new HashMap<>();
-        headers.put("Wechatpay-Serial", request.getHeader("Wechatpay-Serial"));
-        headers.put("Wechatpay-Nonce", request.getHeader("Wechatpay-Nonce"));
-        headers.put("Wechatpay-Signature", request.getHeader("Wechatpay-Signature"));
-        headers.put("Wechatpay-Timestamp", request.getHeader("Wechatpay-Timestamp"));
-        return paymentRecordService.handlePaymentNotify(requestBody, headers);
+        headers.put("Wechatpay-Serial", serial);
+        headers.put("Wechatpay-Nonce", nonce);
+        headers.put("Wechatpay-Signature", signature);
+        headers.put("Wechatpay-Timestamp", timestamp);
+        return paymentRecordService.handlePaymentNotify(body, headers);
     }
 
 
@@ -63,7 +68,7 @@ public class PaymentController implements IPaymentController {
      * @return
      */
     @PostMapping("/notify1")
-    public String payNotify1(@RequestBody String requestBody) {
+    public String payNotify1(@RequestBody String requestBody) throws IOException {
         return paymentRecordService.handlePaymentNotify(requestBody, null);
     }
 

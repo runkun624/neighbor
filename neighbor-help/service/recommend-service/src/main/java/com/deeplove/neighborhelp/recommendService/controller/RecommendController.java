@@ -16,30 +16,29 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/recommend")
 public class RecommendController implements IRecommendController {
     @Autowired
-    private RecommendService collectionService;
+    private RecommendService recommendService;
 
     /**
      * 获取推荐列表
      * @return
      */
     @GetMapping("/getRecommend")
-    public R<RecommendListVo> getCollection() {
+    public R<RecommendListVo> getCollection(@RequestParam long userId) {
         //TODO 认证模块获取用户id
-        long userid = 1123;
-        return collectionService.getRecommend(userid);
+        return recommendService.getRecommend(userId);
     }
 
     /**
      * 添加推荐
-     * @param collection
+     * @param recommend
      * @return
      */
     @Override
-    public R addCollection(Recommend collection) {
+    public R addCollection(Recommend recommend) {
         //TODO 认证模块获取用户id
-        long userid = 1123;
-        collection.setUserId(userid);
-        if (collectionService.addRecommend(collection)) {
+//        long userid = 1123;
+//        recommend.setUserId(userid);
+        if (recommendService.addRecommend(recommend)) {
             return R.ok();
         } else {
             return R.fail();
@@ -56,7 +55,7 @@ public class RecommendController implements IRecommendController {
         //TODO 认证模块获取用户id
         long userid = 1123;
         collection.setUserId(userid);
-        if (collectionService.cancelRecommend(collection)) {
+        if (recommendService.cancelRecommend(collection)) {
             return R.ok();
         } else {
             return R.fail();
