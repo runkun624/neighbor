@@ -1,6 +1,7 @@
 package com.deeplove.neighborhelp.userService.interfaces.IController;
 
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
@@ -68,6 +69,7 @@ public interface IUserController {
     @DeleteMapping(PUBLIC_API_PREFIX)
     R<Object> deleteUser();
 
+
     @GetMapping(PUBLIC_API_PREFIX + "/sysinfo/{userId}")
     R<UserSysInfoVo> getSysInfo(@PathVariable Long userId);
 
@@ -101,6 +103,44 @@ public interface IUserController {
     @PutMapping(value = PUBLIC_API_PREFIX+"/avatar")
     R<Object> updateAvatar(@RequestPart MultipartFile file);
 
+    /**
+     * 修改用户默认地址
+     * @param addressId
+     * @return
+     */
+    @PostMapping(PUBLIC_API_PREFIX+"/updateDefaultAddress")
+    public R<Object> updateDefaultAddress(@RequestParam("addressId")  Long addressId);
+
+    /**
+     * 删除用户地址
+     * @param addressId
+     * @return
+     */
+    @DeleteMapping(PUBLIC_API_PREFIX+"/deleteAddress")
+    public R<Object> deleteAddress(@RequestParam("addressId")  Long addressId);
+
+    /**
+     * 新增用户地址
+     * @param userAddress
+     * @return
+     */
+    @PostMapping(PUBLIC_API_PREFIX+"/saveAddress")
+    public R<Object> saveAddress(UserAddress userAddress);
+    /**
+     * 编辑用户地址
+     * @param userAddress
+     * @return
+     */
+    @PostMapping(PUBLIC_API_PREFIX+"/updateAddress")
+    public R<Object> updateAddress(UserAddress userAddress);
+
+    /**
+     * 查询地址
+     * @param addressId
+     * @return
+     */
+    @GetMapping(PUBLIC_API_PREFIX+"/getAddress")
+    public R<UserAddress> searchAddress(Long addressId);
 
     /**
      * 内部调用接口
@@ -123,4 +163,6 @@ public interface IUserController {
      */
     @GetMapping("/tobedefine")
     R<Map<String, List<UserProfileVo>>> getNearbyUser(@RequestParam("level") int level, @RequestParam String centGeoHash);
+
+
 }

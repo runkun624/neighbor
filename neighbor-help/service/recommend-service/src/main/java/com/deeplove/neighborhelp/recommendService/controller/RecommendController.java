@@ -9,12 +9,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 
+/**
+ * 推荐模块
+ */
 @RestController
 @RequestMapping("/recommend")
 public class RecommendController implements IRecommendController {
     @Autowired
     private RecommendService collectionService;
 
+    /**
+     * 获取推荐列表
+     * @return
+     */
     @GetMapping("/getRecommend")
     public R<RecommendListVo> getCollection() {
         //TODO 认证模块获取用户id
@@ -22,6 +29,11 @@ public class RecommendController implements IRecommendController {
         return collectionService.getRecommend(userid);
     }
 
+    /**
+     * 添加推荐
+     * @param collection
+     * @return
+     */
     @Override
     public R addCollection(Recommend collection) {
         //TODO 认证模块获取用户id
@@ -34,6 +46,11 @@ public class RecommendController implements IRecommendController {
         }
     }
 
+    /**
+     * 取消推荐
+     * @param collection
+     * @return
+     */
     @PostMapping("/cancelRecommend")
     public R cancelCollection(@RequestBody Recommend collection) {
         //TODO 认证模块获取用户id

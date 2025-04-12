@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.userService.controller;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import com.deeplove.neighborhelp.userService.domain.service.CheckVerifyService;
 import com.deeplove.neighborhelp.userService.interfaces.IController.IUserController;
 import com.deeplove.neighborhelp.userService.interfaces.dto.*;
@@ -55,6 +56,47 @@ public class UserController implements IUserController {
     @Override
     public R<Object> updateUserInfo(UserProfileEditDto userProfileEditDto) {
         return handleUpdate(userApplication::updateUserCompleteProfile, userProfileEditDto);
+    }
+
+    @Override
+    public R<Object> updateDefaultAddress(Long addressId) {
+        if(!userApplication.updateDefaultAddress(addressId)){
+            return R.fail(ApiResponse.UPDATE_DEFAULT_ADDRESS_FALED.getCode(),ApiResponse.UPDATE_DEFAULT_ADDRESS_FALED.getMsg());
+        }
+        return R.ok();
+    }
+
+    @Override
+    public R<Object> deleteAddress(Long addressId) {
+        if(!userApplication.deleteAddress(addressId)){
+            return R.fail(ApiResponse.DELETE_ADDRESS_FALED.getCode(),ApiResponse.DELETE_ADDRESS_FALED.getMsg());
+        }
+        return R.ok();
+    }
+
+    @Override
+    public R<Object> saveAddress(UserAddress userAddress) {
+        if(!userApplication.saveAddress(userAddress)){
+            return R.fail(ApiResponse.SAVE_ADDRESS_FALED.getCode(),ApiResponse.SAVE_ADDRESS_FALED.getMsg());
+        }
+        return R.ok();
+    }
+
+    @Override
+    public R<Object> updateAddress(UserAddress userAddress) {
+        if(!userApplication.saveAddress(userAddress)){
+            return R.fail(ApiResponse.UPDATE_ADDRESS_FALED.getCode(),ApiResponse.UPDATE_ADDRESS_FALED.getMsg());
+        }
+        return R.ok();
+    }
+
+    @Override
+    public R<UserAddress> searchAddress(Long addressId) {
+        UserAddress userAddress=userApplication.searchAddress(addressId);
+        if(userApplication.searchAddress(addressId)==null){
+            return R.fail(ApiResponse.NOT_FOUND_ADDRESS.getCode(),ApiResponse.NOT_FOUND_ADDRESS.getMsg());
+        }
+        return R.ok(userAddress);
     }
 
     @Override

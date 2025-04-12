@@ -9,12 +9,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 
+/**
+ * 收藏模块
+ */
 @RestController
 @RequestMapping("/collection")
 public class CollectionController implements ICollectionController {
     @Autowired
     private CollectionService collectionService;
 
+    /**
+     * 获取收藏
+     * @return
+     */
     @Override
     @GetMapping("/getCollection")
     public R<CollectionListVo> getCollection() {
@@ -24,6 +31,11 @@ public class CollectionController implements ICollectionController {
     }
 
 
+    /**
+     * 添加收藏
+     * @param collection
+     * @return
+     */
     @Override
     @PostMapping("/addCollection")
     public R addCollection(@RequestBody Collection collection) {
@@ -33,6 +45,11 @@ public class CollectionController implements ICollectionController {
         return collectionService.addCollection(collection);
     }
 
+    /**
+     * 取消收藏
+     * @param collection
+     * @return
+     */
     @Override
     @PostMapping("/cancelCollection")
     public R cancelCollection(@RequestBody Collection collection) {
