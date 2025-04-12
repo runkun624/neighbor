@@ -33,4 +33,5 @@ public interface ISkillService extends IService<WorkerSkillDetail> {
 	PageResult<TagVo> getSkillTags();
 
 
+	R<WorkerSkillDetailVo> getWorkerSkillDetailBySkillId(Long skillId);
 }

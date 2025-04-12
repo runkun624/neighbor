@@ -60,4 +60,9 @@ public class SkillController implements ISkillController {
 	public R<Void> deleteSkillTags(DeleteSkillTagDTO request) {
 		return tagService.deleteSkillTags(request);
 	}
+
+	@Override
+	public R<WorkerSkillDetailVo> getWorkerSkillDetailBySkillId(Long skillId) {
+		return skillService.getWorkerSkillDetailBySkillId(skillId);
+	}
 }
