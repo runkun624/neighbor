@@ -1,12 +1,13 @@
 package com.deeplove.neighborhelp;
 
-import com.ruoyi.common.security.annotation.EnableRyFeignClients;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.openfeign.EnableFeignClients;
 
 
 @SpringBootApplication
-@EnableRyFeignClients
+@EnableFeignClients
 public class CreditScoreApplication {
     public static void main(String[] args) {
         SpringApplication.run(CreditScoreApplication.class, args);

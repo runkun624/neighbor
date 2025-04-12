@@ -26,12 +26,15 @@ public class CreditScoreServiceImpl implements ICreditScoreService {
     private CreditTransactionMapper creditTransactionMapper;
     @Override
     public CreditScoreResponseVo getCreditScore() {
-        if(!(StpUtil.getLoginId() instanceof Long)){
-            return null;
-        }
-        long workId = (Long) StpUtil.getLoginId();
+//        if(!(StpUtil.getLoginIdAsLong() instanceof Long)){
+//            return null;
+//        }
+        Long workId =  StpUtil.getLoginIdAsLong();
         LambdaQueryWrapper<Credit> lambdaQueryWrapper = new LambdaQueryWrapper<Credit>().eq(Credit::getWorkerId, workId);
         Credit credit = creditMapper.selectOne(lambdaQueryWrapper);
+        if(credit == null) {
+            return null;
+        }
         CreditScoreResponseVo creditScoreResponseVo = CreditScoreResponseVo.builder()
                 .score(credit.getScore()).build();
         return creditScoreResponseVo;
