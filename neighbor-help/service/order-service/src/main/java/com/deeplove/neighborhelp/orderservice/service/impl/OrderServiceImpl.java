@@ -32,6 +32,7 @@ import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
+import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.utils.SpringUtils;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.redis.service.RedisService;
@@ -70,6 +71,7 @@ import static com.deeplove.community.common.core.constant.KafkaTopicConstant.USE
 import static com.deeplove.community.common.core.constant.RedisKeyConstants.WORKER_ORDER_CHECK;
 import static com.deeplove.community.common.core.constant.RedisKeyConstants.ORDER_DETAIL_KEY;
 import static com.deeplove.community.common.core.constant.RedisKeyConstants.WORKER_ORDER_KEY;
+import static com.deeplove.community.common.core.response.ApiResponse.CREATE_SKILL_FAILED;
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_ACCEPTED;
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_ACCEPT_GENDER_ERROR;
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_ACCEPT_TIME_ERROR;
@@ -155,7 +157,7 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     @Transactional
-    public boolean addDirectOrder(DirectOrderDto orderDto) {
+    public Long addDirectOrder(DirectOrderDto orderDto) {
         if (orderDto == null || orderDto.getOrderDto() == null || CollectionUtils.isEmpty(orderDto.getWorkerIdList())) {
             log.error("Invalid orderDto {}", JSON.toJSONString(orderDto));
             throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
@@ -167,13 +169,13 @@ public class OrderServiceImpl implements IOrderService {
         }
         addOrderSelect(orderDto, order);
         addOrderTag(orderDto.getOrderDto(), order);
-        return false;
+        return order.getId();
     }
 
     private void addOrderTag(CommunityOrderDto orderDto, CommunityOrder order) {
         List<TagVo> tagVos = skillService.getSkillTags(orderDto.getSkillIds()).getData();
         if (CollectionUtils.isEmpty(tagVos)) {
-            log.error("getSkillTags from skillIds is empty, " + JSON.toJSONString(orderDto.getSkillIds()));
+            log.error("getSkillTags from skillIds is empty, {}", JSON.toJSONString(orderDto.getSkillIds()));
             return;
         }
         for (TagVo tagVo : tagVos) {
@@ -215,7 +217,7 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     @Transactional
-    public boolean cancelOrder(Long orderId) {
+    public Boolean cancelOrder(Long orderId) {
         String lockKey = ORDER_REDIS_LOCK + orderId;
         RLock lock = redissonClient.getLock(lockKey);
         try {
@@ -228,7 +230,6 @@ public class OrderServiceImpl implements IOrderService {
             if (!order.getUserId().equals(getUserId())) {
                 throw new OrderOperateFailException(ORDER_OWNERROR);
             }
-
             // 状态为未接单，则直接取消
             if (order.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
                 return updateOrderStatus(order);
@@ -254,12 +255,11 @@ public class OrderServiceImpl implements IOrderService {
         return "";
     }
 
-    private boolean updateOrderStatus(CommunityOrder order) {
+    private Boolean updateOrderStatus(CommunityOrder order) {
         // 4. 更新状态
         order.setOrderStatus(OrderStatus.CANCELED.getStatus());
         order.setWorkerId(null);
         int updated = orderMapper.updateById(order); // 自动处理乐观锁版本号
-        // TODO 考虑redis操作失败的场景
         redisService.deleteObject(ORDER_DETAIL_KEY + order.getId());
         // 可选的更新结果检查
         if (updated == 0) {
@@ -275,7 +275,7 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     @Transactional
-    public boolean workerStartOrder(Long orderId, WorkerStartInfo workerStartInfo) {
+    public Boolean workerStartOrder(Long orderId, WorkerStartInfo workerStartInfo) {
         String lockKey = ORDER_REDIS_LOCK + orderId;
         RLock lock = redissonClient.getLock(lockKey);
         try {
@@ -310,7 +310,7 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     @Transactional
-    public boolean workerFinishOrder(Long orderId, WorkerFinishInfo workerFinishInfo) {
+    public Boolean workerFinishOrder(Long orderId, WorkerFinishInfo workerFinishInfo) {
         // 1 修改订单为完成
         String lockKey = ORDER_REDIS_LOCK + orderId;
         RLock lock = redissonClient.getLock(lockKey);
@@ -337,15 +337,18 @@ public class OrderServiceImpl implements IOrderService {
         } finally {
             lock.unlock();
         }
-
-        finishHandle(orderId, workerFinishInfo);
+        try {
+            finishHandle(orderId, workerFinishInfo);
+        } catch (Exception e) {
+            log.error("post worker finish handle error", e);
+        }
         return true;
     }
 
     private void finishHandle(Long orderId, WorkerFinishInfo workerFinishInfo) {
         long userId = getUserId();
         // 2 增加用户的skill
-        addSkill(workerFinishInfo.getTags(), userId);
+        addSkill(workerFinishInfo.getTagIds(), userId);
         CommunityOrder order = orderMapper.selectById(orderId);
         // 3 发送kafka消息
         if (workerFinishInfo.getType() ==  WorkerFinishInfo.WorkFinishType.voluntary.getValue()) {
@@ -405,8 +408,11 @@ public class OrderServiceImpl implements IOrderService {
         }
     }
 
-    // TODO
-    private void addSkill(Set<String> tags, long userId) {
+    private void addSkill(Set<Long> tagIds, long userId) {
+        R<Boolean> result = skillService.appendSkillById(userId, tagIds);
+        if (result == null || result.getData() == null || !result.getData()) {
+            throw new OrderOperateFailException(CREATE_SKILL_FAILED);
+        }
     }
 
     private static void checkOrderCanOperateByWorker(Long orderId, CommunityOrder order, int status) {
@@ -494,14 +500,17 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     @Transactional
-    public Boolean createBroadcastOrder(CommunityOrderDto order) {
+    public Long createBroadcastOrder(CommunityOrderDto order) {
         CommunityOrder communityOrder = createOrder(order);
         communityOrder.setBroadcast(true);
         int rows = orderMapper.insert(communityOrder);
+        if (rows <= 0) {
+            throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
+        }
         addOrderTag(order, communityOrder);
         String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT, order.getId());
         redisService.setCacheObject(key, order);
-        return rows != 0;
+        return communityOrder.getId();
     }
 
     @Override
@@ -767,7 +776,7 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     @Transactional
-    public boolean workerCancelOrder(Long orderId) {
+    public Boolean workerCancelOrder(Long orderId) {
         CommunityOrder order = orderMapper.selectById(orderId);
         if (order == null) {
             throw new OrderOperateFailException(ORDER_NOTFOUND);

@@ -91,7 +91,7 @@ public class OrderServiceController extends BaseController {
      * @return
      */
     @PostMapping("/order/user")
-    R<Boolean> sendBroadcastOrder(@RequestBody CommunityOrderDto order){
+    R<Long> sendBroadcastOrder(@RequestBody CommunityOrderDto order){
         return R.ok(orderService.createBroadcastOrder(order));
     }
 
@@ -112,7 +112,7 @@ public class OrderServiceController extends BaseController {
      * @return 返回
      */
     @PutMapping("/order/user/{id}/cancel")
-    R cancelOrder(@PathVariable Long id) {
+    R<Boolean> cancelOrder(@PathVariable Long id) {
         return R.ok(orderService.cancelOrder(id));
     }
 
@@ -123,7 +123,7 @@ public class OrderServiceController extends BaseController {
      * @return 返回
      */
     @PostMapping("/order/user/direct")
-    R getOrderListByIdList(@RequestBody DirectOrderDto orderDto) {
+    R<Long> getOrderListByIdList(@RequestBody DirectOrderDto orderDto) {
         return R.ok(orderService.addDirectOrder(orderDto));
     }
 
@@ -183,7 +183,7 @@ public class OrderServiceController extends BaseController {
      * @return
      */
     @PutMapping("/order/worker/{id}/start")
-    R workerStartOrder(@PathVariable Long id, @RequestBody WorkerStartInfo workerStartInfo) {
+    R<Boolean> workerStartOrder(@PathVariable Long id, @RequestBody WorkerStartInfo workerStartInfo) {
         return R.ok(orderService.workerStartOrder(id, workerStartInfo));
     }
 
@@ -194,7 +194,7 @@ public class OrderServiceController extends BaseController {
      * @return
      */
     @PutMapping("/order/worker/{id}/finish")
-    R workerFinishOrder(@PathVariable Long id, @RequestBody WorkerFinishInfo workerFinishInfo) {
+    R<Boolean> workerFinishOrder(@PathVariable Long id, @RequestBody WorkerFinishInfo workerFinishInfo) {
         return R.ok(orderService.workerFinishOrder(id, workerFinishInfo));
     }
 
@@ -227,7 +227,7 @@ public class OrderServiceController extends BaseController {
      * @return
      */
     @PutMapping("/order/worker/{orderId}/cancel")
-    R<Object> workerCancelOrder(@PathVariable Long orderId) {
+    R<Boolean> workerCancelOrder(@PathVariable Long orderId) {
         return R.ok(orderService.workerCancelOrder(orderId));
     }
 

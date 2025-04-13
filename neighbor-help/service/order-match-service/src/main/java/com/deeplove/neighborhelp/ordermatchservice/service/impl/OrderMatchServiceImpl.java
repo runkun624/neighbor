@@ -12,7 +12,7 @@ import com.deeplove.neighborhelp.ordermatchservice.service.IOrderMatchService;
 import com.deeplove.neighborhelp.order.service.api.RemoteOrderService;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.CommunityOrderVo;
-import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
 import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
@@ -107,9 +107,12 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
                 .build();
     }
 
-    // TODO 从技能服务获取
-    private Set<Integer> getSkills(Long userId) {
-        return new HashSet<>(Arrays.asList());
+    private Set<Long> getSkills(Long userId) {
+        List<TagVo> skills = skillService.getSkillsByUserId(userId).getData();
+        if (CollectionUtils.isEmpty(skills)) {
+            return new HashSet<>();
+        }
+        return skills.stream().map(TagVo::getTagId).collect(Collectors.toSet());
     }
 
     private Double[] getDistance(UserAddress userAddress) {
@@ -119,6 +122,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         return result;
     }
 
+    // TODO
     @Override
     public List<WorkerVo> getMatchWorkerList(MatchWorkerInput matchInput) {
         // 根据文档暂时按照最大距离处理，即取level为3的geohash前缀，默认按照距离排序，
@@ -194,7 +198,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         if (CollectionUtils.isEmpty(orderTags)) {
             return true;
         }
-        List<WorkerSkillSimpleVo> skillDetails = skillService.getSkillsByUserId(user.getUserId()).getData();
+        List<TagVo> skillDetails = skillService.getSkillsByUserId(user.getUserId()).getData();
         if (CollectionUtils.isEmpty(skillDetails)) {
             return false;
         }

@@ -66,7 +66,7 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 	private final RedisTemplate<String, Object> jsonRedisTemplate;
 
 	@Override
-	public R<List<WorkerSkillSimpleVo>> getSkillsByUserId(Long userId) {
+	public R<List<TagVo>> getSkillsByUserId(Long userId) {
 		// 参数校验
 		if (userId == null) {
 			userId = UserContextUtils.getCurrentUserId();
@@ -78,10 +78,11 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 		List<WorkerSkillDetail> detailList = workerSkillDetailMapper.selectList(queryWrapper);
 
 		// 转换为仅含 name 的 VO
-		List<WorkerSkillSimpleVo> voList = detailList.stream()
+		List<TagVo> voList = detailList.stream()
 				.map(detail -> {
-					WorkerSkillSimpleVo vo = new WorkerSkillSimpleVo();
+					TagVo vo = new TagVo();
 					vo.setTagName(detail.getTagName());
+					vo.setTagId(detail.getTagId());
 					return vo;
 				})
 				.collect(Collectors.toList());
@@ -91,18 +92,15 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public R<Boolean> appendSkillById(Long userId, List<SkillCreateDTO> skills) {
+	public R<Boolean> appendSkillById(Long userId, Set<Long> tagIds) {
 		// 参数校验
 		if (userId == null) {
 			return R.fail("用户ID不能为空");
 		}
-		if (CollectionUtils.isEmpty(skills)) {
+		if (CollectionUtils.isEmpty(tagIds)) {
 			return R.fail("技能列表不能为空");
 		}
 		// 1. 提取所有tagId并去重
-		Set<Long> tagIds = skills.stream()
-				.map(SkillCreateDTO::getTagId)
-				.collect(Collectors.toSet());
 		// 2. 批量查询用户已有技能（根据workerId和tagId）
 		Map<Long, WorkerSkillDetail> existingSkillsMap = this.list(
 				new LambdaQueryWrapper<WorkerSkillDetail>()
@@ -110,7 +108,8 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 						.in(WorkerSkillDetail::getTagId, tagIds)
 		).stream().collect(Collectors.toMap(WorkerSkillDetail::getTagId, Function.identity()));
 		// 3. 分类处理已有技能和新技能
-		SkillClassificationResult classificationResult = classifySkills(skills, existingSkillsMap, userId);
+		// TODO s
+		SkillClassificationResult classificationResult = classifySkills(null, existingSkillsMap, userId);
 		List<WorkerSkillDetail> newSkills = classificationResult.getNewSkills();
 		Map<Long, List<WorkSchedule>> schedulesToProcess = classificationResult.getSchedulesToProcess();
 		// 4. 批量插入新技能（存在则自动忽略）
@@ -227,8 +226,9 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 				WorkerSkillDetail newSkill = new WorkerSkillDetail();
 				newSkill.setWorkerId(userId);
 				newSkill.setTagId(dto.getTagId());
-				newSkill.setTagName(dto.getTagName());
-				newSkill.setDescription(dto.getDescription());
+				// TODO
+//				newSkill.setTagName(dto.getTagName());
+//				newSkill.setDescription(dto.getDescription());
 				newSkills.add(newSkill);
 				// 新技能的排班后续处理
 				schedulesToProcess.put(null, dto.getWorkSchedule()); // 用null占位，插入后替换为真实ID

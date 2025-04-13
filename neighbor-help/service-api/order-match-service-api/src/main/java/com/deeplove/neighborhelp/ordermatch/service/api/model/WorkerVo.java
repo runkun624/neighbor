@@ -17,7 +17,7 @@ import java.util.Set;
 @NoArgsConstructor
 public class WorkerVo {
     private Long userId;
-    private Set<Integer> skills;
+    private Set<Long> skills;
     private String sex;
     private String age;
     private String avatar;
