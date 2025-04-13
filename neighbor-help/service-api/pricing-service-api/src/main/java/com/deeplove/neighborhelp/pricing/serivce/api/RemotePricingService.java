@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 
 import java.util.List;
 
-@FeignClient(contextId = "remoteOrderService", value = ServiceNameConstants.PRICING_SERVICE)
+@FeignClient(contextId = "remotePricingService", value = ServiceNameConstants.PRICING_SERVICE)
 public interface RemotePricingService {
     /**
      *获取当地最低薪酬

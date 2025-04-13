@@ -19,9 +19,9 @@ public class WorkerFinishInfo {
     // 1或0,1为志愿服务，0为有偿服务
     private int type;
     /**
-     * 完成该订单新增tag
+     * 完成该订单新增tagId列表
      */
-    private Set<String> tags;
+    private Set<Long> tagIds;
 
     public enum WorkFinishType {
         voluntary(0), pay(1);

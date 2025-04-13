@@ -45,7 +45,7 @@ public interface IOrderService {
      * @param orderDto
      * @return
      */
-    boolean addDirectOrder(DirectOrderDto orderDto);
+    Long addDirectOrder(DirectOrderDto orderDto);
 
     /**
      * 取消订单
@@ -53,7 +53,7 @@ public interface IOrderService {
      * @param id 订单编号
      * @return
      */
-    boolean cancelOrder(Long id);
+    Boolean cancelOrder(Long id);
 
     /**
      * 邻工查看订单详情
@@ -70,7 +70,7 @@ public interface IOrderService {
      * @param workerStartInfo 开始输入信息
      * @return
      */
-    boolean workerStartOrder(Long id, WorkerStartInfo workerStartInfo);
+    Boolean workerStartOrder(Long id, WorkerStartInfo workerStartInfo);
 
     /**
      * 邻工完成订单
@@ -79,7 +79,7 @@ public interface IOrderService {
      * @param workerFinishInfo
      * @return
      */
-    boolean workerFinishOrder(Long id, WorkerFinishInfo workerFinishInfo);
+    Boolean workerFinishOrder(Long id, WorkerFinishInfo workerFinishInfo);
 
     /**
      * 获取订单统计信息
@@ -90,7 +90,7 @@ public interface IOrderService {
 
     Boolean updateOrderDetail(Long orderId, CommunityOrder order);
 
-    Boolean createBroadcastOrder(CommunityOrderDto order);
+    Long createBroadcastOrder(CommunityOrderDto order);
 
     List<OrderTag> getOrderTagListByOrder(Long id);
 
@@ -100,7 +100,7 @@ public interface IOrderService {
 
     List<OrderDetail> getOrderListForUser(CommunityOrder order);
 
-    public boolean workerCancelOrder(Long orderId);
+    Boolean workerCancelOrder(Long orderId);
 
     List<DelayOrderDetail> getDelayOrderList(Long workerId);
 

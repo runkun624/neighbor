@@ -10,8 +10,9 @@ import com.ruoyi.common.core.domain.R;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
-@FeignClient(contextId = "remoteOrderService", value = ServiceNameConstants.COMMENT_SERVICE)
+@FeignClient(contextId = "remoteCommentService", value = ServiceNameConstants.COMMENT_SERVICE)
 public interface RemoteCommentService {
     /**
      * 根据用户ID 获取评论列表，并支持分页查询。
@@ -22,7 +23,7 @@ public interface RemoteCommentService {
      * @return 返回一个包含分页评论列表的响应对象，状态码为成功。
      */
     @GetMapping("/comment")
-    R<Page<Comment>> getCommentByWorkerId(Long workerId, int pageNum, int pageSize);
+    R<Page<Comment>> getCommentByWorkerId(@RequestParam Long workerId, @RequestParam int pageNum, @RequestParam int pageSize);
 
     /**
      * 根据用户ID 获取评论列表，并支持分页查询。
@@ -31,7 +32,7 @@ public interface RemoteCommentService {
      * @return 返回一个包含分页评论列表的响应对象，状态码为成功。
      */
     @GetMapping("/mycomment")
-    R<Page<Comment>> getCommentByUserId( int pageNum, int pageSize);
+    R<Page<Comment>> getCommentByUserId(@RequestParam int pageNum, @RequestParam int pageSize);
 
     /**
      * 根据用户ID获取用户评论得分信息。
@@ -40,7 +41,7 @@ public interface RemoteCommentService {
      * @return 返回一个包含用户评论得分信息的响应对象，状态码为成功。
      */
     @GetMapping("/comment/score")
-    R<UserCommentScoreVo> getCommentScoreByUserId(Long userId);
+    R<UserCommentScoreVo> getCommentScoreByUserId(@RequestParam Long userId);
 
     /**
      * 对订单进行评论操作。
