@@ -1,17 +1,20 @@
 package com.deeplove.neighborhelp.recommendService.service;
 
-
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.deeplove.neighborhelp.recommendService.domain.entity.Recommend;
-import com.deeplove.neighborhelp.recommendService.interfaces.vo.RecommendListVo;
-import com.ruoyi.common.core.domain.R;
+import com.deeplove.neighborhelp.recommendService.interfaces.dto.response.WorkRecommend;
 
-import java.util.List;
+public interface RecommendService extends IService<Recommend> {
 
-public interface RecommendService {
+    /**
+     * 是否已经推荐
+     *
+     * @param userId
+     * @param workId
+     * @return
+     */
+    boolean existRecommend(long userId, long workId);
 
-    R<RecommendListVo> getRecommend(long userId);
-
-    boolean addRecommend(Recommend collection);
-
-    boolean cancelRecommend(Recommend collection);
+    Page<WorkRecommend> bindWorkerIdAndSkill(Page<Recommend> page1);
 }

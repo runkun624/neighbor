@@ -3,6 +3,7 @@ package com.deeplove.neighborhelp.collectionService;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.openfeign.EnableFeignClients;
 //import com.ruoyi.common.security.annotation.EnableCustomConfig;
 //import com.ruoyi.common.security.annotation.EnableRyFeignClients;
 
@@ -15,6 +16,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 //@EnableRyFeignClients
 @SpringBootApplication
 @MapperScan("com.deeplove.neighborhelp.collectionService.mapper")
+@EnableFeignClients(basePackages = {"com.deeplove.neighborhelp.userService"})
 public class CollectionServiceApplication
 {
     public static void main(String[] args)

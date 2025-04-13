@@ -2,7 +2,6 @@ package com.deeplove.neighborhelp.collectionService.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.LocalDateTime;
