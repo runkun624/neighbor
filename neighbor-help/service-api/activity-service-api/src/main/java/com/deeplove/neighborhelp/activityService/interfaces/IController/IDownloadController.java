@@ -1,6 +1,8 @@
 package com.deeplove.neighborhelp.activityService.interfaces.IController;
 
+import com.ruoyi.common.core.domain.R;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,8 +24,16 @@ public interface IDownloadController {
 	 * @param type
 	 * @return
 	 */
-	@RequestMapping("/download")
+	@PostMapping("/download")
 	ResponseEntity<?> downloadFile(@RequestParam("activityId") Long activityId,
 	                                    @RequestParam("type") String type);
+
+	/**
+	 * 下载签到二维码
+	 * @param activityId
+	 * @return
+	 */
+	@PostMapping("/downloadQRCode")
+	R<String> downloadQRCode(@RequestParam("activityId") Long activityId);
 
 }

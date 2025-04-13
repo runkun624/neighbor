@@ -19,6 +19,7 @@ import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
+import com.deeplove.neighborhelp.activityService.domain.vo.VillageLocationVo;
 import com.deeplove.neighborhelp.activityService.enums.ActivityStatusEnum;
 import com.deeplove.neighborhelp.activityService.enums.ReportTypeEnum;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
@@ -368,6 +369,16 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		);
 		int total = activityBriefList.isEmpty() ? 0 : activityBriefList.get(0).getTotal();
 		return new PageResult<>(total, currentPage, currentPageSize, userRole, activityBriefList);
+	}
+
+	@Override
+	public R<VillageLocationVo> getLocation(Long villageCode) {
+		return null;
+	}
+
+	@Override
+	public R<String> getVillageCode(String latitude, String longitude) {
+		return null;
 	}
 
 	private void calculateRatingRates(Long activityId, CommentVo commentVo) {

@@ -10,6 +10,7 @@ import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
+import com.deeplove.neighborhelp.activityService.domain.vo.VillageLocationVo;
 import com.deeplove.neighborhelp.activityService.interfaces.IController.IActivityController;
 import com.deeplove.neighborhelp.activityService.service.IActivityService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -83,6 +84,16 @@ public class ActivityController implements IActivityController {
 	public R<PageResult<ActivityBrief>> getActivityList(String tab, String status, String villageCode,
 	                                                    Integer page, Integer pageSize) throws Exception {
 		return R.ok(activityService.getActivityList(tab, status, villageCode, page, pageSize));
+	}
+
+	@Override
+	public R<VillageLocationVo> getLocation(Long villageCode) {
+		return activityService.getLocation(villageCode);
+	}
+
+	@Override
+	public R<String> getVillageCode(String latitude, String longitude) {
+		return activityService.getVillageCode(latitude, longitude);
 	}
 
 

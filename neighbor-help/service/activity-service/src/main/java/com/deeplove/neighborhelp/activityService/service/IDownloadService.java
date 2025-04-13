@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.activityService.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
+import com.ruoyi.common.core.domain.R;
 
 import java.io.IOException;
 
@@ -20,4 +21,6 @@ public interface IDownloadService extends IService<ActivityUser> {
 	 * @return
 	 */
 	byte[] generateExcelFile(Long activityId, String type) throws IOException;
+
+	R<String> downloadQRCode(Long activityId);
 }

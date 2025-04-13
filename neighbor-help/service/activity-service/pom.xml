@@ -85,12 +85,12 @@
         </dependency>
         <dependency>
             <groupId>com.deeplove.neighborhelp</groupId>
-            <artifactId>file-service</artifactId>
+            <artifactId>file-service-api</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.deeplove.neighborhelp</groupId>
-            <artifactId>user-service</artifactId>
+            <artifactId>user-service-api</artifactId>
             <version>1.0-SNAPSHOT</version>
 
         </dependency>

@@ -3,6 +3,7 @@ package com.deeplove.neighborhelp.skillService.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
 import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
 import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillDetail;
@@ -10,8 +11,9 @@ import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillSchedule;
 import com.deeplove.neighborhelp.skillService.domain.query.ScheduleKey;
 import com.deeplove.neighborhelp.skillService.domain.query.SkillClassificationResult;
 import com.deeplove.neighborhelp.skillService.domain.query.WorkSchedule;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagListVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
-import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
+import com.deeplove.neighborhelp.skillService.exceptionhandle.SkillOperateFailException;
 import com.deeplove.neighborhelp.skillService.mapper.SkillTagMapper;
 import com.deeplove.neighborhelp.skillService.mapper.WorkerSkillDetailMapper;
 import com.deeplove.neighborhelp.skillService.mapper.WorkerSkillScheduleMapper;
@@ -171,6 +173,45 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 			updateRedisCache(dbTags, result);
 		}
 		return R.ok(result);
+	}
+
+	@Override
+	public R<List<TagListVo>> getSkillTagsByIdList(List<Long> workerIds) {
+		try {
+			// 1. 参数校验
+			if (CollectionUtils.isEmpty(workerIds)) {
+				return R.ok(Collections.emptyList());
+			}
+			// 2. 查询数据库（无需GROUP BY）
+			List<WorkerSkillDetail> records = workerSkillDetailMapper.selectList(
+					new LambdaQueryWrapper<WorkerSkillDetail>()
+							.select(WorkerSkillDetail::getWorkerId,
+									WorkerSkillDetail::getTagId,
+									WorkerSkillDetail::getTagName)
+							.in(WorkerSkillDetail::getWorkerId, workerIds)
+			);
+			// 3. 使用HashMap分组（高效）
+			Map<Long, List<TagVo>> tagMap = records.stream()
+					.collect(Collectors.groupingBy(
+							WorkerSkillDetail::getWorkerId,
+							HashMap::new,  // 默认HashMap，无顺序但效率高
+							Collectors.mapping(
+									r -> new TagVo(r.getTagId(), r.getTagName()),
+									Collectors.toList()
+							)
+					));
+
+			// 4. 按原始输入顺序构建结果
+			List<TagListVo> result = workerIds.stream()  // 遍历输入的workerIds顺序
+					.map(userId -> new TagListVo()
+							.setUserId(userId)
+							.setTags(tagMap.getOrDefault(userId, Collections.emptyList())))
+					.collect(Collectors.toList());
+			return R.ok(result);
+		} catch (Exception e) {
+			log.error("技能标签查询失败，用户列表: {}，异常信息: {}", workerIds, e.getMessage(), e);
+			throw new SkillOperateFailException(ApiResponse.TAG_LIST_NOT_FOUND);
+		}
 	}
 
 	private void updateRedisCache(List<SkillTag> dbTags, List<TagVo> result) {

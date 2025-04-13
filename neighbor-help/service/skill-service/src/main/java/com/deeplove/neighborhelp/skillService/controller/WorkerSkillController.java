@@ -3,6 +3,7 @@ package com.deeplove.neighborhelp.skillService.controller;
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
 import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
 import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillDetail;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagListVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
@@ -45,6 +46,11 @@ public class WorkerSkillController implements RemoteSkillService {
 	@Override
 	public R<List<TagVo>> getSkillTags(List<Long> tagIds) {
 		return workerSkillService.getSkillTags(tagIds);
+	}
+
+	@Override
+	public R<List<TagListVo>> getSkillTagsByIdList(List<Long> userId) {
+		return workerSkillService.getSkillTagsByIdList(userId);
 	}
 	//@GetMapping("/skill/listTag")
 //	@Override
