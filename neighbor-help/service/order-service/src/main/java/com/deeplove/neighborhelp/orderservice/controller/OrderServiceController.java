@@ -33,7 +33,7 @@ public class OrderServiceController extends BaseController {
     @Autowired
     IOrderService orderService;
     /**
-     * 根据用户id获取定向订单
+     * 根据邻工id获取定向订单
      *
      * @param workerId
      * @return
@@ -47,7 +47,7 @@ public class OrderServiceController extends BaseController {
     }
 
     /**
-     * 根据用户id获取附近订单，按照距离排序
+     * 邻工获取附近订单，按照距离排序
      *
      * @param workerId
      * @param centGeoHash geohash
@@ -85,9 +85,9 @@ public class OrderServiceController extends BaseController {
     }
 
     /**
-     * 发送广播订单
+     * （用户）发送广播订单
      *
-     * @param order
+     * @param order 订单入参
      * @return
      */
     @PostMapping("/order/user")
@@ -96,10 +96,10 @@ public class OrderServiceController extends BaseController {
     }
 
     /**
-     * 此接口需要实现缓存查询
+     * （内部接口）根据订单id列表查询订单详情列表
      *
-     * @param orderIdList
-     * @return
+     * @param orderIdList 订单id列表
+     * @return 订单详情列表
      */
     @PostMapping("/order/getbylist")
     R<List<OrderDetail>> getOrderListByIdList(@RequestBody List<Long> orderIdList) {
@@ -130,6 +130,7 @@ public class OrderServiceController extends BaseController {
 
     /**
      * 用户获取订单列表
+     * 分页接口
      *
      * @return 返回
      */
@@ -148,7 +149,7 @@ public class OrderServiceController extends BaseController {
      * @return 返回
      */
     @GetMapping("/order/worker/{id}")
-    R getOrderDetail(@PathVariable Long id) {
+    R<OrderDetail> getOrderDetail(@PathVariable Long id) {
         return R.ok(orderService.getOrderDetailForWorker(id));
     }
 
@@ -158,7 +159,7 @@ public class OrderServiceController extends BaseController {
      * @return 返回
      */
     @GetMapping("/order/user/{id}")
-    R getOrderDetailForUser(@PathVariable Long id) {
+    R<OrderDetail> getOrderDetailForUser(@PathVariable Long id) {
         return R.ok(orderService.getOrderDetailForWorker(id));
     }
 
@@ -221,6 +222,7 @@ public class OrderServiceController extends BaseController {
 
     /**
      * 邻工取消订单
+     *
      * @param orderId
      * @return
      */
