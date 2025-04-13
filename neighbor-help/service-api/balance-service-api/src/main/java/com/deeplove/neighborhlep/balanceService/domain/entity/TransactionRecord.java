@@ -1,14 +1,11 @@
 package com.deeplove.neighborhlep.balanceService.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableLogic;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.deeplove.neighborhlep.balanceService.interfaces.dto.ChargeDto;
-import com.deeplove.neighborhlep.balanceService.interfaces.dto.TransactionDto;
-import com.deeplove.community.common.core.type.TransactionType;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.deeplove.community.common.core.type.TransactionType;
+import com.deeplove.neighborhlep.balanceService.interfaces.dto.TransactionDto;
 import com.ruoyi.common.core.utils.uuid.IdUtils;
-import com.ruoyi.common.core.web.domain.BaseEntity;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -59,6 +56,9 @@ public class TransactionRecord {
 
     /*
      * 此处或许可以使用baseEntity的时间？
-     * private Long happenedTime; // 变动时间
      * */
+    private Long happenedTime; // 变动时间
+    @TableField(exist = false)
+    private String happenedTimeT;
+
 }

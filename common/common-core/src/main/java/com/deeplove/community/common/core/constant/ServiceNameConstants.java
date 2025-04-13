@@ -67,4 +67,9 @@ public class ServiceNameConstants {
      */
     public static final String COMPLAINT_SERVICE = "complaint-service";
 
+    /**
+     * 支付服务serviceid
+     */
+    public static final String PAYMENT_SERVICE = "payment-service";
+
 }

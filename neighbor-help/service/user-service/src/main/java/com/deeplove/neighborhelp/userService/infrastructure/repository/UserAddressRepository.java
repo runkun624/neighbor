@@ -1,6 +1,8 @@
 package com.deeplove.neighborhelp.userService.infrastructure.repository;
 
 import ch.hsr.geohash.GeoHash;
+import cn.dev33.satoken.stp.StpUtil;
+import com.baomidou.dynamic.datasource.annotation.DS;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.deeplove.neighborhelp.userService.constant.UserMatchConstant;
 import com.deeplove.neighborhelp.userService.domain.IRepository.IUserAddressRepository;
@@ -16,6 +18,7 @@ import java.util.Date;
 import java.util.List;
 
 @Service
+@DS("neighbor")
 public class UserAddressRepository implements IUserAddressRepository {
     @Autowired
     private UserAddressMapper userAddressMapper;
@@ -65,6 +68,7 @@ public class UserAddressRepository implements IUserAddressRepository {
 
     @Override
     public boolean updateUserAddress(UserAddress userAddress) {
+        userAddress.setUserId(StpUtil.getLoginIdAsLong());
         userAddress.setGeohash(geoHashUtil.getGeoHash(userAddress));
         return userAddressMapper.updateById(userAddress)>0;
     }
@@ -77,6 +81,7 @@ public class UserAddressRepository implements IUserAddressRepository {
     @Override
     public boolean saveAddresses(UserAddress userAddress) {
         userAddress.setGeohash(geoHashUtil.getGeoHash(userAddress));
+        userAddress.setUserId(StpUtil.getLoginIdAsLong());
         return userAddressMapper.insertOrUpdate(userAddress);
     }
 

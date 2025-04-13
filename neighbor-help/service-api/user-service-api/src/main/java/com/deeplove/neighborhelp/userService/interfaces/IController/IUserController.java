@@ -100,7 +100,7 @@ public interface IUserController {
      * 更新头像
      * @return
      */
-    @PutMapping(value = PUBLIC_API_PREFIX+"/avatar")
+    @PostMapping(value = PUBLIC_API_PREFIX+"/avatar")
     R<Object> updateAvatar(@RequestPart MultipartFile file);
 
     /**
@@ -125,14 +125,14 @@ public interface IUserController {
      * @return
      */
     @PostMapping(PUBLIC_API_PREFIX+"/saveAddress")
-    public R<Object> saveAddress(UserAddress userAddress);
+    public R<Object> saveAddress(@RequestBody UserAddress userAddress);
     /**
      * 编辑用户地址
      * @param userAddress
      * @return
      */
     @PostMapping(PUBLIC_API_PREFIX+"/updateAddress")
-    public R<Object> updateAddress(UserAddress userAddress);
+    public R<Object> updateAddress(@RequestBody UserAddress userAddress);
 
     /**
      * 查询地址

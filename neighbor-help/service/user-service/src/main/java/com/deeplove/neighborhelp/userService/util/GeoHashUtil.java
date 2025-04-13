@@ -13,6 +13,7 @@ public class GeoHashUtil {
      * @return
      */
     public String getGeoHash(UserAddress userAddress) {
+
         Double lat = Double.parseDouble(userAddress.getLatitude()); // 纬度坐标
         Double lon = Double.parseDouble(userAddress.getLongitude()); // 经度坐标
 

@@ -9,6 +9,7 @@ import com.deeplove.neighborhelp.userService.infrastructure.redis.UserRedis;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.ruoyi.system.api.RemoteUserService;
 import com.ruoyi.system.api.model.LoginUser;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
@@ -18,7 +19,7 @@ import java.util.Date;
 import java.util.Map;
 
 @Repository
-@DS("ruoyi")
+@Slf4j
 public class SysUserRepository implements ISysUserRepository {
     @Autowired
     private SysUserMapper sysUserMapper;
@@ -39,10 +40,32 @@ public class SysUserRepository implements ISysUserRepository {
         if(user==null){
             return null;
         }
-        LoginUser loginUser = remoteUserService.infoByUserId(user.getUserId()).getData();
-        user.setRoleKeys(loginUser.getRoles().stream().toList());
-        return user;
+        //多次请求提高健壮性
+        for(int i=0;i<5;i++){
+            LoginUser loginUser = getLoginUser(user);
+            if(loginUser!=null){
+                user.setRoleKeys(loginUser.getRoles().stream().toList());
+                return user;
+            }
+            try {
+                Thread.sleep(200);
+            } catch (InterruptedException e) {
+                log.error("redis-sleepException",e);
+            }
+        }
+        return null;
     }
+
+    private LoginUser getLoginUser(User user) {
+        try{
+            LoginUser loginUser = remoteUserService.infoByUserId(user.getUserId()).getData();
+            return loginUser;
+        }catch (Exception e){
+            log.error("ruoyi-system-error",e);
+            return null;
+        }
+    }
+
 
     @Override
     public Long save(User user) {

@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 @Repository
-@DS("ruoyi")
 public class SysRoleRepository implements ISysRoleRepository {
     @Autowired
     private SysRoleMapper sysRoleMapper;
