@@ -18,7 +18,6 @@ import java.util.Date;
 import java.util.Map;
 
 @Repository
-@DS("ruoyi")
 public class SysUserRepository implements ISysUserRepository {
     @Autowired
     private SysUserMapper sysUserMapper;

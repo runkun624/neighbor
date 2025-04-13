@@ -17,7 +17,7 @@ public class VolunteerRoleService {
     @Autowired
     private ISysUserRoleRepository sysUserRoleRepository;
 
-    @DS("ruoyi")
+    @DS("master")
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
     public void saveVolunteerRole(Long userId,String roleKey){
         SysRole sysRole =sysRoleRepository.getSysRoleByRoleKey(roleKey);

@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.userService.infrastructure.repository;
 
+import com.baomidou.dynamic.datasource.annotation.DS;
 import com.deeplove.neighborhelp.userService.domain.IRepository.IUserContactsRepository;
 import com.deeplove.neighborhelp.userService.domain.entity.UserContact;
 import com.deeplove.neighborhelp.userService.infrastructure.mapper.UserContactMapper;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
+@DS("neighbor")
 public class UserContactsRepository implements IUserContactsRepository {
     @Autowired
     private UserContactMapper userContactMapper;
