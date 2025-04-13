@@ -13,7 +13,7 @@ public interface IFileController {
      * @param phone
      * @return
      */
-    @PutMapping(value=PUBLIC_API_PREFIX+"/upload",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value=PUBLIC_API_PREFIX+"/upload",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public R<String> uploadFile (@RequestPart MultipartFile file,@RequestParam String phone);
     /**
      * 删除腾讯云照片

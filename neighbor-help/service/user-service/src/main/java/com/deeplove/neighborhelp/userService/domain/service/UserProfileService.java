@@ -49,11 +49,13 @@ public class UserProfileService {
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
     public void updateUserContact(User user) {
         List<UserContact> contacts = user.getContacts();
-        contacts.forEach(contact -> {
-            contact.setUserId(user.getUserId());
-            contact.setContactId(IdUtils.snowflakeId());
-        });
-        userContactsRepository.saveUserContacts(user.getContacts());
+        if(contacts!=null&&!contacts.isEmpty()){
+            contacts.forEach(contact -> {
+                contact.setUserId(user.getUserId());
+                contact.setContactId(IdUtils.snowflakeId());
+            });
+            userContactsRepository.saveUserContacts(user.getContacts());
+        }
         userContactsRepository.deleteUserContacts(user.getDeletedContacts());
     }
 

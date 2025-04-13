@@ -251,7 +251,7 @@ public class UserApplication {
         userProfileEditDto.setUserId(StpUtil.getLoginIdAsLong());
         User user = this.<UserProfileEditDto>updateUserProfile(userProfileEditDto);
         //更新缓存
-        userRedis.updateUserInfo(sysUserRepository.getSysUserById(user.getUserId()));
+        userRedis.updateUserInfo(sysUserRepository.getUser(user.getUserId()));
         // 更新用户地址
         userProfileService.updateUserAddress(user);
         // 更新用户联系人
