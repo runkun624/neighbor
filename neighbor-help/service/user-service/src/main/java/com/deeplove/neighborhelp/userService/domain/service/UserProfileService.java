@@ -30,7 +30,7 @@ public class UserProfileService {
     }
 
     //保证多源数据可以执行transaction操作
-    @DS("master")
+    @DS("neighbor")
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
     public void updateUserAddress(User user) {
         List<UserAddress> addresses = user.getAddresses();
@@ -45,7 +45,7 @@ public class UserProfileService {
     }
 
     // 操作 ruoyi 数据源的子方法
-    @DS("master")
+    @DS("neighbor")
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
     public void updateUserContact(User user) {
         List<UserContact> contacts = user.getContacts();
