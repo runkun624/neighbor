@@ -68,6 +68,7 @@
         <swagger.version>3.0.0</swagger.version>
         <geohash.version>1.4.0</geohash.version>
         <redison.version>3.23.4</redison.version>
+        <openfeign.version>4.2.0</openfeign.version>
     </properties>
 
     <dependencies>
@@ -231,6 +232,11 @@
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-starter-stream-kafka</artifactId>
                 <version>4.2.1</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-starter-openfeign</artifactId>
+                <version>${openfeign.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

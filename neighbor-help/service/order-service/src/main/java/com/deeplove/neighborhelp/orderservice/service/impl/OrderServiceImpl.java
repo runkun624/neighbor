@@ -97,7 +97,7 @@ public class OrderServiceImpl implements IOrderService {
     @Autowired
     OrderSelectMapper orderSelectMapper;
 
-    @Autowired(required = false)
+    @Autowired
     IUserClient userClient;
 
     @Autowired
@@ -106,13 +106,13 @@ public class OrderServiceImpl implements IOrderService {
     @Autowired
     RedissonClient redissonClient;
 
-    @Autowired(required = false)
+    @Autowired
     private KafkaProducerService producerService;
 
     @Autowired
     WorkerServiceEvidenceMapper workerServiceEvidenceMapper;
 
-    @Autowired(required = false)
+    @Autowired
     RemoteSkillService skillService;
 
     @Override
