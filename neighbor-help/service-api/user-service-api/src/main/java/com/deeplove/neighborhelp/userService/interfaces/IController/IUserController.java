@@ -100,7 +100,7 @@ public interface IUserController {
      * 更新头像
      * @return
      */
-    @PutMapping(value = PUBLIC_API_PREFIX+"/avatar")
+    @PostMapping(value = PUBLIC_API_PREFIX+"/avatar")
     R<Object> updateAvatar(@RequestPart MultipartFile file);
 
     /**
