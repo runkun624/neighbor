@@ -14,7 +14,7 @@ import java.util.List;
 public class UserProfileEditDto extends BaseDto  {
     private String sex;
     private String remark;
-
+    private String nickName;
     private List<Long> deletedAddresses;
 
     private List<UserAddress> addresses;

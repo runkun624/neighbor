@@ -13,4 +13,6 @@ public interface ISysUserRepository {
 
     User getUserSysInfo(Long userId);
 
+    User getUser(Long userId);
+
 }

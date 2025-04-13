@@ -122,4 +122,14 @@ public class SysUserRepository implements ISysUserRepository {
         return user;
     }
 
+    /**
+     * 直接访问数据库
+     * @param userId
+     * @return
+     */
+    @Override
+    public User getUser(Long userId) {
+        return sysUserMapper.selectById(userId);
+    }
+
 }
