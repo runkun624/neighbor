@@ -7,9 +7,13 @@ import com.deeplove.neighborhelp.chatroomService.api.vo.IMResponseVo;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 @FeignClient(contextId = "remoteChatroomService", value = ServiceNameConstants.CHATROOM_SERVICE,fallbackFactory = RemoteChatroomFallbackFactory.class)
+@RequestMapping("/chatroom")
 public interface RemoteChatroomService {
+
+
 
 
     /**

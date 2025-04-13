@@ -20,7 +20,6 @@ import com.deeplove.neighborhelp.order.service.api.RemoteOrderService;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,8 +55,13 @@ public class CommentService implements ICommentService {
         Comment comment = uploadCommentVo.toComment(uploadCommentVo);
         comment.setUserId(userId);              //这个评价用户id，workerId是被评价用户id
         comment.setId(snowflake.nextId());
-        updateCommentAndScore(comment);
+        try {
+            updateCommentAndScore(comment);
+        }catch (Exception e){
+            throw new RuntimeException("上传评论失败",e);
+        }
     }
+
 
 
 
@@ -193,6 +197,54 @@ public class CommentService implements ICommentService {
     }
 
     @Override
+    public Page<Comment> getCommentsByWorkerIdMy(Long workerId, int pageNum, int pageSize) {
+        if (workerId == null || pageNum < 1 || pageSize < 1) {
+            throw new IllegalArgumentException("参数不合法");
+        }
+        Long userId = StpUtil.getLoginIdAsLong();
+        // 创建分页对象
+        Page<Comment> page = new Page<>(pageNum, pageSize);
+
+        // 创建 LambdaQueryWrapper 查询条件
+        LambdaQueryWrapper<Comment> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Comment::getWorkerId, workerId)
+                .eq(Comment::getUserId, userId)
+                .orderByDesc(Comment::getCreateTime); // 按创建时间降序排列
+
+        // 使用 commentMapper 进行分页查询
+        return commentMapper.selectPage(page, queryWrapper);
+    }
+
+    @Override
+    public Comment getOrderComment(Long workerId, Long orderId) {
+        return commentMapper.selectOne(new LambdaQueryWrapper<Comment>()
+               .eq(Comment::getWorkerId, workerId)
+               .eq(Comment::getOrderId, orderId));
+    }
+
+
+    @Override
+    public Page<Comment> getCommentsByWorkerIdOthers(Long workerId, int pageNum, int pageSize) {
+        if (workerId == null || pageNum < 1 || pageSize < 1) {
+            throw new IllegalArgumentException("参数不合法");
+        }
+        Long userId = StpUtil.getLoginIdAsLong();
+        // 创建分页对象
+        Page<Comment> page = new Page<>(pageNum, pageSize);
+
+        // 创建 LambdaQueryWrapper 查询条件
+        LambdaQueryWrapper<Comment> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Comment::getWorkerId, workerId)
+                .ne(Comment::getUserId, userId)
+                .orderByDesc(Comment::getCreateTime); // 按创建时间降序排列
+
+        // 使用 commentMapper 进行分页查询
+        return commentMapper.selectPage(page, queryWrapper);
+
+    }
+
+
+    @Override
     public UserCommentScoreVo getUserCommentScore(Long userId) {
         String redisKey = REDIS_PREFIX + userId;
         // 2. 先查询 Redis
@@ -240,6 +292,5 @@ public class CommentService implements ICommentService {
     private BigDecimal toBigDecimal(Object value) {
         return value != null ? new BigDecimal(value.toString()) : BigDecimal.ZERO;
     }
-
 
 }

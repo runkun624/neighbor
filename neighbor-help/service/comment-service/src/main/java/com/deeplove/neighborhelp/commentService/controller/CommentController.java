@@ -14,9 +14,11 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@RequestMapping("/comment")
 public class CommentController {
     @Resource
     private ICommentService commentService;
@@ -24,6 +26,7 @@ public class CommentController {
     @Autowired
     @Qualifier("stringObjectRedisTemplate")
     RedisTemplate<String,Object> redisTemplate;
+
     /**
      * 根据用户ID 获取评论列表，并支持分页查询。
      *
@@ -32,7 +35,7 @@ public class CommentController {
      * @param pageSize 每页显示的评论数量。
      * @return 返回一个包含分页评论列表的响应对象，状态码为成功。
      */
-    @GetMapping("/comment")
+    @GetMapping("")
     public R<Page<Comment>> getCommentByWorkerId(Long workerId, int pageNum, int pageSize){
         return R.ok(commentService.getCommentsByWorkerId(workerId,pageNum,pageSize));
     }
@@ -48,13 +51,24 @@ public class CommentController {
         return R.ok(commentService.getCommentsByUserId(pageNum,pageSize));
     }
 
+    @GetMapping("/byWorkdId/my")
+    public R<Page<Comment>> getCommentByWorkdIdMy(Long workerId, int pageNum, int pageSize){
+        return R.ok(commentService.getCommentsByWorkerIdMy(workerId,pageNum,pageSize));
+    }
+
+    @GetMapping("/byWorkdId/others")
+    public R<Page<Comment>> getCommentByWorkdIdOthers(Long workerId, int pageNum, int pageSize){
+        return R.ok(commentService.getCommentsByWorkerIdOthers(workerId,pageNum,pageSize));
+    }
+
+
     /**
      * 根据用户ID获取用户评论得分信息。
      *
      * @param userId 用户的ID，用于查询该用户的评论得分信息。
      * @return 返回一个包含用户评论得分信息的响应对象，状态码为成功。
      */
-    @GetMapping("/comment/score")
+    @GetMapping("/score")
     public R<UserCommentScoreVo> getCommentScoreByUserId(Long userId){
         return R.ok(commentService.getUserCommentScore(userId));
     }
@@ -68,10 +82,22 @@ public class CommentController {
      * @param uploadCommentVo 包含评论信息的上传评论对象，用于传递评论的具体内容。
      * @return 返回一个操作成功的响应对象，不包含具体的数据内容。
      */
-    @PostMapping("/comment")
+    @PostMapping("")
     public R<Void> commentOrder(UploadCommentVo uploadCommentVo){
         commentService.uploadComment(uploadCommentVo);
         return R.ok();
     }
 
+
+    /**
+     * 根据工人ID和订单ID获取指定订单的评论信息。
+     *
+     * @param workerId 工人的ID，用于筛选评论所属的工人。
+     * @param orderId  订单的ID，用于定位具体的订单评论。
+     * @return 返回一个包含指定订单评论信息的响应对象，状态码为成功。
+     */
+    @GetMapping("/comment/order")
+    public R<Comment> getCommentByOrderId(Long workerId,Long orderId){
+        return R.ok(commentService.getOrderComment(workerId,orderId));
+    }
 }

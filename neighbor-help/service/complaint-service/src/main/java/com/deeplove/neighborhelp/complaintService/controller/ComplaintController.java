@@ -8,11 +8,13 @@ import com.ruoyi.common.core.domain.R;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
+@RequestMapping("/complaint")
 public class ComplaintController {
 
     @Resource
@@ -24,7 +26,7 @@ public class ComplaintController {
      * @param id 投诉的唯一标识符
      * @return 包含单个投诉信息的通用响应对象 R，其中响应数据为 ComplaintVo 类型
      */
-    @GetMapping("/complaint")
+    @GetMapping("")
     public R<Complaint> getComplaintById(Integer id) {
         return R.ok(complaintService.getComplaintById(id));
     }
@@ -33,7 +35,7 @@ public class ComplaintController {
      * 对某订单进行投诉
      * @return 返回一个包含投诉列表的通用响应对象 R
      */
-    @PostMapping("/complaint")
+    @PostMapping("")
     public R<Void> complaint(ComplaintVo complaintVo) {
         complaintService.addComplaint(complaintVo);
         return R.ok();
@@ -46,7 +48,7 @@ public class ComplaintController {
      * @param pageSize 每页显示的记录数量，用于指定每页显示的投诉记录数量
      * @return 返回一个包含投诉列表的通用响应对象 R，其中列表元素为 ComplaintVo 类型
      */
-    @GetMapping("/complaint/list")
+    @GetMapping("/list")
     public R<Page<Complaint>> getComplaintList(Integer pageNum, Integer pageSize) {
         return R.ok(complaintService.getComplaintListByUserId(pageNum, pageSize));
     }
@@ -58,14 +60,14 @@ public class ComplaintController {
      * @param pageSize 每页显示的记录数量，用于指定每页显示的投诉记录数量
      * @return 返回一个包含投诉列表的通用响应对象 R，其中列表元素为 ComplaintVo 类型
      */
-    @GetMapping("complaint/admin")
+    @GetMapping("/admin")
     public R<Page<Complaint>> getAllComplaintList(Integer pageNum, Integer pageSize) {
         return R.ok(complaintService.getAllComplaintList(pageNum, pageSize));
     }
     /**
      * 根据订单id删除投诉
      */
-    @PostMapping("/complaint/delete")
+    @PostMapping("/delete")
     public R<Void> deleteComplaint(Integer orderId) {
         complaintService.deleteComplaint(orderId);
         return R.ok();
