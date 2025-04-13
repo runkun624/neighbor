@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Set;
 
 
 @FeignClient(contextId = "remoteSkillService", value =ServiceNameConstants.SKILL_SERVICE,
@@ -28,16 +28,16 @@ public interface RemoteSkillService {
      * @return
      */
     @GetMapping("/skills/userid")
-    R<List<WorkerSkillSimpleVo>> getSkillsByUserId(@RequestParam Long userId);
+    R<List<TagVo>> getSkillsByUserId(@RequestParam Long userId);
 
     /**
      * 为邻工添加技能
      * @param userId
-     * @param skills
+     * @param tagIds
      * @return
      */
     @PostMapping("/skills/append")
-    R<Boolean> appendSkillById(@RequestParam Long userId, @RequestBody List<SkillCreateDTO> skills);
+    R<Boolean> appendSkillById(@RequestParam Long userId, @RequestBody Set<Long> tagIds);
 
     /**
      * 批量查询技能标签

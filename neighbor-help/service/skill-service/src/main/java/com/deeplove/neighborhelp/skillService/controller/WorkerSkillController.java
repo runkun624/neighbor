@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author 邹璞
@@ -31,14 +32,14 @@ public class WorkerSkillController implements RemoteSkillService {
 
 	//@GetMapping("/skills/userid")
 	@Override
-	public R<List<WorkerSkillSimpleVo>> getSkillsByUserId(Long userId) {
+	public R<List<TagVo>> getSkillsByUserId(Long userId) {
 		return workerSkillService.getSkillsByUserId(userId);
 	}
 
 	//@PostMapping("/skills/append")
 	@Override
-	public R<Boolean> appendSkillById(Long userId, List<SkillCreateDTO> skills) {
-		return workerSkillService.appendSkillById(userId, skills);
+	public R<Boolean> appendSkillById(Long userId, Set<Long> tagIds) {
+		return workerSkillService.appendSkillById(userId, tagIds);
 	}
 
 	@Override
