@@ -13,6 +13,7 @@ import com.deeplove.neighborhelp.order.service.api.RemoteOrderService;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.CommunityOrderVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
+import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
 import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
@@ -49,17 +50,17 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
     @Autowired
     RedisService redisService;
 
-    @Autowired(required = false)
+    @Autowired
     RemoteOrderService remoteOrderService;
 
-    @Autowired(required = false)
+    @Autowired
     IUserClient userClient;
 
-    @Autowired(required = false)
+    @Autowired
     RemoteCommentService commentService;
 
-    @Autowired(required = false)
-    com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService skillService;
+    @Autowired
+    RemoteSkillService skillService;
 
     @Override
     public List<CommunityOrderVo> getNearbyOrderList(int level, String centGeoHash) {
