@@ -84,7 +84,7 @@ public class UserRedis {
         HashOperations<String, Object, Object> hashOps = redisTemplate.opsForHash();
         return hashOps.entries(profileKey);
     }
-    @DS("ruoyi")
+    @DS("master")
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
     public void updateUserRole(Long userId,String roleKey){
         String sysInfoKey = RedisKeyConstants.SYS_USER_PROFILE +userId;
