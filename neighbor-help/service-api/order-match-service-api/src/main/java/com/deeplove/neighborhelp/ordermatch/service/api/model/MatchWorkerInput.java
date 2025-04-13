@@ -13,7 +13,7 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MatchWorkerInput {
-    private Set<Integer> skills;
+    private Set<Long> skills;
     private long distance;
     private String geoHash;
 }

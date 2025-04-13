@@ -6,6 +6,7 @@ import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.community.common.core.type.Gender;
 import com.deeplove.community.common.core.utils.NumberParseUtils;
 import com.deeplove.neighborhelp.comment.service.api.RemoteCommentService;
+import com.deeplove.neighborhelp.order.service.api.constant.OrderConstant;
 import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.MatchWorkerInput;
 import com.deeplove.neighborhelp.ordermatchservice.service.IOrderMatchService;
@@ -25,7 +26,9 @@ import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -122,12 +125,36 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         return result;
     }
 
-    // TODO
     @Override
     public List<WorkerVo> getMatchWorkerList(MatchWorkerInput matchInput) {
         // 根据文档暂时按照最大距离处理，即取level为3的geohash前缀，默认按照距离排序，
-        // 为广播订单推荐邻工，返回前5个即可
-        return List.of();
+        // 为广播订单推荐邻工，返回前3个即可
+        Map<String, List<WorkerVo>> workerMap = getNearbyWorkerList(3, matchInput.getGeoHash());
+        if (workerMap == null || workerMap.isEmpty()) {
+            return new ArrayList<>();
+        }
+        // 去重
+        List<WorkerVo> workerVoList = workerMap.values().stream().flatMap(Collection::stream)
+                .collect(Collectors.collectingAndThen(
+                        Collectors.toMap(WorkerVo::getUserId, worker -> worker, (oldValue, newValue) -> oldValue),
+                        map -> new ArrayList<>(map.values())
+                ));
+        // 根据skill 、comment、distance排序
+        workerVoList.sort(Comparator.comparingDouble(worker -> getMatchSortScore(worker, matchInput)));
+        Collections.reverse(workerVoList);
+        if (workerVoList.size() > 3) {
+            workerVoList = workerVoList.subList(0, 3);
+        }
+        return workerVoList;
+    }
+
+    private double getMatchSortScore(WorkerVo worker, MatchWorkerInput matchInput) {
+        Set<Long> skill = new HashSet<>(worker.getSkills());
+        skill.retainAll(matchInput.getSkills());
+        int skillScore = skill.size();
+        double prefixLength = (double) commonPrefixLength(worker.getGeoHash(), matchInput.getGeoHash()) / OrderConstant.GEO_HASH_LENGTH;
+        BigDecimal comment = worker.getComment();
+        return skillScore * prefixLength * comment.doubleValue();
     }
 
     private List<WorkerVo> getWorkVoFromRedis(String geoWorkerRedisKey) {
@@ -238,5 +265,20 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         }
         orders = filterMatchOrder(orders, userClient.getUserPublicProfile(userId).getData());
         return orders.stream().map(CommunityOrderVo::new).collect(Collectors.toList());
+    }
+
+    public static int commonPrefixLength(String s1, String s2) {
+        int minLength = Math.min(s1.length(), s2.length());
+        int commonLength = 0;
+
+        for (int i = 0; i < minLength; i++) {
+            if (s1.charAt(i) == s2.charAt(i)) {
+                commonLength++;
+            } else {
+                break;
+            }
+        }
+
+        return commonLength;
     }
 }

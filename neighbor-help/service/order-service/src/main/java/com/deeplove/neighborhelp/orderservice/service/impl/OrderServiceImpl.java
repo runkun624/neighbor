@@ -485,17 +485,33 @@ public class OrderServiceImpl implements IOrderService {
     @Override
     @Transactional
     public Boolean updateOrderDetail(Long orderId, CommunityOrder order) {
-        CommunityOrder orderDetail = orderMapper.selectById(orderId);
-        if(orderDetail.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()){
-            order.setUserId(getUserId());
+        CommunityOrder communityOrder = orderMapper.selectById(orderId);
+        checkUpdateOrder(communityOrder);
+        RLock rLock = redissonClient.getLock(ORDER_REDIS_LOCK + orderId);
+        try {
+            rLock.lock();
+            order.setId(communityOrder.getId());
             int rows = orderMapper.updateById(order);
-            String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT, orderId);
-            redisService.setCacheObject(key, orderDetail);
-            return rows != 0;
+            if (rows == 0) {
+                throw new ConcurrentModificationException("updateOrderDetail error");
+            }
+            if (communityOrder.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()){
+                String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT, orderId);
+                redisService.setCacheObject(key, getOrderDetail(orderMapper.selectById(orderId)));
+            }
+        } finally {
+            rLock.unlock();
         }
-        order.setUserId(orderId);
-        int rows = orderMapper.updateById(order);
-        return rows != 0;
+        return true;
+    }
+
+    private void checkUpdateOrder(CommunityOrder communityOrder) {
+        if (communityOrder == null) {
+            throw new OrderOperateFailException(ORDER_NOTFOUND);
+        }
+        if (getUserId() != communityOrder.getUserId()) {
+            throw new OrderOperateFailException(ORDER_OWNERROR);
+        }
     }
 
     @Override
@@ -568,10 +584,7 @@ public class OrderServiceImpl implements IOrderService {
             return delayOrderList;
         }
         // 2 查询数据库
-        LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(CommunityOrder::getWorkerId, workerId);
-        queryWrapper.in(CommunityOrder::getOrderStatus, OrderStatus.STARTED.getStatus(), OrderStatus.ACCEPTED.getStatus());
-        List<CommunityOrder> orderList = orderMapper.selectList(queryWrapper);
+        List<CommunityOrder> orderList = getWorkerUnfinishedOrder(workerId);
         if (CollectionUtils.isEmpty(orderList)) {
             return new ArrayList<>();
         } else {
@@ -583,6 +596,13 @@ public class OrderServiceImpl implements IOrderService {
             redisService.setCacheObject(redisKey, delayOrderDetailList);
             return delayOrderDetailList;
         }
+    }
+
+    private List<CommunityOrder> getWorkerUnfinishedOrder(Long workerId) {
+        LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(CommunityOrder::getWorkerId, workerId);
+        queryWrapper.in(CommunityOrder::getOrderStatus, OrderStatus.STARTED.getStatus(), OrderStatus.ACCEPTED.getStatus());
+        return orderMapper.selectList(queryWrapper);
     }
 
     @Override
@@ -645,6 +665,11 @@ public class OrderServiceImpl implements IOrderService {
         return true;
     }
 
+    @Override
+    public Boolean hasUnfinishedOrder() {
+        return !CollectionUtils.isEmpty(getWorkerUnfinishedOrder(getUserId()));
+    }
+
     private void updateOrderIfAllReject(Long id, CommunityOrder communityOrder) {
         LambdaQueryWrapper<OrderSelect> queryAllWorker = new LambdaQueryWrapper<>();
         queryAllWorker.eq(OrderSelect::getOrderId, id);
@@ -699,10 +724,7 @@ public class OrderServiceImpl implements IOrderService {
             return orderIdSet;
         }
         // 缓存没有，从数据库查一遍，兼容redis数据可能没刷的场景
-        LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(CommunityOrder::getWorkerId, user);
-        queryWrapper.in(CommunityOrder::getOrderStatus, OrderStatus.STARTED.getStatus(), OrderStatus.ACCEPTED.getStatus());
-        List<CommunityOrder> orderList = orderMapper.selectList(queryWrapper);
+        List<CommunityOrder> orderList = getWorkerUnfinishedOrder(user);
         if (CollectionUtils.isEmpty(orderList)) {
             return new HashSet<>();
         } else {

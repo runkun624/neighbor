@@ -263,4 +263,14 @@ public class OrderServiceController extends BaseController {
     public R<Boolean> rejectOrder(@PathVariable Long id) {
         return R.ok(orderService.rejectOrder(id));
     }
+
+    /**
+     * 邻工是否还有未完成订单
+     *
+     * @return 操作结果
+     */
+    @GetMapping("/order/worker/unfinish/")
+    public R<Boolean> hasUnfinishedOrder() {
+        return R.ok(orderService.hasUnfinishedOrder());
+    }
 }
