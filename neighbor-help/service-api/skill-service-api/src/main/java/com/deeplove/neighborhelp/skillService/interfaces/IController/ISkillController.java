@@ -97,4 +97,13 @@ public interface ISkillController {
 	 */
 	@DeleteMapping("/tag")
 	R<Void> deleteSkillTags(@RequestBody DeleteSkillTagDTO request);
+
+	/**
+	 * 根据技能id获取技能详情
+	 * @param skillId
+	 * @return
+	 */
+	@PostMapping("/skill/detail")
+	R<WorkerSkillDetailVo> getWorkerSkillDetailBySkillId(@RequestParam("skillId") Long skillId);
+
 }
