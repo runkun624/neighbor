@@ -52,6 +52,12 @@ public class DownloadController implements IDownloadController {
 					.body(R.fail(ApiResponse.FILE_FAILED.getCode(), ApiResponse.FILE_FAILED.getMsg()));
 		}
 	}
+
+	@Override
+	public R<String> downloadQRCode(Long activityId) {
+		return downloadService.downloadQRCode(activityId);
+	}
+
 	private String getFileNameByTime() {
 		// 根据时间戳生成文件名逻辑（示例）
 		return "activity_" +  System.currentTimeMillis() + ".xlsx";

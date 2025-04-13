@@ -9,6 +9,7 @@ import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
+import com.deeplove.neighborhelp.activityService.domain.vo.VillageLocationVo;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -108,4 +109,23 @@ public interface IActivityController {
 			@RequestParam(defaultValue = "1",value="page") Integer page,
 			@RequestParam(defaultValue = "100",value="pageSize") Integer pageSize
 			) throws Exception;
+
+	/**
+	 * 获取发布活动地点（社区自己的code和社区名称）
+	 * @return
+	 */
+	//TODO 获取发布活动地点（社区自己的code和社区名称）
+	@GetMapping("/location")
+	R<VillageLocationVo> getLocation(@RequestParam("villageCode") Long villageCode);
+
+	/**
+	 * 根据经纬度获取villagecode
+	 * @param latitude
+	 * @param longitude
+	 * @return
+	 */
+	//TODO 根据经纬度获取villagecode
+	@GetMapping("/villageCode")
+	R<String> getVillageCode(@RequestParam("latitude") String latitude, @RequestParam("longitude") String longitude);
+
 }

@@ -5,6 +5,7 @@ import com.ruoyi.common.core.domain.R;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -26,4 +27,6 @@ public interface FileFeignService {
 	R<String> uploadFile(@RequestPart("file") MultipartFile file, @RequestParam("phone") String phone);
 	@DeleteMapping(value="/file/delete")
 	R<Object> deleteFile (@RequestParam String fileName,@RequestParam String phone);
+	@GetMapping("/file/getUrl")
+	R<String> getPhotoUrl (@RequestParam String fileName,@RequestParam String phone);
 }

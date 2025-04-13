@@ -11,6 +11,8 @@ import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
+import com.deeplove.neighborhelp.activityService.domain.vo.VillageLocationVo;
+import com.ruoyi.common.core.domain.R;
 
 /**
  * @author 邹璞
@@ -83,4 +85,8 @@ public interface IActivityService extends IService<Activity> {
      */
     PageResult<ActivityBrief> getActivityList(String tab, String status, String villageCode,
                                               Integer page, Integer pageSize) throws Exception;
+
+    R<VillageLocationVo> getLocation(Long villageCode);
+
+    R<String> getVillageCode(String latitude, String longitude);
 }
