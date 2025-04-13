@@ -16,7 +16,7 @@ import java.util.Map;
  * 支付模块
  */
 @RestController
-@RequestMapping("/api/payment")
+@RequestMapping("/payment")
 @RequiredArgsConstructor
 public class PaymentController implements IPaymentController {
 
