@@ -1,8 +1,6 @@
 package com.deeplove.neighborhelp.skillService.interfaces.feignClient;
 
-import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
-import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
-import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillDetail;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagListVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignFallback.RemoteSkillFallbackFactory;
@@ -46,4 +44,8 @@ public interface RemoteSkillService {
      */
     @GetMapping("/skill/listTag")
     R<List<TagVo>> getSkillTags(@RequestParam List<Long> tagIds);
+    //TODO 根据用户idList查询用户的技能List
+    @GetMapping("/skill/listTagByIdList")
+    R<List<TagListVo>> getSkillTagsByIdList(@RequestParam List<Long> userId);
+
 }

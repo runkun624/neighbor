@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillDetail;
 import org.apache.ibatis.annotations.Mapper;
 
+
 /**
  * @author 邹璞
  * @className WorkerSkillMapper
