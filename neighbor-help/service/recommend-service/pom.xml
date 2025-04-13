@@ -18,12 +18,12 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
     <dependencies>
-        <!--        <dependency>-->
-        <!--            <groupId>com.deeplove.neighborhelp</groupId>-->
-        <!--            <artifactId>user-service-api</artifactId>-->
-        <!--            <version>1.0-SNAPSHOT</version>-->
-        <!--            <scope>compile</scope>-->
-        <!--        </dependency>-->
+        <dependency>
+            <groupId>com.deeplove.neighborhelp</groupId>
+            <artifactId>user-service-api</artifactId>
+            <version>1.0-SNAPSHOT</version>
+            <scope>compile</scope>
+        </dependency>
         <!--        <dependency>-->
         <!--            <groupId>cn.mcug.community-project</groupId>-->
         <!--            <artifactId>authentic-sdk</artifactId>-->

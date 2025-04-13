@@ -43,7 +43,6 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
     @Autowired
     private WeChatAuthService weChatAuthService;
 
-
     @Transactional
     @Override
     public Map<String, String> jsapiPay(WeChatPayDTO payDTO) throws IOException {
@@ -59,15 +58,14 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
             System.out.println("ssss");
         }
 
-
         Amount amount = new Amount();
         amount.setTotal((int) payDTO.getAmount());
         amount.setCurrency("CNY");
 
         Payer payer = new Payer();
         String openid = weChatAuthService.getOpenid(payDTO.getWxCode()).getOpenid();
-//        payer.setOpenid(openid);
-        payer.setOpenid("oizSm7VJeXzMcljuYZ_ePBa0PzKI");
+        payer.setOpenid(openid);
+//        payer.setOpenid("oizSm7VJeXzMcljuYZ_ePBa0PzKI");
 
         PrepayRequest request = new PrepayRequest();
         request.setAmount(amount);
