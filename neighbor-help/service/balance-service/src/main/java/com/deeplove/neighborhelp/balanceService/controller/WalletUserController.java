@@ -11,6 +11,8 @@ import com.ruoyi.common.core.domain.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -37,8 +39,12 @@ public class WalletUserController implements IWalletUserController {
                 (Long) StpUtil.getLoginId(),
                 walletId
         );
+
         if (userTransactionsList == null) {
             return R.fail();
+        }
+        for (TransactionRecord transactionRecord : userTransactionsList) {
+            transactionRecord.setHappenedTimeT(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date(transactionRecord.getHappenedTime())));
         }
         return R.ok(userTransactionsList);
     }

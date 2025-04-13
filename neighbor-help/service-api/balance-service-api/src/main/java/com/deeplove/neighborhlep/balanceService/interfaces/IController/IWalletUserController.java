@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
-import java.util.Map;
 
 public interface IWalletUserController {
     String PREFIX = "/wallet/user";
@@ -32,7 +31,7 @@ public interface IWalletUserController {
     R<List<TransactionRecord>> getUserBalanceDetails(@PathVariable Long walletId);
 
     /**
-     * 用户请求提现<br/>
+     * 用户请求提现
      * 采用统一转账策略，即先提交转账请求，每日定时任务统一发起转账
      *
      * @return 提现结果
