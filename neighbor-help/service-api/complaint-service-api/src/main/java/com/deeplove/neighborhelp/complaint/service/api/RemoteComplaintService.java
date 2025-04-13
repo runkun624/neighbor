@@ -46,4 +46,11 @@ public interface RemoteComplaintService {
      */
     @GetMapping("/complaint/admin")
     R<Page<Complaint>> getAllComplaintList(@RequestParam("pageNum") int pageNum, @RequestParam("pageSize") int pageSize);
+
+    /**
+     * 根据订单id删除投诉
+     */
+    @PostMapping("/complaint/delete")
+    public R<Void> deleteComplaint(Integer orderId);
+
 }

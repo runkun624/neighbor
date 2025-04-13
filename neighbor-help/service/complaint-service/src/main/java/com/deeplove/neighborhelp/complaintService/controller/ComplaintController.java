@@ -62,5 +62,14 @@ public class ComplaintController {
     public R<Page<Complaint>> getAllComplaintList(Integer pageNum, Integer pageSize) {
         return R.ok(complaintService.getAllComplaintList(pageNum, pageSize));
     }
+    /**
+     * 根据订单id删除投诉
+     */
+    @PostMapping("/complaint/delete")
+    public R<Void> deleteComplaint(Integer orderId) {
+        complaintService.deleteComplaint(orderId);
+        return R.ok();
+    }
+
 
 }

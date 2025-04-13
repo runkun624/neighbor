@@ -11,7 +11,6 @@ import com.deeplove.neighborhelp.complaint.service.api.vo.ComplaintVo;
 import com.deeplove.neighborhelp.complaintService.mapper.ComplaintMapper;
 import com.deeplove.neighborhelp.complaintService.service.IComplaintService;
 import jakarta.annotation.Resource;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -66,6 +65,16 @@ public class ComplaintServiceImpl implements IComplaintService {
         queryWrapper.orderByDesc(Complaint::getCreateTime); // 可选：按时间倒序
 
         return complaintMapper.selectPage(page, queryWrapper);
+    }
+
+    @Override
+    public void deleteComplaint(Integer orderId) {
+        LambdaQueryWrapper<Complaint> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Complaint::getOrderId, orderId);
+        int num = complaintMapper.delete(queryWrapper);
+        if (num <= 0) {
+            throw new RuntimeException("删除评价失败");
+        }
     }
 
 }
