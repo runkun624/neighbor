@@ -7,6 +7,7 @@ import com.deeplove.neighborhelp.recommendService.domain.entity.Recommend;
 import com.deeplove.neighborhelp.recommendService.interfaces.dto.response.WorkRecommend;
 import com.deeplove.neighborhelp.recommendService.mapper.RecommendMapper;
 import com.deeplove.neighborhelp.recommendService.service.RecommendService;
+import com.deeplove.neighborhelp.recommendService.util.RecommentUtil;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +18,7 @@ import java.util.List;
 
 
 @Service
-public class RecommendServiceImpl extends ServiceImpl<RecommendMapper,Recommend> implements RecommendService {
+public class RecommendServiceImpl extends ServiceImpl<RecommendMapper, Recommend> implements RecommendService {
 
     @Autowired
     private RecommendMapper recommendMapper;
@@ -28,12 +29,12 @@ public class RecommendServiceImpl extends ServiceImpl<RecommendMapper,Recommend>
     /**
      * 根据用户id和邻工id查看是否存在记录
      *
-     * @param userId
      * @param workId
      * @return
      */
     @Override
-    public boolean existRecommend(long userId, long workId) {
+    public boolean existRecommend(long workId) {
+        long userId = RecommentUtil.getUserId();
         LambdaQueryWrapper<Recommend> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Recommend::getUserId, userId);
         queryWrapper.eq(Recommend::getWorkerId, workId);
@@ -41,10 +42,16 @@ public class RecommendServiceImpl extends ServiceImpl<RecommendMapper,Recommend>
     }
 
     @Override
-    public Page<WorkRecommend> bindWorkerIdAndSkill(Page<Recommend> page1) {
+    public Page<WorkRecommend> bindWorkerIdAndSkill(int current, int size) {
+        long userId = RecommentUtil.getUserId();
+        Page<Recommend> recommendPageQuery = new Page<>(current, size);
+        LambdaQueryWrapper<Recommend> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Recommend::getUserId, userId);
+        Page<Recommend> recoomendPage = recommendMapper.selectPage(recommendPageQuery, wrapper);
+
         List<WorkRecommend> list = new ArrayList<>();
         List<Long> workidList = new ArrayList<>();
-        for (Recommend recommend : page1.getRecords()) {
+        for (Recommend recommend : recoomendPage.getRecords()) {
             long wordId = recommend.getId();
             workidList.add(wordId);
 
@@ -70,10 +77,40 @@ public class RecommendServiceImpl extends ServiceImpl<RecommendMapper,Recommend>
         }
 
         Page<WorkRecommend> workerIdDetailPage = new Page<>();
-        workerIdDetailPage.setCurrent(page1.getCurrent());
-        workerIdDetailPage.setSize(page1.getSize());
+        workerIdDetailPage.setCurrent(recoomendPage.getCurrent());
+        workerIdDetailPage.setSize(recoomendPage.getSize());
         workerIdDetailPage.setRecords(list);
-        workerIdDetailPage.setTotal(page1.getTotal());
+        workerIdDetailPage.setTotal(recoomendPage.getTotal());
         return workerIdDetailPage;
+    }
+
+    /**
+     * 取消推荐
+     *
+     * @param worderId
+     * @return
+     */
+    @Override
+    public boolean cancelRecommend(long worderId) {
+        long userId = RecommentUtil.getUserId();
+        LambdaQueryWrapper<Recommend> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Recommend::getUserId, userId);
+        queryWrapper.eq(Recommend::getWorkerId, worderId);
+        return recommendMapper.delete(queryWrapper) == 1;
+    }
+
+    /**
+     * 添加推荐
+     *
+     * @param worderId
+     * @return
+     */
+    @Override
+    public boolean addRecommend(long worderId) {
+        long userId = RecommentUtil.getUserId();
+        Recommend recommend = new Recommend();
+        recommend.setUserId(userId);
+        recommend.setWorkerId(worderId);
+        return recommendMapper.insert(recommend) == 1;
     }
 }

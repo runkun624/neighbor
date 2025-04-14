@@ -13,41 +13,40 @@ public interface IRecommendController {
 
     /**
      * 获取推荐列表
-     *
-     * @param userId
+
      * @param current
      * @param size
      * @return
      */
     @GetMapping("/pageByUserId")
-    R<Page<WorkRecommend>> getRecommend(@RequestParam long userId,
-                                        @RequestParam(defaultValue = "1") Integer current,
-                                        @RequestParam(defaultValue = "10") Integer size);
+    R<Page<WorkRecommend>> getRecommend(
+            @RequestParam(defaultValue = "1") Integer current,
+            @RequestParam(defaultValue = "10") Integer size);
 
     /**
      * 添加推荐
      *
-     * @param recommendDto
+     * @param worderId
      * @return
      */
     @PostMapping("/addRecommend")
-    R<Boolean> addRecommend(@RequestBody RecommendDto recommendDto);
+    R<Boolean> addRecommend(@RequestBody long worderId);
 
     /**
      * 取消推荐
      *
-     * @param recommendDto
+     * @param worderId
      * @return
      */
     @PostMapping("/cancelRecommend")
-    R<Boolean> cancelRecommend(@RequestBody RecommendDto recommendDto);
+    R<Boolean> cancelRecommend(@RequestBody long worderId);
 
     /**
      * 查看推荐状态
      *
-     * @param recommendDto
+     * @param worderId
      * @return
      */
     @GetMapping("/getRecommendStatus")
-    R<Boolean> RecommendStatus(@RequestBody RecommendDto recommendDto);
+    R<Boolean> RecommendStatus(@RequestBody long worderId);
 }

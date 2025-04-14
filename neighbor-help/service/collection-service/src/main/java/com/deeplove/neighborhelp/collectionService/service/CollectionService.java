@@ -10,11 +10,10 @@ public interface CollectionService extends IService<Collection> {
 
     /**
      * 根据用户id和邻工id查看是否存在记录
-     * @param userId
-     * @param workId
+     * @param workerId
      * @return
      */
-    boolean existCollection(long userId, long workId);
+    boolean existCollection(long workerId);
 
     /**
      * 将分页获取的结果与技能名称进行绑定
@@ -22,4 +21,18 @@ public interface CollectionService extends IService<Collection> {
      * @return
      */
     Page<WorkerIdDetail> bindWorkerIdAndSkill(Page<Collection> page1);
+
+    /**
+     * 添加收藏
+     * @param worderId
+     * @return
+     */
+    boolean addCollection(long worderId);
+
+    /**
+     * 取消收藏
+     * @param worderId
+     * @return
+     */
+    boolean cancelCollection(long worderId);
 }
