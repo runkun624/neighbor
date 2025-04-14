@@ -10,17 +10,19 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.util.List;
 
 @FeignClient(contextId = "remotePricingService", value = ServiceNameConstants.PRICING_SERVICE)
+@RequestMapping("/pricing")
 public interface RemotePricingService {
     /**
      *获取当地最低薪酬
      * @param cityCode 城市代码，用于标识要查询的城市
      * @return 包含最低费用的响应对象，成功时返回最低费用，失败时返回错误信息
      */
-    @GetMapping("/recommend-price")
+    @GetMapping("")
     R<Integer> getMinFeeByCityCode(int cityCode);
 
     /**
@@ -28,7 +30,7 @@ public interface RemotePricingService {
      * @param pricingRequestVo 定价请求对象，包含地理哈希和标签等信息
      * @return 包含推荐价格的响应对象，成功时返回推荐价格，失败时返回错误信息
      */
-    @PostMapping("recommend-price/bytag")
+    @PostMapping("/bytag")
     R<Long> getPriceByGeohashAndTag(PricingRequestVo pricingRequestVo);
 
     /**
@@ -36,7 +38,7 @@ public interface RemotePricingService {
      *
      * @return 包含所有价格设置信息的响应对象，成功时返回所有价格设置信息列表，失败时返回错误信息
      */
-    @GetMapping("recommend-price/all")
+    @GetMapping("/all")
     R<List<PriceSetting>> getAllPriceSettings();
 
     /**
@@ -45,7 +47,7 @@ public interface RemotePricingService {
      * @param priceSetting 价格设置对象，包含要添加的价格设置详细信息
      * @return 操作结果的响应对象，成功时返回空响应，失败时返回错误信息
      */
-    @PostMapping("recommend-price/add")
+    @PostMapping("/add")
     R<Void> addPriceSetting(PriceSetting priceSetting);
 
 
@@ -55,7 +57,7 @@ public interface RemotePricingService {
      * @param priceSetting 价格设置对象，包含要更新的城市代码和最低费用信息
      * @return 操作结果的响应对象，成功时返回空响应，失败时返回错误信息
      */
-    @PutMapping("recommend-price/update")
+    @PutMapping("/update")
     R<Void> updatePriceSetting(PriceSetting priceSetting);
 
     /**
@@ -64,7 +66,7 @@ public interface RemotePricingService {
      * @param priceSetting 价格设置对象，包含要更新的城市代码和最低费用信息
      * @return 操作结果的响应对象，成功时返回空响应，失败时返回错误信息
      */
-    @DeleteMapping("recommend-price/delete")
+    @DeleteMapping("/delete")
     R<Void> deletePriceSetting(PriceSetting priceSetting);
 
 }

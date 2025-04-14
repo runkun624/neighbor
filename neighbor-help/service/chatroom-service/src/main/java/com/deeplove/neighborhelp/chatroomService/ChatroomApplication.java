@@ -1,15 +1,15 @@
 package com.deeplove.neighborhelp.chatroomService;
 
-import com.ruoyi.common.security.annotation.EnableRyFeignClients;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.openfeign.EnableFeignClients;
 
 
 @SpringBootApplication
-@EnableRyFeignClients
+@EnableFeignClients
 public class ChatroomApplication {
-    public static void main(String[] args)
-    {
+    public static void main(String[] args) {
         SpringApplication.run(ChatroomApplication.class, args);
     }
 }

@@ -16,5 +16,15 @@ public interface ICommentService {
 
     Page<Comment> getCommentsByWorkerId(Long workerId, int pageNum, int pageSize);
 
+
+    Comment getCommentsByWorkerIdMy(Long workerId, Long orderId);
+
+    Comment getOrderComment(Long workerId, Long orderId);
+
+
+    Integer deleteComment(Long orderId);
+
+    Page<Comment> getCommentsByWorkerIdOthers(Long workerId, int pageNum, int pageSize);
+
     UserCommentScoreVo getUserCommentScore(Long userId);
 }
