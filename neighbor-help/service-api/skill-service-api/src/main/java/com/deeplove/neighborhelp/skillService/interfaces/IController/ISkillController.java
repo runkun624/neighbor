@@ -36,7 +36,7 @@ public interface ISkillController {
 	 * 接口测试结束
 	 * @return
 	 */
-	@GetMapping("/tag")
+	@GetMapping("/skill/tag")
 	R<PageResult<TagVo>> getSkillTags();
 
 	/**
@@ -87,7 +87,7 @@ public interface ISkillController {
 	 * @param request
 	 * @return
 	 */
-	@PostMapping("/tag")
+	@PostMapping("/skill/tag")
 	R<Void> createSkillTag(@RequestBody CreateSkillTagDTO request);
 	/**
 	 * 管理员批量删除技能标签
@@ -95,7 +95,7 @@ public interface ISkillController {
 	 * @param request 包含标签ID列表的请求体
 	 * @return 操作结果
 	 */
-	@DeleteMapping("/tag")
+	@DeleteMapping("/skill/tag")
 	R<Void> deleteSkillTags(@RequestBody DeleteSkillTagDTO request);
 
 	/**

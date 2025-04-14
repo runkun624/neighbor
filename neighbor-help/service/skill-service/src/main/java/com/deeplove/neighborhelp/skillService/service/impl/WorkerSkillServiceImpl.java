@@ -17,7 +17,7 @@ import com.deeplove.neighborhelp.skillService.exceptionhandle.SkillOperateFailEx
 import com.deeplove.neighborhelp.skillService.mapper.SkillTagMapper;
 import com.deeplove.neighborhelp.skillService.mapper.WorkerSkillDetailMapper;
 import com.deeplove.neighborhelp.skillService.mapper.WorkerSkillScheduleMapper;
-import com.deeplove.neighborhelp.skillService.service.IWorkerSkillScheduleService;
+import com.deeplove.neighborhelp.skillService.service.ITagService;
 import com.deeplove.neighborhelp.skillService.service.IWorkerSkillService;
 import com.deeplove.neighborhelp.skillService.util.UserContextUtils;
 import com.ruoyi.common.core.domain.R;
@@ -25,7 +25,6 @@ import com.ruoyi.common.core.utils.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.RedisStringCommands;
-import org.springframework.data.redis.connection.StringRedisConnection;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.types.Expiration;
@@ -35,7 +34,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.deeplove.neighborhelp.skillService.enums.RedisKeyEnum;
 
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -64,6 +62,7 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 	private final WorkerSkillDetailMapper workerSkillDetailMapper;
 	private final RedisTemplate<String, Object> redisTemplate;
 	private final SkillTagMapper skillTagMapper;
+	private final ITagService tagService;
 	private final RedisTemplate<String, String> stringStringRedisTemplate;
 	private final RedisTemplate<String, Object> jsonRedisTemplate;
 
@@ -95,38 +94,55 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public R<Boolean> appendSkillById(Long userId, Set<Long> tagIds) {
-		// 参数校验
-		if (userId == null) {
-			return R.fail("用户ID不能为空");
+		// 1. 参数校验
+		if (userId == null||CollectionUtils.isEmpty(tagIds)) {
+			throw new IllegalArgumentException("参数为空");
 		}
-		if (CollectionUtils.isEmpty(tagIds)) {
-			return R.fail("技能列表不能为空");
-		}
-		// 1. 提取所有tagId并去重
-		// 2. 批量查询用户已有技能（根据workerId和tagId）
+		// 2. 查询用户已有技能（根据workerId和tagId）
 		Map<Long, WorkerSkillDetail> existingSkillsMap = this.list(
 				new LambdaQueryWrapper<WorkerSkillDetail>()
 						.eq(WorkerSkillDetail::getWorkerId, userId)
 						.in(WorkerSkillDetail::getTagId, tagIds)
 		).stream().collect(Collectors.toMap(WorkerSkillDetail::getTagId, Function.identity()));
-		// 3. 分类处理已有技能和新技能
-		// TODO s
-		SkillClassificationResult classificationResult = classifySkills(null, existingSkillsMap, userId);
-		List<WorkerSkillDetail> newSkills = classificationResult.getNewSkills();
-		Map<Long, List<WorkSchedule>> schedulesToProcess = classificationResult.getSchedulesToProcess();
-		// 4. 批量插入新技能（存在则自动忽略）
+		// 3. 过滤出需要新增的tagIds
+		List<Long> newTagIds = tagIds.stream()
+				.filter(tagId -> !existingSkillsMap.containsKey(tagId))
+				.collect(Collectors.toList());
+
+		// 4. 批量查询标签名称（根据tagIds）
+		Map<Long, String> tagNameMap = tagService.getTagNamesByIds(newTagIds); // 需实现此方法
+		// 5. 生成新技能列表（使用标签名称作为描述）
+		List<WorkerSkillDetail> newSkills = newTagIds.stream()
+				.map(tagId -> {
+					WorkerSkillDetail detail = new WorkerSkillDetail();
+					detail.setWorkerId(userId);
+					detail.setTagId(tagId);
+					String tagName = tagNameMap.getOrDefault(tagId, "默认技能");
+					detail.setTagName(tagName);
+					detail.setDescription(tagName);
+					return detail;
+				})
+				.collect(Collectors.toList());
+		// 6. 批量插入新技能
 		if (!newSkills.isEmpty()) {
 			this.saveBatch(newSkills);
-			// 更新新技能的ID映射
-			newSkills.forEach(skill -> schedulesToProcess.put(skill.getId(), schedulesToProcess.remove(null)));
 		}
-		// 5. 处理所有排班信息（包括新旧技能）
-		List<WorkerSkillSchedule> schedulesToInsert = processAllSchedules(schedulesToProcess);
-		// 6. 批量插入排班信息
+		// 7. 为每个新技能生成默认排班（每个技能仅一个排班）
+		List<WorkerSkillSchedule> schedulesToInsert = newSkills.stream()
+				.map(skill -> {
+					WorkerSkillSchedule schedule = new WorkerSkillSchedule();
+					schedule.setSkillId(skill.getId());
+					schedule.setDayOfWork("工作日"); // 默认排班时间
+					schedule.setWorkStartTime(null);
+					schedule.setWorkEndTime(null);
+					return schedule;
+				})
+				.collect(Collectors.toList());
+		// 8. 批量插入排班信息
 		if (!schedulesToInsert.isEmpty()) {
 			workerSkillScheduleMapper.insertBatch(schedulesToInsert);
 		}
-		return R.ok();
+		return R.ok(true);
 	}
 
 	@Override
@@ -267,7 +283,6 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 				WorkerSkillDetail newSkill = new WorkerSkillDetail();
 				newSkill.setWorkerId(userId);
 				newSkill.setTagId(dto.getTagId());
-				// TODO
 //				newSkill.setTagName(dto.getTagName());
 //				newSkill.setDescription(dto.getDescription());
 				newSkills.add(newSkill);

@@ -44,7 +44,12 @@ public interface RemoteSkillService {
      */
     @GetMapping("/skill/listTag")
     R<List<TagVo>> getSkillTags(@RequestParam List<Long> tagIds);
-    //TODO 根据用户idList查询用户的技能List
+
+    /**
+     * 根据workerId查询技能列表
+     * @param userId
+     * @return
+     */
     @GetMapping("/skill/listTagByIdList")
     R<List<TagListVo>> getSkillTagsByIdList(@RequestParam List<Long> userId);
 

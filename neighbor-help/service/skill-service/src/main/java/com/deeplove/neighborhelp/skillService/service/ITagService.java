@@ -7,6 +7,9 @@ import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
 import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillDetail;
 import com.ruoyi.common.core.domain.R;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * @author 邹璞
  * @className ITagService
@@ -18,4 +21,6 @@ public interface ITagService extends IService<SkillTag> {
 	R<Void> createSkillTag(CreateSkillTagDTO request);
 
 	R<Void> deleteSkillTags(DeleteSkillTagDTO request);
+
+	Map<Long, String> getTagNamesByIds(List<Long> newTagIds);
 }
