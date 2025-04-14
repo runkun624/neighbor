@@ -10,11 +10,31 @@ public interface RecommendService extends IService<Recommend> {
     /**
      * 是否已经推荐
      *
-     * @param userId
      * @param workId
      * @return
      */
-    boolean existRecommend(long userId, long workId);
+    boolean existRecommend(long workId);
 
-    Page<WorkRecommend> bindWorkerIdAndSkill(Page<Recommend> page1);
+    /**
+     * 分页获取已推荐的邻工信息
+     * @param current
+     * @param size
+     * @return
+     */
+    Page<WorkRecommend> bindWorkerIdAndSkill(int current, int size);
+
+    /**
+     * 取消推荐
+     *
+     * @param worderId
+     * @return
+     */
+    boolean cancelRecommend(long worderId);
+    /**
+     * 添加推荐
+     *
+     * @param worderId
+     * @return
+     */
+    boolean addRecommend(long worderId);
 }

@@ -30,28 +30,32 @@ public class UserProfileService {
     }
 
     //保证多源数据可以执行transaction操作
-    @DS("master")
+    @DS("neighbor")
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
     public void updateUserAddress(User user) {
         List<UserAddress> addresses = user.getAddresses();
         // 给新增的地址项目添加id
-        addresses.forEach(address -> address.setUserId(user.getUserId()));
-        // 新增和修改
-        userAddressRepository.saveUserAddresses(addresses);
+        if(addresses!=null&&!addresses.isEmpty()){
+            addresses.forEach(address -> address.setUserId(user.getUserId()));
+            // 新增和修改
+            userAddressRepository.saveUserAddresses(addresses);
+        }
         //删除
         userAddressRepository.deleteUserAddresses(user.getDeletedAddresses());
     }
 
     // 操作 ruoyi 数据源的子方法
-    @DS("master")
+    @DS("neighbor")
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
     public void updateUserContact(User user) {
         List<UserContact> contacts = user.getContacts();
-        contacts.forEach(contact -> {
-            contact.setUserId(user.getUserId());
-            contact.setContactId(IdUtils.snowflakeId());
-        });
-        userContactsRepository.saveUserContacts(user.getContacts());
+        if(contacts!=null&&!contacts.isEmpty()){
+            contacts.forEach(contact -> {
+                contact.setUserId(user.getUserId());
+                contact.setContactId(IdUtils.snowflakeId());
+            });
+            userContactsRepository.saveUserContacts(user.getContacts());
+        }
         userContactsRepository.deleteUserContacts(user.getDeletedContacts());
     }
 

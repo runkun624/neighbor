@@ -3,6 +3,7 @@ package com.deeplove.neighborhelp.collectionService.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.deeplove.neighborhelp.collectionService.Util.RecommendUtil;
 import com.deeplove.neighborhelp.collectionService.domain.entity.Collection;
 import com.deeplove.neighborhelp.collectionService.interfaces.dto.response.WorkerIdDetail;
 import com.deeplove.neighborhelp.collectionService.mapper.CollectionMapper;
@@ -28,25 +29,32 @@ public class CollectionServiceImpl extends ServiceImpl<CollectionMapper, Collect
     /**
      * 根据用户id和邻工id查看是否存在记录
      *
-     * @param userId
-     * @param workId
+     * @param workerId
      * @return
      */
     @Override
-    public boolean existCollection(long userId, long workId) {
+    public boolean existCollection(long workerId) {
+        long userId = RecommendUtil.getUserId();
         LambdaQueryWrapper<Collection> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Collection::getUserId, userId);
-        queryWrapper.eq(Collection::getWorkerId, workId);
-        return !collectionMapper.selectList(queryWrapper).isEmpty();
+        queryWrapper.eq(Collection::getWorkerId, workerId);
+        return collectionMapper.selectCount(queryWrapper) > 0;
     }
 
     @Override
-    public Page<WorkerIdDetail> bindWorkerIdAndSkill(Page<Collection> page1) {
+    public Page<WorkerIdDetail> getWorkerIdDetails(int current, int size) {
+        long userId = RecommendUtil.getUserId();
+
+        Page<Collection> pageRequest = new Page<>(current, size);
+        LambdaQueryWrapper<Collection> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Collection::getUserId, userId);
+        Page<Collection> pageResult = collectionMapper.selectPage(pageRequest, wrapper);
+
         List<WorkerIdDetail> list = new ArrayList<>();
         List<Long> workidList = new ArrayList<>();
-        for (Collection collection : page1.getRecords()) {
+        for (Collection collection : pageResult.getRecords()) {
             //获取查询到的邻工id
-            long wordId = collection.getId();
+            long wordId = collection.getWorkerId();
             //添加到list中,用以调用查询姓名,查询技能列表使用
             workidList.add(wordId);
 
@@ -74,10 +82,34 @@ public class CollectionServiceImpl extends ServiceImpl<CollectionMapper, Collect
         }
 
         Page<WorkerIdDetail> workerIdDetailPage = new Page<>();
-        workerIdDetailPage.setCurrent(page1.getCurrent());
-        workerIdDetailPage.setSize(page1.getSize());
+        workerIdDetailPage.setCurrent(pageResult.getCurrent());
+        workerIdDetailPage.setSize(pageResult.getSize());
+        workerIdDetailPage.setTotal(pageResult.getTotal());
         workerIdDetailPage.setRecords(list);
-        workerIdDetailPage.setTotal(page1.getTotal());
-        return null;
+        return workerIdDetailPage;
+    }
+
+    /**
+     * 添加收藏
+     *
+     * @param workerId
+     * @return
+     */
+    @Override
+    public boolean addCollection(long workerId) {
+        long userId = RecommendUtil.getUserId();
+        Collection collection = new Collection();
+        collection.setUserId(userId);
+        collection.setWorkerId(workerId);
+        return collectionMapper.insert(collection) == 1;
+    }
+
+    @Override
+    public boolean cancelCollection(long worderId) {
+        long userId = RecommendUtil.getUserId();
+        LambdaQueryWrapper<Collection> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Collection::getUserId, userId);
+        queryWrapper.eq(Collection::getWorkerId, worderId);
+        return collectionMapper.delete(queryWrapper) == 1;
     }
 }
