@@ -11,22 +11,21 @@ import org.springframework.web.bind.annotation.*;
 public interface ICollectionController {
 
     @GetMapping("/pageByUserId")
-    R<Page<WorkerIdDetail>> getCollection(@RequestParam long userId,
-                                       @RequestParam(defaultValue = "1") Integer current,
-                                       @RequestParam(defaultValue = "10") Integer size);
+    R<Page<WorkerIdDetail>> getCollection(@RequestParam(defaultValue = "1") Integer current,
+                                          @RequestParam(defaultValue = "10") Integer size);
 
     @PostMapping("/addCollection")
-    R<Boolean> addCollection(@RequestBody CollectionDto collectionDto);
+    R<Boolean> addCollection(@RequestBody  long worderId);
 
     @PostMapping("/cancelCollection")
-    R<Boolean> cancelCollection(@RequestBody CollectionDto collectionDto);
+    R<Boolean> cancelCollection(@RequestBody long worderId);
 
     /**
      * 查看收藏状态
      *
-     * @param collectionDto
+     * @param worderId
      * @return
      */
     @GetMapping("/getCollectionStatus")
-    R<Boolean> CollectStatus(@RequestBody CollectionDto collectionDto);
+    R<Boolean> CollectStatus(@RequestBody long worderId);
 }

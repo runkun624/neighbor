@@ -149,7 +149,7 @@ public interface IUserController {
      */
 
     @PostMapping("/user/list")
-    R<List<UserInfoByIdVo>> getUserListByIds(List<Long> UserIds);
+    R<List<UserInfoByIdVo>> getUserListByIds(@RequestBody  List<Long> UserIds);
 
     /**内部调用接口
      * 根据输入获取附近的用户
