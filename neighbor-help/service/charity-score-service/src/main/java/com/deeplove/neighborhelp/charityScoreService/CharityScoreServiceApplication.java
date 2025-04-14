@@ -1,12 +1,12 @@
 package com.deeplove.neighborhelp.charityScoreService;
 
-import com.ruoyi.common.security.annotation.EnableRyFeignClients;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 
 @SpringBootApplication
-@EnableRyFeignClients
+@EnableDiscoveryClient
 @EnableFeignClients(basePackages = {"com.deeplove.neighborhelp.charityScoreService"})
 public class CharityScoreServiceApplication {
     public static void main(String[] args)
