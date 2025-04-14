@@ -29,6 +29,7 @@ import com.deeplove.neighborhelp.userService.util.JsonUtil;
 import com.deeplove.neighborhelp.userService.util.FacialRecognitionUtil;
 import com.deeplove.neighborhelp.userService.util.WXPhoneUtil;
 import com.ruoyi.common.core.utils.StringUtils;
+import com.ruoyi.common.core.utils.ip.IpUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -97,7 +98,8 @@ public class UserApplication {
             user.setHttpavatar(httpAvatar);
         }
         // 登录并保存该用户
-        user.login();
+        user.setLoginIp(IpUtils.getHostIp());
+        user.setLoginDate(new Date());
         sysUserRepository.save(user);
         //向kafka消息队列发送消息
         sendLoginMsg(user);
@@ -235,7 +237,8 @@ public class UserApplication {
             user.setHttpavatar(httpAvatar);
         }
         // 登录并保存该用户
-        user.login();
+        user.setLoginIp(IpUtils.getHostIp());
+        user.setLoginDate(new Date());
         sysUserRepository.save(user);
         //向kafka消息队列发送消息
         sendLoginMsg(user);
@@ -373,7 +376,6 @@ public class UserApplication {
             if (user == null) {
                 return null;
             }
-            user.desensitize();
             UserInfoByIdVo userInfoByIdVo=new UserInfoByIdVo().builder()
                     .userId(user.getUserId())
                     .avatar(user.getHttpavatar())

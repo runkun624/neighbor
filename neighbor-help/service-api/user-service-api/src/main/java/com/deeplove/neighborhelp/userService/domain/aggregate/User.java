@@ -61,11 +61,6 @@ public class User extends SysUser {
         return user;
     }
 
-    @Override
-    public void login() {
-        // todo: 鉴权管理
-        super.login();
-    }
 
     public void delete() {
         this.status = "1";
