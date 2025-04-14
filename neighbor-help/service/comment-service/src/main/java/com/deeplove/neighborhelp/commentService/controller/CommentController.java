@@ -11,10 +11,12 @@ import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -52,8 +54,8 @@ public class CommentController {
     }
 
     @GetMapping("/byWorkdId/my")
-    public R<Page<Comment>> getCommentByWorkdIdMy(Long workerId, int pageNum, int pageSize){
-        return R.ok(commentService.getCommentsByWorkerIdMy(workerId,pageNum,pageSize));
+    public R<Comment> getCommentByWorkdIdMy(Long workerId,Long orderId){
+        return R.ok(commentService.getCommentsByWorkerIdMy(workerId, orderId));
     }
 
     @GetMapping("/byWorkdId/others")
@@ -99,5 +101,17 @@ public class CommentController {
     @GetMapping("/comment/order")
     public R<Comment> getCommentByOrderId(Long workerId,Long orderId){
         return R.ok(commentService.getOrderComment(workerId,orderId));
+    }
+
+    /**
+     * 根据工人ID和订单ID获取指定订单的评论信息。
+     *
+     * @param orderId  订单的ID，用于定位具体的订单评论。
+     * @return 返回一个包含指定订单评论信息的响应对象，状态码为成功。
+     */
+    @GetMapping("/delete")
+    public R<Integer> deleteCommentById(@RequestParam Long orderId){
+        return R.ok(commentService.deleteComment(orderId));
+
     }
 }

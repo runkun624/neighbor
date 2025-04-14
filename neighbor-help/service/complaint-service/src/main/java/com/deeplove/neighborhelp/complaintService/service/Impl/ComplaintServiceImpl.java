@@ -27,6 +27,11 @@ public class ComplaintServiceImpl implements IComplaintService {
         Complaint complaint = ComplaintVo.toEntity(complaintVo);
         complaint.setId(snowflake.nextId());
         complaint.setUserId(userId);
+        Long count = complaintMapper.selectCount(new LambdaQueryWrapper<Complaint>()
+                .eq(Complaint::getOrderId, complaint.getOrderId()));
+        if(count>0){
+            throw new RuntimeException("该订单已被投诉过");
+        }
         try {
             // 插入数据库
             complaintMapper.insert(complaint);

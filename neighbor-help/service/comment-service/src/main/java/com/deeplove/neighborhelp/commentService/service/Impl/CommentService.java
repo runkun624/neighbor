@@ -197,22 +197,16 @@ public class CommentService implements ICommentService {
     }
 
     @Override
-    public Page<Comment> getCommentsByWorkerIdMy(Long workerId, int pageNum, int pageSize) {
-        if (workerId == null || pageNum < 1 || pageSize < 1) {
-            throw new IllegalArgumentException("参数不合法");
-        }
+    public Comment getCommentsByWorkerIdMy(Long workerId, Long orderId) {
         Long userId = StpUtil.getLoginIdAsLong();
-        // 创建分页对象
-        Page<Comment> page = new Page<>(pageNum, pageSize);
-
         // 创建 LambdaQueryWrapper 查询条件
         LambdaQueryWrapper<Comment> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Comment::getWorkerId, workerId)
-                .eq(Comment::getUserId, userId)
-                .orderByDesc(Comment::getCreateTime); // 按创建时间降序排列
+                .eq(Comment::getOrderId, orderId)
+                .eq(Comment::getUserId, userId);// 按创建时间降序排列
 
         // 使用 commentMapper 进行分页查询
-        return commentMapper.selectPage(page, queryWrapper);
+        return commentMapper.selectOne(queryWrapper);
     }
 
     @Override
@@ -220,6 +214,14 @@ public class CommentService implements ICommentService {
         return commentMapper.selectOne(new LambdaQueryWrapper<Comment>()
                .eq(Comment::getWorkerId, workerId)
                .eq(Comment::getOrderId, orderId));
+    }
+
+    @Override
+    public Integer deleteComment(Long orderId) {
+        Long userId = StpUtil.getLoginIdAsLong();
+        return commentMapper.delete(new LambdaQueryWrapper<Comment>()
+                        .eq(Comment::getUserId, userId)
+                        .eq(Comment::getOrderId, orderId));
     }
 
 
