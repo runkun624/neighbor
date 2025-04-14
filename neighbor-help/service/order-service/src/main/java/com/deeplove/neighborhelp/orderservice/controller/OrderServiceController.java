@@ -15,6 +15,7 @@ import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.web.controller.BaseController;
 import com.ruoyi.common.core.web.page.TableDataInfo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -272,5 +273,15 @@ public class OrderServiceController extends BaseController {
     @GetMapping("/order/worker/unfinish/")
     public R<Boolean> hasUnfinishedOrder() {
         return R.ok(orderService.hasUnfinishedOrder());
+    }
+
+    /**
+     * 用户删除订单
+     *
+     * @return 操作结果
+     */
+    @DeleteMapping("/order/user/{id}")
+    public R<Boolean> deleteOrder(@PathVariable Long id) {
+        return R.ok(orderService.deleteOrder(id));
     }
 }
