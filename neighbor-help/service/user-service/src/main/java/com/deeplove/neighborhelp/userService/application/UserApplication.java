@@ -490,4 +490,9 @@ public class UserApplication {
         }
         return minLength;
     }
+    public boolean logout(){
+        Long userId=StpUtil.getLoginIdAsLong();
+        return userRedis.deleteUserProfile(userId);
+    }
+
 }
