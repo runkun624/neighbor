@@ -38,14 +38,21 @@ public class CollectionServiceImpl extends ServiceImpl<CollectionMapper, Collect
         LambdaQueryWrapper<Collection> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Collection::getUserId, userId);
         queryWrapper.eq(Collection::getWorkerId, workerId);
-        return collectionMapper.selectCount(queryWrapper)>0;
+        return collectionMapper.selectCount(queryWrapper) > 0;
     }
 
     @Override
-    public Page<WorkerIdDetail> bindWorkerIdAndSkill(Page<Collection> page1) {
+    public Page<WorkerIdDetail> getWorkerIdDetails(int current, int size) {
+        long userId = RecommendUtil.getUserId();
+
+        Page<Collection> pageRequest = new Page<>(current, size);
+        LambdaQueryWrapper<Collection> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Collection::getUserId, userId);
+        Page<Collection> pageResult = collectionMapper.selectPage(pageRequest, wrapper);
+
         List<WorkerIdDetail> list = new ArrayList<>();
         List<Long> workidList = new ArrayList<>();
-        for (Collection collection : page1.getRecords()) {
+        for (Collection collection : pageResult.getRecords()) {
             //获取查询到的邻工id
             long wordId = collection.getWorkerId();
             //添加到list中,用以调用查询姓名,查询技能列表使用
@@ -75,10 +82,10 @@ public class CollectionServiceImpl extends ServiceImpl<CollectionMapper, Collect
         }
 
         Page<WorkerIdDetail> workerIdDetailPage = new Page<>();
-        workerIdDetailPage.setCurrent(page1.getCurrent());
-        workerIdDetailPage.setSize(page1.getSize());
+        workerIdDetailPage.setCurrent(pageResult.getCurrent());
+        workerIdDetailPage.setSize(pageResult.getSize());
+        workerIdDetailPage.setTotal(pageResult.getTotal());
         workerIdDetailPage.setRecords(list);
-        workerIdDetailPage.setTotal(page1.getTotal());
         return workerIdDetailPage;
     }
 
