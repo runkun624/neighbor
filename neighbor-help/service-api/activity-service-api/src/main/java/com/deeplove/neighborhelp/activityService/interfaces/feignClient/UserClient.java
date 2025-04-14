@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.PathVariable;
  * @date 2025/4/1 下午8:35
  * @Version 1.0
  */
-@FeignClient(value = "ruoyi-system", fallbackFactory = RemoteUserFallbackFactory.class,path="/user")
+/*@FeignClient(value = "ruoyi-system", fallbackFactory = RemoteUserFallbackFactory.class,path="/user")
 public interface UserClient {
 	@GetMapping("/info/id/{userId}")
 	R<LoginUser> infoByUserId(@PathVariable("userId") Long userId);
-}
+}*/

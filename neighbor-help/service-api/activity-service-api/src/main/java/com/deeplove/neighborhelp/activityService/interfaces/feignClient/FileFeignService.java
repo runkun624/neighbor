@@ -18,15 +18,15 @@ import org.springframework.web.multipart.MultipartFile;
  * @date 2025/4/8 上午11:55
  * @Version 1.0
  */
-@FeignClient(name = "file-service",
-		//url = "${file.service.url}",
-		configuration = FeignMultipartSupportConfig.class,
-		fallbackFactory = IFileContollerFallBack.class)
-public interface FileFeignService {
-	@PutMapping(value = "/file/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	R<String> uploadFile(@RequestPart("file") MultipartFile file, @RequestParam("phone") String phone);
-	@DeleteMapping(value="/file/delete")
-	R<Object> deleteFile (@RequestParam String fileName,@RequestParam String phone);
-	@GetMapping("/file/getUrl")
-	R<String> getPhotoUrl (@RequestParam String fileName,@RequestParam String phone);
-}
+//@FeignClient(name = "file-service",
+//		//url = "${file.service.url}",
+//		//configuration = FeignMultipartSupportConfig.class,
+//		fallbackFactory = IFileContollerFallBack.class)
+//public interface FileFeignService {
+//	@PutMapping(value = "/file/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+//	R<String> uploadFile(@RequestPart("file") MultipartFile file, @RequestParam("phone") String phone);
+//	@DeleteMapping(value="/file/delete")
+//	R<Object> deleteFile (@RequestParam String fileName,@RequestParam String phone);
+//	@GetMapping("/file/getUrl")
+//	R<String> getPhotoUrl (@RequestParam String fileName,@RequestParam String phone);
+//}

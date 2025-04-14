@@ -28,7 +28,7 @@ public interface IActivityService extends IService<Activity> {
      * @param activityId 活动ID
      * @return ActivityDetailVo 活动详情
      */
-    ActivityDetailVo getActivityDetail(Long activityId);
+    ActivityDetailVo getActivityDetail(Long activityId) throws InterruptedException;
 
     /**
      *  获取活动简报信息

@@ -38,7 +38,7 @@ public interface IActivityController {
 	 * @return R<ActivityDetailVo> R统一包装、活动详情Vo
 	 */
 	@GetMapping("/detail/{activityId}")
-	R<ActivityDetailVo> getActivityDetail(@PathVariable("activityId") Long activityId);
+	R<ActivityDetailVo> getActivityDetail(@PathVariable("activityId") Long activityId) throws InterruptedException;
 
 	/**
 	 * 获取活动简报详情

@@ -12,10 +12,10 @@ import org.springframework.context.annotation.Configuration;
  * @date 2025/4/8 上午11:53
  * @Version 1.0
  */
-@Configuration
+/*@Configuration
 public class FeignMultipartSupportConfig {
 	@Bean
 	public Encoder feignFormEncoder() {
 		return new SpringFormEncoder();
 	}
-}
+}*/

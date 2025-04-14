@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.activityService.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -25,18 +26,20 @@ import com.deeplove.neighborhelp.activityService.enums.ReportTypeEnum;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
 import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
-import com.deeplove.neighborhelp.activityService.interfaces.feignClient.FileFeignService;
-import com.deeplove.neighborhelp.activityService.interfaces.feignClient.UserFeignService;
+//import com.deeplove.neighborhelp.activityService.interfaces.feignClient.FileFeignService;
+//import com.deeplove.neighborhelp.activityService.interfaces.feignClient.UserFeignService;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityMapper;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityReportMapper;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
 import com.deeplove.neighborhelp.activityService.service.IActivityService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.neighborhelp.activityService.service.OssService;
-import com.deeplove.neighborhelp.activityService.service.UserContextService;
+//import com.deeplove.neighborhelp.activityService.service.UserContextService;
 import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
+import com.deeplove.neighborhelp.fileService.infrastructure.feignClient.IFileClient;
 import com.deeplove.neighborhelp.fileService.utils.FileUploadHelper;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.google.zxing.BarcodeFormat;
@@ -50,6 +53,7 @@ import com.ruoyi.common.core.utils.bean.BeanUtils;
 import jakarta.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -84,16 +88,30 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	private final ActivityReportMapper activityReportMapper;
 	private final ActivityUserMapper activityUserMapper;
 	private final ActivityMapper activityMapper;
-	private final UserContextService userContextService;
-	private final UserFeignService userFeignService;
-	private final FileFeignService fileFeignService;
+
+	//private final UserFeignService userFeignService;
+	//private final FileFeignService fileFeignService;
+	private final IFileClient  fileFeignService;
 	private final OssService ossService;
+	//private  final UserFeignService sysUserClient;
+	@Autowired
+	private IUserClient userFeignService;
+
+
 
 	@Override
-	public ActivityDetailVo getActivityDetail(Long activityId) {
+	public ActivityDetailVo getActivityDetail(Long activityId) throws InterruptedException {
 		ActivityDetailVo activityDetailVo = new ActivityDetailVo();
-		long userId = userContextService.getCurrentUserId();
-		String userRole = userContextService.getCurrentUserRole(userId);
+		Object userid = StpUtil.getLoginId();
+		long userId1 = Long.parseLong((String) userid);
+		long userId = StpUtil.getLoginIdAsLong();
+		R<User> response = userFeignService.getUserSelfProfile();
+		List<String> roles = response.getData().getRoleKeys();
+		log.info("userRole");
+		log.info("userRole");
+		log.info("userRole");
+		String userRole = ConvertUtils.getCurrentUserRole(roles);
+		//String userRole ="user";
 		activityDetailVo.setUserRole(userRole);
 		// 查询活动基本信息，查activity表，调用activityMapper方法
 		Activity activity = baseMapper.selectById(activityId);
@@ -182,7 +200,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		activity.setStatus("published"); // 活动状态
 		activity.setEndTime(null);
 		activity.setQrcode(""); // 初始化为空
-		long userId = userContextService.getCurrentUserId();
+		long userId = StpUtil.getLoginIdAsLong();
 		activity.setCreatedUserid(userId);
 		if (baseMapper.insert(activity) <= 0) {
 			throw new ActivityOperateFailException(ApiResponse.PUBLISH_ACTIVITY_FAILED);
@@ -228,7 +246,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		return String.valueOf(activity.getId());
 	}
 
-	private byte[] generateQrCode(String content) throws WriterException, IOException {
+	public byte[] generateQrCode(String content) throws WriterException, IOException {
 		QRCodeWriter qrCodeWriter = new QRCodeWriter();
 		BitMatrix bitMatrix = qrCodeWriter.encode(content, BarcodeFormat.QR_CODE, 200, 200);
 		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -347,8 +365,12 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	@Override
 	public PageResult<ActivityBrief> getActivityList(String tab, String status, String villageCode,
 	                                                 Integer page, Integer pageSize) throws Exception {
-		long userId = userContextService.getCurrentUserId();
-		String userRole = userContextService.getCurrentUserRole(userId);
+		long userId = StpUtil.getLoginIdAsLong();
+		//String userRole = userContextService.getCurrentUserRole(userId);
+		/*R<User> response = sysUserClient.getUserSelfProfile();
+		List<String> roles = response.getData().getRoleKeys();
+		String userRole = ConvertUtils.getCurrentUserRole(roles);*/
+		String userRole ="user";
 		boolean isVillageAccount = UserRoleEnum.VILLAGE.getValue().equals(userRole);
 		if (status != null && Arrays.stream(ActivityStatusEnum.values())
 				.noneMatch(s -> s.getValue().equalsIgnoreCase(status))) {
@@ -539,4 +561,5 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 
 		return activityReportMapper.selectList(wrapper);
 	}
+
 }

@@ -29,7 +29,7 @@ public class ActivityController implements IActivityController {
 	private IActivityService activityService;
 
 	@Override
-	public R<ActivityDetailVo> getActivityDetail(Long activityId) {
+	public R<ActivityDetailVo> getActivityDetail(Long activityId) throws InterruptedException {
 		ActivityDetailVo activityDetail = activityService.getActivityDetail(activityId);
 		return R.ok(activityDetail);
 	}

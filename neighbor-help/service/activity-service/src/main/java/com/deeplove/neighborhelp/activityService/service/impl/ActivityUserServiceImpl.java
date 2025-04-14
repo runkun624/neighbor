@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.activityService.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.community.common.core.response.ApiResponse;
@@ -8,14 +9,19 @@ import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRegistration;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
 import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
+//import com.deeplove.neighborhelp.activityService.interfaces.feignClient.UserFeignService;
 import com.deeplove.neighborhelp.activityService.service.IActivityUserService;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
-import com.deeplove.neighborhelp.activityService.service.UserContextService;
+//import com.deeplove.neighborhelp.activityService.service.UserContextService;
+import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
+import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.ruoyi.common.core.domain.R;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author 邹璞
@@ -25,14 +31,16 @@ import java.time.LocalDateTime;
  * @Version 1.0
  */
 @Service
+@RequiredArgsConstructor
 public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, ActivityUser> implements IActivityUserService {
 	@Autowired
-	private UserContextService userContextService;
+	private UserContextServiceImpl userContextService;
+	//private  final UserFeignService sysUserClient;
 
 	@Override
 	public R<Boolean> signUpActivity(Long activityId) {
 		ActivityUser activityUser = new ActivityUser();
-		long userId=userContextService.getCurrentUserId();
+		long userId = StpUtil.getLoginIdAsLong();
 		// 1. 校验是否已报名
 		Long count = baseMapper.selectCount(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
@@ -41,7 +49,11 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 			throw new ActivityOperateFailException(ApiResponse.REGISTER_ACTIVITY_FAILED);
 		}
 		// 获取用户身份
-		String userRole = userContextService.getCurrentUserRole(userId);
+		//String userRole = userContextService.getCurrentUserRole(userId);
+		/*R<User> response = sysUserClient.getUserSelfProfile();
+		List<String> roles = response.getData().getRoleKeys();
+		String userRole = ConvertUtils.getCurrentUserRole(roles);*/
+		String userRole ="user";
 		activityUser.setRoleName(userRole);
 		// 3. 创建报名记录
 		activityUser.setActivityId(activityId);
@@ -59,7 +71,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 
 	@Override
 	public R<Boolean> cancelRegistrationForActivity(Long activityId) {
-		long userId=userContextService.getCurrentUserId();
+		long userId = StpUtil.getLoginIdAsLong();
 		// 1. 检查是否存在报名记录
 		ActivityUser record = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
@@ -81,7 +93,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 
 	@Override
 	public R<UserRegistration> signInByQRCode(Long activityId) {
-		long userId=userContextService.getCurrentUserId();
+		long userId = StpUtil.getLoginIdAsLong();
 		// 1. 查询用户活动记录
 		ActivityUser record = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
@@ -108,7 +120,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 
 	@Override
 	public boolean commentActivity(Long activityId, String comment) {
-		long userId=userContextService.getCurrentUserId();
+		long userId = StpUtil.getLoginIdAsLong();
 		// 1. 查询用户活动记录
 		ActivityUser record = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
@@ -126,7 +138,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 
 	@Override
 	public SuggestionResultEnum submitSuggestion(Long activityId, String suggestion) {
-		long userId=userContextService.getCurrentUserId();
+		long userId = StpUtil.getLoginIdAsLong();
 		//1查询是否已提交过建议
 		ActivityUser activityUser = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)

@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.activityService.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -18,13 +19,16 @@ import com.deeplove.neighborhelp.activityService.domain.vo.UserStatusForActivity
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
 import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
-import com.deeplove.neighborhelp.activityService.interfaces.feignClient.FileFeignService;
-import com.deeplove.neighborhelp.activityService.interfaces.feignClient.UserFeignService;
+//import com.deeplove.neighborhelp.activityService.interfaces.feignClient.FileFeignService;
+//import com.deeplove.neighborhelp.activityService.interfaces.feignClient.UserFeignService;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityMapper;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
 import com.deeplove.neighborhelp.activityService.service.IDownloadService;
-import com.deeplove.neighborhelp.activityService.service.UserContextService;
+//import com.deeplove.neighborhelp.activityService.service.UserContextService;
+import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
+import com.deeplove.neighborhelp.fileService.infrastructure.feignClient.IFileClient;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.ruoyi.common.core.domain.R;
@@ -65,10 +69,12 @@ import java.util.stream.Collectors;
 public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, ActivityUser> implements IDownloadService {
 	private final ActivityUserMapper activityUserMapper;
 	private final ExportStrategyFactory exportStrategyFactory;
-	private final UserFeignService userFeignService;
+	//private final UserFeignService userFeignService;
 	private final ActivityMapper activityMapper;
-	private final UserContextService userContextService;
-	private final FileFeignService fileFeignService;
+	private final UserContextServiceImpl userContextService;
+	//private final FileFeignService fileFeignService;
+	private final IFileClient fileFeignService;
+	private final IUserClient userFeignService;
 
 
 	@Override
@@ -113,7 +119,7 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 						.select(Activity::getQrcode)
 		).getQrcode();
 		//2.得到登录用户的id
-		Long userId = userContextService.getCurrentUserId();
+		long userId = StpUtil.getLoginIdAsLong();
 		//3.调用用户模块，得到用户信息
 		R<User> userResult = userFeignService.getUserSelfProfile();
 		if (!Objects.equals(userResult.getCode(), "200")) {
@@ -257,6 +263,7 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 		List<UserInfoByIdVo> userInfos = Collections.emptyList();
 		try {
 			R<List<UserInfoByIdVo>> result = userFeignService.getUserListByIds(new ArrayList<>(userIds));
+
 			if (result != null && Objects.equals(result.getCode(), "200") && !CollectionUtils.isEmpty(result.getData())) {
 				userInfos = result.getData();
 			} else {
@@ -276,7 +283,7 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 						.findFirst()
 						.orElse(null);
 				resultMap.put(id, user != null ?
-						Optional.ofNullable(user.getUserName())
+						Optional.ofNullable(user.getNickName())
 								.orElse("未知用户") : "用户不存在");
 			});
 			// 4. 数据一致性检查

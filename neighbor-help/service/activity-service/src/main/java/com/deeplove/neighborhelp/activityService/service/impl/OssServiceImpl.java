@@ -2,8 +2,9 @@ package com.deeplove.neighborhelp.activityService.service.impl;
 
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
-import com.deeplove.neighborhelp.activityService.interfaces.feignClient.FileFeignService;
+//import com.deeplove.neighborhelp.activityService.interfaces.feignClient.FileFeignService;
 import com.deeplove.neighborhelp.activityService.service.OssService;
+import com.deeplove.neighborhelp.fileService.infrastructure.feignClient.IFileClient;
 import com.ruoyi.common.core.domain.R;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +24,7 @@ import java.util.Objects;
 @Slf4j
 @RequiredArgsConstructor
 public class OssServiceImpl implements OssService {
-	private final FileFeignService fileServiceClient;
+	private final IFileClient fileServiceClient;
 	@Override
 	public void delete(String fileName, String phone) {
 		try {

@@ -43,6 +43,7 @@ public class DownloadController implements IDownloadController {
 			headers.setContentDisposition(ContentDisposition.attachment()
 					.filename(URLEncoder.encode(fileName, StandardCharsets.UTF_8))
 					.build());
+			log.info("文件下载成功");
 			return new ResponseEntity<>(excelBytes, headers, HttpStatus.OK);
 
 		}catch (Exception e) {
