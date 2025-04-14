@@ -39,14 +39,14 @@ public class RecommendController implements IRecommendController {
 
     @Override
     public R<Boolean> cancelRecommend(@RequestBody RecommendWorkerDto recommendWorkerDto) {
-        //如果没有收藏，就可以不用收藏了
+        //如果没有推荐，就可以不用推荐了
         if (!recommendService.existRecommend(recommendWorkerDto.getWorkerId())) {
-            return R.fail(false, "已取消收藏，请勿重新取消");
+            return R.fail(false, "已取消推荐，请勿重新取消");
         }
         if (recommendService.cancelRecommend(recommendWorkerDto.getWorkerId())) {
-            return R.ok(true, "取消收藏成功");
+            return R.ok(true, "取消推荐成功");
         } else {
-            return R.fail(false, "取消收藏失败，请稍后重试");
+            return R.fail(false, "取消推荐失败，请稍后重试");
         }
     }
 
@@ -54,9 +54,9 @@ public class RecommendController implements IRecommendController {
     public R<Boolean> RecommendStatus(@RequestParam long workerId) {
         boolean status = recommendService.existRecommend(workerId);
         if (status) {
-            return R.ok(status, "已经收藏");
+            return R.ok(status, "已经推荐");
         } else {
-            return R.ok(status, "暂未收藏");
+            return R.ok(status, "暂未推荐");
         }
     }
 }
