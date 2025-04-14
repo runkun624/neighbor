@@ -1,7 +1,7 @@
 package com.deeplove.neighborhelp.recommendService.interfaces.IController;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.deeplove.neighborhelp.recommendService.interfaces.dto.request.RecommendDto;
+import com.deeplove.neighborhelp.recommendService.interfaces.dto.request.RecommendWorkerDto;
 import com.deeplove.neighborhelp.recommendService.interfaces.dto.response.WorkRecommend;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
@@ -13,7 +13,7 @@ public interface IRecommendController {
 
     /**
      * 获取推荐列表
-
+     *
      * @param current
      * @param size
      * @return
@@ -26,27 +26,27 @@ public interface IRecommendController {
     /**
      * 添加推荐
      *
-     * @param worderId
+     * @param recommendWorkerDto
      * @return
      */
     @PostMapping("/addRecommend")
-    R<Boolean> addRecommend(@RequestBody long worderId);
+    R<Boolean> addRecommend(@RequestBody RecommendWorkerDto recommendWorkerDto);
 
     /**
      * 取消推荐
      *
-     * @param worderId
+     * @param recommendWorkerDto
      * @return
      */
     @PostMapping("/cancelRecommend")
-    R<Boolean> cancelRecommend(@RequestBody long worderId);
+    R<Boolean> cancelRecommend(@RequestBody RecommendWorkerDto recommendWorkerDto);
 
     /**
      * 查看推荐状态
      *
-     * @param worderId
+     * @param workerId
      * @return
      */
     @GetMapping("/getRecommendStatus")
-    R<Boolean> RecommendStatus(@RequestBody long worderId);
+    R<Boolean> RecommendStatus(@RequestParam long workerId);
 }
