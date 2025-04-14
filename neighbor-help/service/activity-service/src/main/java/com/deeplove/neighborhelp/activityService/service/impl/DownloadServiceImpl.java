@@ -69,10 +69,7 @@ import java.util.stream.Collectors;
 public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, ActivityUser> implements IDownloadService {
 	private final ActivityUserMapper activityUserMapper;
 	private final ExportStrategyFactory exportStrategyFactory;
-	//private final UserFeignService userFeignService;
 	private final ActivityMapper activityMapper;
-	private final UserContextServiceImpl userContextService;
-	//private final FileFeignService fileFeignService;
 	private final IFileClient fileFeignService;
 	private final IUserClient userFeignService;
 

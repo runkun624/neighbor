@@ -43,9 +43,9 @@ public class UserController implements IUserController {
     @Override
     public R<User> getUserSelfProfile() {
         //用户未登录或者token过期都会报错
-        if(!StpUtil.isLogin()){
+        /*if(!StpUtil.isLogin()){
             return R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
-        }
+        }*/
         User user = userApplication.getUserEditableProfile((Long) StpUtil.getLoginIdAsLong());
         if (user == null) {
             return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());

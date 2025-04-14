@@ -26,22 +26,18 @@ import com.deeplove.neighborhelp.activityService.enums.ReportTypeEnum;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
 import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
-//import com.deeplove.neighborhelp.activityService.interfaces.feignClient.FileFeignService;
-//import com.deeplove.neighborhelp.activityService.interfaces.feignClient.UserFeignService;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityMapper;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityReportMapper;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
 import com.deeplove.neighborhelp.activityService.service.IActivityService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.neighborhelp.activityService.service.OssService;
-//import com.deeplove.neighborhelp.activityService.service.UserContextService;
 import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
 import com.deeplove.neighborhelp.fileService.infrastructure.feignClient.IFileClient;
 import com.deeplove.neighborhelp.fileService.utils.FileUploadHelper;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
-import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.WriterException;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
@@ -50,10 +46,11 @@ import com.google.zxing.qrcode.QRCodeWriter;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.bean.BeanUtils;
+import com.ruoyi.system.api.RemoteUserService;
+import com.ruoyi.system.api.model.LoginUser;
 import jakarta.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -73,6 +70,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+
+
 /**
  * @author 邹璞
  * @className ActivityServiceImpl
@@ -88,30 +87,19 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	private final ActivityReportMapper activityReportMapper;
 	private final ActivityUserMapper activityUserMapper;
 	private final ActivityMapper activityMapper;
-
-	//private final UserFeignService userFeignService;
-	//private final FileFeignService fileFeignService;
 	private final IFileClient  fileFeignService;
 	private final OssService ossService;
-	//private  final UserFeignService sysUserClient;
-	@Autowired
-	private IUserClient userFeignService;
-
+	private final IUserClient userFeignService;
+	private final RemoteUserService remoteUserService;
 
 
 	@Override
 	public ActivityDetailVo getActivityDetail(Long activityId) throws InterruptedException {
 		ActivityDetailVo activityDetailVo = new ActivityDetailVo();
-		Object userid = StpUtil.getLoginId();
-		long userId1 = Long.parseLong((String) userid);
 		long userId = StpUtil.getLoginIdAsLong();
-		R<User> response = userFeignService.getUserSelfProfile();
-		List<String> roles = response.getData().getRoleKeys();
-		log.info("userRole");
-		log.info("userRole");
-		log.info("userRole");
+		LoginUser loginUser = remoteUserService.infoByUserId(userId).getData();
+		List<String> roles =  loginUser.getRoles().stream().toList();
 		String userRole = ConvertUtils.getCurrentUserRole(roles);
-		//String userRole ="user";
 		activityDetailVo.setUserRole(userRole);
 		// 查询活动基本信息，查activity表，调用activityMapper方法
 		Activity activity = baseMapper.selectById(activityId);
@@ -366,11 +354,9 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	public PageResult<ActivityBrief> getActivityList(String tab, String status, String villageCode,
 	                                                 Integer page, Integer pageSize) throws Exception {
 		long userId = StpUtil.getLoginIdAsLong();
-		//String userRole = userContextService.getCurrentUserRole(userId);
-		/*R<User> response = sysUserClient.getUserSelfProfile();
-		List<String> roles = response.getData().getRoleKeys();
-		String userRole = ConvertUtils.getCurrentUserRole(roles);*/
-		String userRole ="user";
+		LoginUser loginUser = remoteUserService.infoByUserId(userId).getData();
+		List<String> roles =  loginUser.getRoles().stream().toList();
+		String userRole = ConvertUtils.getCurrentUserRole(roles);
 		boolean isVillageAccount = UserRoleEnum.VILLAGE.getValue().equals(userRole);
 		if (status != null && Arrays.stream(ActivityStatusEnum.values())
 				.noneMatch(s -> s.getValue().equalsIgnoreCase(status))) {

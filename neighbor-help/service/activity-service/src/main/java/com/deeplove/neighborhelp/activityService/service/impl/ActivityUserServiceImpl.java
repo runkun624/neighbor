@@ -7,18 +7,15 @@ import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.activityService.enums.SuggestionResultEnum;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRegistration;
-import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
 import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
-//import com.deeplove.neighborhelp.activityService.interfaces.feignClient.UserFeignService;
 import com.deeplove.neighborhelp.activityService.service.IActivityUserService;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
-//import com.deeplove.neighborhelp.activityService.service.UserContextService;
 import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
-import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.ruoyi.common.core.domain.R;
+import com.ruoyi.system.api.RemoteUserService;
+import com.ruoyi.system.api.model.LoginUser;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,10 +30,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, ActivityUser> implements IActivityUserService {
-	@Autowired
-	private UserContextServiceImpl userContextService;
-	//private  final UserFeignService sysUserClient;
-
+	private final RemoteUserService remoteUserService;
 	@Override
 	public R<Boolean> signUpActivity(Long activityId) {
 		ActivityUser activityUser = new ActivityUser();
@@ -49,11 +43,9 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 			throw new ActivityOperateFailException(ApiResponse.REGISTER_ACTIVITY_FAILED);
 		}
 		// 获取用户身份
-		//String userRole = userContextService.getCurrentUserRole(userId);
-		/*R<User> response = sysUserClient.getUserSelfProfile();
-		List<String> roles = response.getData().getRoleKeys();
-		String userRole = ConvertUtils.getCurrentUserRole(roles);*/
-		String userRole ="user";
+		LoginUser loginUser = remoteUserService.infoByUserId(userId).getData();
+		List<String> roles =  loginUser.getRoles().stream().toList();
+		String userRole = ConvertUtils.getCurrentUserRole(roles);
 		activityUser.setRoleName(userRole);
 		// 3. 创建报名记录
 		activityUser.setActivityId(activityId);
