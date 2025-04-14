@@ -62,12 +62,6 @@
             <artifactId>ruoyi-common-redis</artifactId>
             <version>3.6.5</version>
         </dependency>
-        <dependency>
-            <groupId>com.ruoyi</groupId>
-            <artifactId>ruoyi-common-security</artifactId>
-            <version>3.6.5</version>
-            <scope>compile</scope>
-        </dependency>
     </dependencies>
     <build>
         <plugins>
