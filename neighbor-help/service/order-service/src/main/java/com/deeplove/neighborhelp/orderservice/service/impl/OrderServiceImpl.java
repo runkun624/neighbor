@@ -670,6 +670,26 @@ public class OrderServiceImpl implements IOrderService {
         return !CollectionUtils.isEmpty(getWorkerUnfinishedOrder(getUserId()));
     }
 
+    @Override
+    @Transactional
+    public Boolean deleteOrder(Long id) {
+        if (id <= 0) {
+            throw new OrderOperateFailException(ORDER_NOTFOUND);
+        }
+        CommunityOrder communityOrder = orderMapper.selectById(id);
+        checkUpdateOrder(communityOrder);
+        // 仅处于完成状态的订单可以删除
+        if (communityOrder.getOrderStatus() != OrderStatus.ENDED.getStatus()) {
+            throw new OrderOperateFailException(ORDER_STATUS_ERROR);
+        }
+        if (orderMapper.deleteById(id) <= 0) {
+            throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
+        }
+        orderTagMapper.delete(new LambdaQueryWrapper<OrderTag>().eq(OrderTag::getOrderId, id));
+        orderSelectMapper.delete(new LambdaQueryWrapper<OrderSelect>().eq(OrderSelect::getOrderId, id));
+        return true;
+    }
+
     private void updateOrderIfAllReject(Long id, CommunityOrder communityOrder) {
         LambdaQueryWrapper<OrderSelect> queryAllWorker = new LambdaQueryWrapper<>();
         queryAllWorker.eq(OrderSelect::getOrderId, id);

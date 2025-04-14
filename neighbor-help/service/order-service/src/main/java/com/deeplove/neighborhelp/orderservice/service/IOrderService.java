@@ -115,4 +115,6 @@ public interface IOrderService {
     Boolean rejectOrder(Long id);
 
     Boolean hasUnfinishedOrder();
+
+    Boolean deleteOrder(Long id);
 }
