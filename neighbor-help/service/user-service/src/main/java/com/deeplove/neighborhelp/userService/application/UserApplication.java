@@ -88,6 +88,10 @@ public class UserApplication {
 //        }
         // 获取或新建用户
         User user = sysUserRepository.getSysUserByPhone(phone);
+        //判断用户获取角色微服务是否成功,调取若以服务失败时候无法获得角色
+        if(user.getRoleKeys()==null||user.getRoleKeys().isEmpty()){
+            return null;
+        }
         if (user == null) {
             user = User.register(phone);
             volunteerRoleService.saveVolunteerRole(user.getUserId(),user.getRoleKeys().get(0));
@@ -226,6 +230,11 @@ public class UserApplication {
         }
         // 获取或新建用户
         User user = sysUserRepository.getSysUserByPhone(phone);
+
+        //判断用户获取角色微服务是否成功,调取若以服务失败时候无法获得角色
+        if(user.getRoleKeys()==null||user.getRoleKeys().isEmpty()){
+            return null;
+        }
         if (user == null) {
             user = User.register(phone);
             //保存用户角色

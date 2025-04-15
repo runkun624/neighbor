@@ -53,7 +53,7 @@ public class SysUserRepository implements ISysUserRepository {
                 log.error("redis-sleepException",e);
             }
         }
-        return null;
+        return user;
     }
 
     private LoginUser getLoginUser(User user) {
