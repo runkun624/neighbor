@@ -147,4 +147,24 @@ public class UserRedis {
         hashOps.put(profileKey,"avatar", user.getAvatar());
     }
 
+    public boolean deleteUserProfile(Long userId){
+        try {
+            // 构建系统信息和个人资料信息的键
+            String sysInfoKey = RedisKeyConstants.SYS_USER_PROFILE + userId;
+            String profileKey = RedisKeyConstants.USER_PROFILE + userId;
+
+            // 删除系统信息键
+            redisTemplate.delete(sysInfoKey);
+            log.info("成功删除 Redis 中的系统信息，key: {}", sysInfoKey);
+
+            // 删除个人资料信息键
+            redisTemplate.delete(profileKey);
+            log.info("成功删除 Redis 中的个人资料信息，key: {}", profileKey);
+            return true;
+        } catch (Exception e) {
+            log.error("删除 Redis 中的用户信息失败，userId: {}", userId, e);
+            return false;
+        }
+    }
+
 }

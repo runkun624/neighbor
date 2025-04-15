@@ -55,6 +55,9 @@ public class AccountController implements IAccountController {
     @Override
     @SaCheckLogin
     public R<Object> logout() {
+        if(userApplication.logout()==false){
+            return R.fail();
+        }
         StpUtil.logout();
         return R.ok();
     }

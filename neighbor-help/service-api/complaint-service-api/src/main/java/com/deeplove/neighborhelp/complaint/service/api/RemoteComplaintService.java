@@ -11,6 +11,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
 @FeignClient(contextId = "remoteComplaintService", value = ServiceNameConstants.COMPLAINT_SERVICE)
+@RequestMapping("/complaint")
 public interface RemoteComplaintService {
 
     /**
@@ -18,7 +19,7 @@ public interface RemoteComplaintService {
      * @param complaintVo 投诉信息
      * @return 返回一个通用响应对象
      */
-    @PostMapping("/complaint")
+    @PostMapping("")
     R<Void> complaint(@RequestBody ComplaintVo complaintVo);
 
     /**
@@ -27,7 +28,7 @@ public interface RemoteComplaintService {
      * @param pageSize 每页显示的记录数量，用于指定每页显示的投诉记录数量
      * @return 返回一个包含投诉列表的通用响应对象 R，其中列表元素为 Complaint 类型
      */
-    @GetMapping("/complaint/list")
+    @GetMapping("/list")
     R<Page<Complaint>> getComplaintList(@RequestParam("pageNum") int pageNum, @RequestParam("pageSize") int pageSize);
 
     /**
@@ -35,7 +36,7 @@ public interface RemoteComplaintService {
      * @param id 投诉的唯一标识符
      * @return 返回一个包含单个投诉信息的通用响应对象 R
      */
-    @GetMapping("/complaint")
+    @GetMapping("")
     R<Complaint> getComplaintById(@RequestParam("id") int id);
 
     /**
@@ -44,6 +45,13 @@ public interface RemoteComplaintService {
      * @param pageSize 每页显示的记录数量，用于指定每页显示的投诉记录数量
      * @return 返回一个包含所有投诉记录的通用响应对象 R
      */
-    @GetMapping("/complaint/admin")
+    @GetMapping("/admin")
     R<Page<Complaint>> getAllComplaintList(@RequestParam("pageNum") int pageNum, @RequestParam("pageSize") int pageSize);
+
+    /**
+     * 根据订单id删除投诉
+     */
+    @PostMapping("/delete")
+    public R<Void> deleteComplaint(Integer orderId);
+
 }

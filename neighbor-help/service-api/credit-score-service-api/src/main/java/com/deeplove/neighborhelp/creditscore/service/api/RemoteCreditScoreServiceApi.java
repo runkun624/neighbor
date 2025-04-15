@@ -11,8 +11,10 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 @FeignClient(contextId = "remoteChatroomService", value = ServiceNameConstants.CHATROOM_SERVICE)
+@RequestMapping("/credit")
 public interface RemoteCreditScoreServiceApi {
 
     /**
@@ -20,7 +22,7 @@ public interface RemoteCreditScoreServiceApi {
      *
      * @return 封装了 CreditScoreResponseVo 对象的 R 类型对象，包含信用评分的相关信息
      */
-    @GetMapping("/credit")
+    @GetMapping("")
     R<CreditScoreResponseVo> getCreditScore();
 
     /**
@@ -30,7 +32,7 @@ public interface RemoteCreditScoreServiceApi {
      * @return 封装了 Integer 类型对象的 R 类型对象，包含更新操作的结果
      */
 
-    @PutMapping("/credit")
+    @PutMapping("")
     R<Integer> updateCreditScore(CreditScoreRequestVo creditScoreRequestVo);
 
      /**
@@ -41,6 +43,6 @@ public interface RemoteCreditScoreServiceApi {
      * @param size     每页显示的记录数，用于分页查询
      * @return 封装了 Page<CreditTransaction> 对象的 R 对象，包含分页后的信用交易记录
      */
-    @PostMapping("/credit/list")
+    @PostMapping("/list")
     R<Page<CreditTransaction>> getTransactionsByWorkerId(Long workerId, int page, int size);
 }

@@ -92,11 +92,6 @@ public class SysUser extends BaseEntity {
         this.userId = userId;
     }
 
-    public void login() {
-        this.loginIp = IpUtils.getHostIp();
-        this.loginDate = new Date();
-    }
-
     public boolean isAdmin() {
         return isAdmin(this.userId);
     }

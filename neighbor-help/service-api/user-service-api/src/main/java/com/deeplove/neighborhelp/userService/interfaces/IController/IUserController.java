@@ -35,6 +35,8 @@ public interface IUserController {
     @GetMapping(PUBLIC_API_PREFIX + "/profile/{userId}")
     R<UserProfileVo> getUserPublicProfile(@PathVariable long userId);
 
+
+
     /**
      * 获取用户自己的资料
      *
@@ -144,12 +146,12 @@ public interface IUserController {
 
     /**
      * 内部调用接口
-     * @param UserIds
+     * @param userIds
      * @return
      */
 
     @PostMapping("/user/list")
-    R<List<UserInfoByIdVo>> getUserListByIds(@RequestBody  List<Long> UserIds);
+    R<List<UserInfoByIdVo>> getUserListByIds(@RequestBody  List<Long> userIds);
 
     /**内部调用接口
      * 根据输入获取附近的用户

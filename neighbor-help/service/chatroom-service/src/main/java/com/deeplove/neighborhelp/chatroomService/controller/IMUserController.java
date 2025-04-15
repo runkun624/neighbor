@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.chatroomService.controller;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.deeplove.neighborhelp.chatroomService.service.IMSigService;
 import com.deeplove.neighborhelp.chatroomService.api.vo.IMResponseVo;
 import jakarta.annotation.Resource;
@@ -13,31 +14,29 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.core.domain.R;
 
 @RestController
-@RequestMapping("/imUser")
+@RequestMapping("/chatroom")
 public class IMUserController {
     @Resource
     private IMSigService imSigService;
 
     /**
      * 获取用户的签名
-     * @param userId 用户id
      */
     @GetMapping("/getUerSig")
-    public R<String> getUerSig(String userId) {
-
-        return R.ok(imSigService.generateUserSig(userId));
+    public R<String> getUerSig() {
+        long userId =  StpUtil.getLoginIdAsLong();
+        return R.ok(imSigService.generateUserSig(Long.toString(userId)));
     }
 
     /**
      * 上传IM用户信息
-     *
-     * @param userId 用户id
      * @param nick 昵称
      * @param faceUrl 头像链接
      */
     @GetMapping("/uploadIMUser")
-    public R<IMResponseVo> uploadIMUser(String userId, String nick, String faceUrl) {
-        return R.ok(imSigService.uploadIMUser(userId,nick,faceUrl));
+    public R<IMResponseVo> uploadIMUser(String nick, String faceUrl) {
+        long userId =  StpUtil.getLoginIdAsLong();
+        return R.ok(imSigService.uploadIMUser(Long.toString(userId),nick,faceUrl));
     }
 
 }

@@ -14,4 +14,6 @@ public interface IComplaintService {
     Complaint getComplaintById(int id);
 
     Page<Complaint> getAllComplaintList(int pageNum, int pageSize);
+
+    void deleteComplaint(Integer orderId);
 }
