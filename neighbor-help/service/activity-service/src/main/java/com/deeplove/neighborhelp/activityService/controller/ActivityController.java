@@ -78,14 +78,14 @@ public class ActivityController implements IActivityController {
 	}
 
 	@Override
-	public R<VillageLocationVo> getLocation(Long villageCode) {
+	public R<VillageLocationVo> getLocation(String villageCode) {
 		return activityService.getLocation(villageCode);
 	}
 
-	@Override
+/*	@Override
 	public R<String> getVillageCode(String latitude, String longitude) {
 		return activityService.getVillageCode(latitude, longitude);
-	}
+	}*/
 
 
 }

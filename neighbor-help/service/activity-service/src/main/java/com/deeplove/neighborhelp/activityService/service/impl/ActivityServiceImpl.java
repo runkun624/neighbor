@@ -29,6 +29,7 @@ import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperate
 import com.deeplove.neighborhelp.activityService.mapper.ActivityMapper;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityReportMapper;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
+import com.deeplove.neighborhelp.activityService.mapper.VillageMapper;
 import com.deeplove.neighborhelp.activityService.service.IActivityService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.neighborhelp.activityService.service.OssService;
@@ -91,6 +92,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	private final OssService ossService;
 	private final IUserClient userFeignService;
 	private final RemoteUserService remoteUserService;
+	private final VillageMapper villageMapper;
 
 	@Override
 	public ActivityDetailVo getActivityDetail(Long activityId) throws InterruptedException {
@@ -412,14 +414,16 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	}
 
 	@Override
-	public R<VillageLocationVo> getLocation(Long villageCode) {
-		return null;
+	public R<VillageLocationVo> getLocation(String villageCode) {
+		//根据villageCode查询village表得到villageCode和villageName
+		VillageLocationVo villageLocationVo = villageMapper.selectNameByCode(villageCode);
+		return R.ok(villageLocationVo);
 	}
 
-	@Override
+	/*@Override
 	public R<String> getVillageCode(String latitude, String longitude) {
 		return null;
-	}
+	}*/
 
 	private void calculateRatingRates(Long activityId, CommentVo commentVo) {
 		// 获取统计结果
