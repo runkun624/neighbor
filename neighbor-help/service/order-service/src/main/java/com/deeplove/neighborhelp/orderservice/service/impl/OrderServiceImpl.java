@@ -76,6 +76,7 @@ import static com.deeplove.community.common.core.response.ApiResponse.ORDER_ACCE
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_ACCEPT_GENDER_ERROR;
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_ACCEPT_TIME_ERROR;
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_DIRECT_OPERATE_ERROR;
+import static com.deeplove.community.common.core.response.ApiResponse.ORDER_DIRECT_WORKER_ERROR;
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_NOTFOUND;
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_OPERATE_ERROR;
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_OWNERROR;
@@ -125,8 +126,7 @@ public class OrderServiceImpl implements IOrderService {
         if (CollectionUtils.isEmpty(selectList)) {
             return new ArrayList<>();
         }
-        List<OrderDetail> result = getOrderListByIdList(selectList.stream().map(OrderSelect::getOrderId).toList());
-        return result;
+        return getOrderListByIdList(selectList.stream().map(OrderSelect::getOrderId).toList());
     }
 
     @Override
@@ -158,9 +158,12 @@ public class OrderServiceImpl implements IOrderService {
     @Override
     @Transactional
     public Long addDirectOrder(DirectOrderDto orderDto) {
-        if (orderDto == null || orderDto.getOrderDto() == null || CollectionUtils.isEmpty(orderDto.getWorkerIdList())) {
+        if (orderDto == null || orderDto.getOrderDto() == null) {
             log.error("Invalid orderDto {}", JSON.toJSONString(orderDto));
             throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
+        }
+        if (CollectionUtils.isEmpty(orderDto.getWorkerIdList())) {
+            throw new OrderOperateFailException(ORDER_DIRECT_WORKER_ERROR);
         }
         CommunityOrder order = createOrder(orderDto.getOrderDto());
         order.setBroadcast(false);
@@ -360,21 +363,16 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     private static long getUserId() {
-        return isDev() ? 222L : StpUtil.getLoginIdAsLong();
+        return StpUtil.getLoginIdAsLong();
     }
 
     private UserProfileVo getUserProfile() {
-        if (isDev()) {
-            UserProfileVo userProfileVo = new UserProfileVo();
-            userProfileVo.setUserId(getUserId());
-            return userProfileVo;
-        } else {
-            UserProfileVo  userProfileVo = userClient.getUserPublicProfile(StpUtil.getLoginIdAsLong()).getData();
-            if (userProfileVo == null) {
-                throw new OrderOperateFailException(USER_NOT_FOUND);
-            }
-            return userProfileVo;
+        UserProfileVo  userProfileVo = userClient.getUserPublicProfile(StpUtil.getLoginIdAsLong()).getData();
+        if (userProfileVo == null) {
+            throw new OrderOperateFailException(USER_NOT_FOUND);
         }
+        return userProfileVo;
+
     }
 
     private void sendCreditMsg(CommunityOrder order, long userId) {
