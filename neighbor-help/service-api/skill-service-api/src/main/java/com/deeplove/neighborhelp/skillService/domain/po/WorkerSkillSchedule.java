@@ -8,7 +8,6 @@ import java.time.LocalTime;
 import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.TableId;
 import java.io.Serializable;
-
 import com.baomidou.mybatisplus.annotation.Version;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
@@ -23,7 +22,8 @@ import lombok.experimental.Accessors;
  * <p>
  * 技能排班表
  * </p>
- *
+ * 若不再需要排班表，则删除其实体类、mapper、service，
+ * 并同步删除再删除标签接口中因外键关联所需删除worker_skill_schedule表记录的操作
  * @author 邹璞
  * @since 2025-04-02
  */
@@ -34,7 +34,6 @@ import lombok.experimental.Accessors;
 @Accessors(chain = true)
 @TableName("worker_skill_schedule")
 @ApiModel(value="WorkerSkillSchedule对象", description="技能排班表")
-//@TableUniqueConstraint(columnNames = {"skill_id", "day_of_work","work_start_time","work_end_time"})
 public class WorkerSkillSchedule implements Serializable {
 
     private static final long serialVersionUID = 1L;

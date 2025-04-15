@@ -13,7 +13,6 @@ import com.deeplove.neighborhelp.skillService.exceptionhandle.SkillOperateFailEx
 import com.deeplove.neighborhelp.skillService.mapper.SkillTagMapper;
 import com.deeplove.neighborhelp.skillService.service.ITagService;
 import com.ruoyi.common.core.domain.R;
-import com.zaxxer.hikari.HikariDataSource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -21,8 +20,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
-import javax.sql.DataSource;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +37,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implements ITagService {
 	private final RedisTemplate<String, Object> redisTemplate;
-	private final DataSource dataSource;
 	private final SkillTagMapper skillTagMapper;
 
 	@Override
@@ -85,11 +81,7 @@ public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implem
 		} catch (Exception e) {
 			// 事务自动回滚
 			throw new SkillOperateFailException(ApiResponse.CREATE_TAG_FAILED);
-		} /*finally {
-			((HikariDataSource) dataSource).evictConnection(
-					TransactionSynchronizationManager.getResource(dataSource)
-			);
-		}*/
+		}
 	}
 
 	@Override
@@ -125,20 +117,17 @@ public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implem
 		if (CollectionUtils.isEmpty(tagIds)) {
 			return Collections.emptyMap();
 		}
-		// 使用 LambdaQueryWrapper 构建查询条件
 		List<SkillTag> tags = skillTagMapper.selectList(
 				new LambdaQueryWrapper<SkillTag>()
-						.select(SkillTag::getId, SkillTag::getTagName) // 明确指定查询字段
-						.eq(SkillTag::getDeleted, 0)                  // WHERE deleted = 0
-						.in(SkillTag::getId, tagIds)                // WHERE id IN (tagIds)
+						.select(SkillTag::getId, SkillTag::getTagName)
+						.eq(SkillTag::getDeleted, 0)
+						.in(SkillTag::getId, tagIds)
 		);
-
 		return tags.stream()
 				.collect(Collectors.toMap(
 						SkillTag::getId,
 						SkillTag::getTagName,
-						(oldVal, newVal) -> oldVal // 重复键处理（按需选择策略）
+						(oldVal, newVal) -> oldVal
 				));
 	}
-
 }

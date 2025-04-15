@@ -4,9 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.deeplove.neighborhelp.skillService.domain.dto.CreateSkillTagDTO;
 import com.deeplove.neighborhelp.skillService.domain.dto.DeleteSkillTagDTO;
 import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
-import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillDetail;
 import com.ruoyi.common.core.domain.R;
-
 import java.util.List;
 import java.util.Map;
 

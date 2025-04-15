@@ -91,7 +91,9 @@ public enum ApiResponse {
 	CHANGE_SKILL_FAILED(HttpStatus.OK, "'0A0005", "修改技能失败"),
 	DELETE_SKILL_FAILED(HttpStatus.OK, "'0A0006", "删除技能失败"),
 	CREATE_TAG_FAILED(HttpStatus.OK, "'0A0007", "管理员新增标签失败"),
-	DELETE_TAG_FAILED(HttpStatus.OK, "'0A0008", "管理员删除标签失败");
+	DELETE_TAG_FAILED(HttpStatus.OK, "'0A0008", "管理员删除标签失败"),
+	SKILL_ALREADY_EXISTS(HttpStatus.OK, "'0A0009", "技能已经存在"),
+	INVALID_TAG(HttpStatus.OK, "'0A000A", "无效技能标签");
 	/**
 	 * Skill Service end
 	 */

@@ -1,7 +1,6 @@
 package com.deeplove.neighborhelp.skillService.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
 import com.deeplove.neighborhelp.skillService.domain.po.WorkerSkillSchedule;
 
 /**

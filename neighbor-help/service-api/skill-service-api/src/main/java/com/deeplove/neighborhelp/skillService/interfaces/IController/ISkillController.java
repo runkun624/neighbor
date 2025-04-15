@@ -2,9 +2,7 @@ package com.deeplove.neighborhelp.skillService.interfaces.IController;
 
 import com.deeplove.neighborhelp.skillService.domain.dto.CreateSkillTagDTO;
 import com.deeplove.neighborhelp.skillService.domain.dto.DeleteSkillTagDTO;
-import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
-import com.deeplove.neighborhelp.skillService.domain.dto.SkillUpdateDTO;
-import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
+import com.deeplove.neighborhelp.skillService.domain.dto.SkillDetailDTO;
 import com.deeplove.neighborhelp.skillService.domain.query.PageResult;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillDetailVo;
@@ -18,8 +16,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * @author 邹璞
@@ -61,7 +57,7 @@ public interface ISkillController {
 	 * @return
 	 */
 	@PutMapping("/skill/{id}")
-	R<Void> updateWorkerSkill(@PathVariable("id") Long skillId, @RequestBody SkillUpdateDTO request);
+	R<Void> updateWorkerSkill(@PathVariable("id") Long skillId, @RequestBody SkillDetailDTO request);
 
 	/**
 	 * 邻工新增技能
@@ -70,7 +66,7 @@ public interface ISkillController {
 	 * @return
 	 */
 	@PostMapping("/skill")
-	R<Void> createWorkerSkill(@RequestBody SkillCreateDTO request);
+	R<Void> createWorkerSkill(@RequestBody SkillDetailDTO request);
 
 	/**
 	 * 邻工删除技能
@@ -105,5 +101,4 @@ public interface ISkillController {
 	 */
 	@PostMapping("/skill/detail")
 	R<WorkerSkillDetailVo> getWorkerSkillDetailBySkillId(@RequestParam("skillId") Long skillId);
-
 }

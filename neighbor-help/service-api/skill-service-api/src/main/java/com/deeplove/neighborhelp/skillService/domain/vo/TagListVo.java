@@ -2,7 +2,6 @@ package com.deeplove.neighborhelp.skillService.domain.vo;
 
 import lombok.Data;
 import lombok.experimental.Accessors;
-
 import java.util.List;
 
 /**

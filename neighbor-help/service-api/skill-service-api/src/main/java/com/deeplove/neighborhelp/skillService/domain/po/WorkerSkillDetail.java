@@ -7,11 +7,11 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.TableId;
 import java.io.Serializable;
-
 import com.baomidou.mybatisplus.annotation.Version;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -32,6 +32,7 @@ import lombok.experimental.Accessors;
 @Accessors(chain = true)
 @TableName("worker_skill_detail")
 @ApiModel(value="WorkerSkillDetail对象", description="技能详情表")
+@Builder
 public class WorkerSkillDetail implements Serializable {
 
     private static final long serialVersionUID = 1L;
