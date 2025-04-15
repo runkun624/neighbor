@@ -18,6 +18,8 @@ import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.utils.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.connection.RedisStringCommands;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -53,7 +55,7 @@ public class WorkerSkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper,
 	private final WorkerSkillDetailMapper workerSkillDetailMapper;
 	private final SkillTagMapper skillTagMapper;
 	private final ITagService tagService;
-	private final RedisTemplate<String, String> stringStringRedisTemplate;
+	private  final RedisTemplate<String, String> stringStringRedisTemplate;
 
 	@Override
 	public R<List<TagVo>> getSkillsByUserId(Long userId) {

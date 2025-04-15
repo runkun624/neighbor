@@ -36,7 +36,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @RequiredArgsConstructor
 public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implements ITagService {
-	private final RedisTemplate<String, Object> redisTemplate;
+	private final RedisTemplate<String, Object> jsonRedisTemplate;
 	private final SkillTagMapper skillTagMapper;
 
 	@Override
@@ -68,9 +68,9 @@ public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implem
 							@Override
 							public void afterCommit() {
 								// Redis操作移到这里
-								redisTemplate.opsForSet().add(RedisKeyEnum.TAG_LIST_KEY.getValue(), tagIds.toArray());
+								jsonRedisTemplate.opsForSet().add(RedisKeyEnum.TAG_LIST_KEY.getValue(), tagIds.toArray());
 								// 批量设置tag_name缓存
-								tagList.forEach(tag -> redisTemplate.opsForValue().set(
+								tagList.forEach(tag -> jsonRedisTemplate.opsForValue().set(
 										RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + tag.getId(),
 										tag.getTagName()
 								));
@@ -99,12 +99,12 @@ public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implem
 			this.update(updateWrapper);
 			// 2. 更新Redis（需保证原子性）
 			// 从集合中移除tagIds
-			redisTemplate.opsForSet().remove(RedisKeyEnum.TAG_LIST_KEY.getValue(), tagIds.toArray());
+			jsonRedisTemplate.opsForSet().remove(RedisKeyEnum.TAG_LIST_KEY.getValue(), tagIds.toArray());
 			// 批量删除tag_name缓存
 			List<String> keysToDelete = tagIds.stream()
 					.map(id -> RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + id)
 					.collect(Collectors.toList());
-			redisTemplate.delete(keysToDelete);
+			jsonRedisTemplate.delete(keysToDelete);
 			return R.ok(null);
 		} catch (Exception e) {
 			log.error("删除技能标签失败: {}", e.getMessage(), e);

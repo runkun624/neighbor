@@ -3,6 +3,7 @@ package com.deeplove.neighborhelp.skillService.interfaces.IController;
 import com.deeplove.neighborhelp.skillService.domain.dto.CreateSkillTagDTO;
 import com.deeplove.neighborhelp.skillService.domain.dto.DeleteSkillTagDTO;
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillDetailDTO;
+import com.deeplove.neighborhelp.skillService.domain.dto.SkillIdDTO;
 import com.deeplove.neighborhelp.skillService.domain.query.PageResult;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillDetailVo;
@@ -96,9 +97,9 @@ public interface ISkillController {
 
 	/**
 	 * 根据技能id获取技能详情
-	 * @param skillId
+	 * @param  skillIdDto
 	 * @return
 	 */
 	@PostMapping("/skill/detail")
-	R<WorkerSkillDetailVo> getWorkerSkillDetailBySkillId(@RequestParam("skillId") Long skillId);
+	R<WorkerSkillDetailVo> getWorkerSkillDetailBySkillId(@RequestBody SkillIdDTO skillIdDto);
 }

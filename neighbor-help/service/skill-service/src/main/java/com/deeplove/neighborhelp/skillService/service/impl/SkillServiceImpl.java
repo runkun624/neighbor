@@ -46,7 +46,7 @@ import java.util.concurrent.TimeUnit;
 public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, WorkerSkillDetail> implements ISkillService {
 	private final WorkerSkillDetailMapper skillDetailMapper;
 	private final WorkerSkillScheduleMapper skillScheduleMapper;
-	private final RedisTemplate<String, Object> redisTemplate;
+	private final RedisTemplate<String, Object> jsonRedisTemplate;
 	private final SkillTagMapper skillTagMapper;
 	private final WorkerSkillDetailMapper workerSkillDetailMapper;
 
@@ -111,7 +111,7 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 			// 4. 检查并验证标签信息
 			if (request.getTagId() != null) {
 				SkillTag skillTag = skillTagMapper.selectById(request.getTagId());
-				if (skillTag == null) {
+				if (skillTag == null|| skillTag.getDeleted() == 1) {
 					return R.fail("标签不存在");
 				}
 				if (request.getTagName() == null || !request.getTagName().equals(skillTag.getTagName())) {
@@ -215,18 +215,18 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 	@Override
 	public PageResult<TagVo> getSkillTags() {
 		// 1. 检查tag_list:ids是否存在
-		Set<Object> tagIds = redisTemplate.opsForSet().members(RedisKeyEnum.TAG_LIST_KEY.getValue());
+		Set<Object> tagIds = jsonRedisTemplate.opsForSet().members(RedisKeyEnum.TAG_LIST_KEY.getValue());
 		List<TagVo> tagList = new ArrayList<>();
 		boolean cacheValid = true;
 		if (!CollectionUtils.isEmpty(tagIds)) {
 			// 2. 检查所有tag详情缓存是否完整
 			for (Object id : tagIds) {
 				String detailKey = RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + id;
-				if (!Boolean.TRUE.equals(redisTemplate.hasKey(detailKey))) {
+				if (!Boolean.TRUE.equals(jsonRedisTemplate.hasKey(detailKey))) {
 					cacheValid = false;
 					break;
 				}
-				String tagName = (String) redisTemplate.opsForValue().get(detailKey);
+				String tagName = (String) jsonRedisTemplate.opsForValue().get(detailKey);
 				tagList.add(new TagVo(Long.parseLong(id.toString()), tagName));
 			}
 		} else {
@@ -284,7 +284,7 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 	private void updateRedisCache(List<SkillTag> dbTags, List<TagVo> tagList) {
 		try {
 			// 删除旧缓存（可选）
-			redisTemplate.delete(RedisKeyEnum.TAG_LIST_KEY.getValue());
+			jsonRedisTemplate.delete(RedisKeyEnum.TAG_LIST_KEY.getValue());
 			// 准备缓存数据
 			Map<String, Object> tagDetailMap = new HashMap<>();
 			Set<Object> newTagIds = new HashSet<>();
@@ -295,12 +295,12 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 				tagList.add(new TagVo(tag.getId(), tag.getTagName()));
 			}
 			// 批量写入缓存
-			redisTemplate.opsForSet().add(RedisKeyEnum.TAG_LIST_KEY.getValue(), newTagIds.toArray());
-			redisTemplate.opsForValue().multiSet(tagDetailMap);
+			jsonRedisTemplate.opsForSet().add(RedisKeyEnum.TAG_LIST_KEY.getValue(), newTagIds.toArray());
+			jsonRedisTemplate.opsForValue().multiSet(tagDetailMap);
 			// 设置过期时间（根据业务需求）
-			redisTemplate.expire(RedisKeyEnum.TAG_LIST_KEY.getValue(), 1, TimeUnit.HOURS);
+			jsonRedisTemplate.expire(RedisKeyEnum.TAG_LIST_KEY.getValue(), 1, TimeUnit.HOURS);
 			tagDetailMap.keySet().forEach(k ->
-					redisTemplate.expire(k, 1, TimeUnit.HOURS)
+					jsonRedisTemplate.expire(k, 1, TimeUnit.HOURS)
 			);
 		} catch (Exception e) {
 			log.error("更新Redis缓存失败: {}", e.getMessage(), e);

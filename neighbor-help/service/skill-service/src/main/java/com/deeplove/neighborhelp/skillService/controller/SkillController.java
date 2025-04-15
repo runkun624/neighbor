@@ -3,6 +3,7 @@ package com.deeplove.neighborhelp.skillService.controller;
 import com.deeplove.neighborhelp.skillService.domain.dto.CreateSkillTagDTO;
 import com.deeplove.neighborhelp.skillService.domain.dto.DeleteSkillTagDTO;
 import com.deeplove.neighborhelp.skillService.domain.dto.SkillDetailDTO;
+import com.deeplove.neighborhelp.skillService.domain.dto.SkillIdDTO;
 import com.deeplove.neighborhelp.skillService.domain.query.PageResult;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillDetailVo;
@@ -57,7 +58,8 @@ public class SkillController implements ISkillController {
 	}
 
 	@Override
-	public R<WorkerSkillDetailVo> getWorkerSkillDetailBySkillId(Long skillId) {
+	public R<WorkerSkillDetailVo> getWorkerSkillDetailBySkillId(SkillIdDTO skillIdDto) {
+		Long skillId = skillIdDto.getSkillId();
 		return skillService.getWorkerSkillDetailBySkillId(skillId);
 	}
 }
