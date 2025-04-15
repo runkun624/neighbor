@@ -4,10 +4,11 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.community.common.core.response.ApiResponse;
-import com.deeplove.neighborhelp.activityService.enums.SuggestionResultEnum;
+import com.deeplove.neighborhelp.activityService.enums.ActivityStatusEnum;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
-import com.deeplove.neighborhelp.activityService.enums.UserRegistration;
+import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
 import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
+import com.deeplove.neighborhelp.activityService.mapper.ActivityMapper;
 import com.deeplove.neighborhelp.activityService.service.IActivityUserService;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
@@ -19,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @author 邹璞
@@ -31,21 +33,30 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, ActivityUser> implements IActivityUserService {
 	private final RemoteUserService remoteUserService;
+	private final ActivityMapper activityMapper;
 	@Override
 	public R<Boolean> signUpActivity(Long activityId) {
 		ActivityUser activityUser = new ActivityUser();
 		long userId = StpUtil.getLoginIdAsLong();
+		// 获取用户身份
+		LoginUser loginUser = remoteUserService.infoByUserId(userId).getData();
+		List<String> roles =  loginUser.getRoles().stream().toList();
+		String userRole = ConvertUtils.getCurrentUserRole(roles);
+		if(Objects.equals(userRole, UserRoleEnum.VILLAGE.getValue())){
+			return R.fail("社区用户不能报名活动");
+		}
+		//查询活动的状态是否是published
+		String status=activityMapper.selectById(activityId).getStatus();
+		if (!status.equals(ActivityStatusEnum.PUBLISHED.getValue())) {
+			return R.fail("非报名中活动不能进行报名操作");
+		}
 		// 1. 校验是否已报名
 		Long count = baseMapper.selectCount(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
 				.eq(ActivityUser::getUserId, userId));
 		if (count > 0) {
-			throw new ActivityOperateFailException(ApiResponse.REGISTER_ACTIVITY_FAILED);
+			throw new ActivityOperateFailException(ApiResponse.DUPLICATE_REGISTERATION);
 		}
-		// 获取用户身份
-		LoginUser loginUser = remoteUserService.infoByUserId(userId).getData();
-		List<String> roles =  loginUser.getRoles().stream().toList();
-		String userRole = ConvertUtils.getCurrentUserRole(roles);
 		activityUser.setRoleName(userRole);
 		// 3. 创建报名记录
 		activityUser.setActivityId(activityId);
@@ -84,7 +95,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 	}
 
 	@Override
-	public R<UserRegistration> signInByQRCode(Long activityId) {
+	public R<Void> signInByQRCode(Long activityId) {
 		long userId = StpUtil.getLoginIdAsLong();
 		// 1. 查询用户活动记录
 		ActivityUser record = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
@@ -107,11 +118,11 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 		if (!success) {
 			throw new ActivityOperateFailException(ApiResponse.CKECK_FAILED);
 		}
-		return R.ok(UserRegistration.CHECK_SUCCESS);
+		return R.ok();
 	}
 
 	@Override
-	public boolean commentActivity(Long activityId, String comment) {
+	public R<Void> commentActivity(Long activityId, String comment) {
 		long userId = StpUtil.getLoginIdAsLong();
 		// 1. 查询用户活动记录
 		ActivityUser record = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
@@ -119,30 +130,36 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 				.eq(ActivityUser::getUserId, userId));
 		// 2. 校验记录是否存在
 		if (record == null) {
-			return false;
+			throw new ActivityOperateFailException(ApiResponse.NO_REGISTERATION);
 		}
-		// 4. 更新评价内容
-		return update(Wrappers.<ActivityUser>lambdaUpdate()
+		boolean success = update(Wrappers.<ActivityUser>lambdaUpdate()
 				.eq(ActivityUser::getId, record.getId())
 				.set(ActivityUser::getComment, comment)
 				.set(ActivityUser::getUpdateTime, LocalDateTime.now()));
+		if (!success) {
+			throw new ActivityOperateFailException(ApiResponse.COMMENT_FAILED);
+		}
+		return R.ok();
 	}
 
 	@Override
-	public SuggestionResultEnum submitSuggestion(Long activityId, String suggestion) {
+	public R<Void> submitSuggestion(Long activityId, String suggestion) {
 		long userId = StpUtil.getLoginIdAsLong();
 		//1查询是否已提交过建议
 		ActivityUser activityUser = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
 				.eq(ActivityUser::getUserId, userId));
 		if (activityUser != null && activityUser.getSuggestion() != null) {
-			return SuggestionResultEnum.DUPLICATE_SUGGESTION;
+			throw new ActivityOperateFailException(ApiResponse.DUPLICATE_SUGGESTION);
 		}
 		boolean success = update(Wrappers.<ActivityUser>lambdaUpdate()
 				.set(ActivityUser::getSuggestion, suggestion)
 				.set(ActivityUser::getUpdateTime, LocalDateTime.now())
 				.eq(ActivityUser::getActivityId, activityId)
 				.eq(ActivityUser::getUserId, userId));
-		return success ? SuggestionResultEnum.SUGGEST_SUCCESS : SuggestionResultEnum.SUGGEST_FAILED;
+		if (!success) {
+			throw new ActivityOperateFailException(ApiResponse.SUGGEST_FAILED);
+		}
+		return R.ok();
 	}
 }

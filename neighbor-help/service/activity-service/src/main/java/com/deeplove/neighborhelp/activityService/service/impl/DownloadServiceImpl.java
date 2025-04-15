@@ -32,6 +32,9 @@ import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserCli
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.ruoyi.common.core.domain.R;
+import com.ruoyi.system.api.RemoteUserService;
+import com.ruoyi.system.api.domain.SysUser;
+import com.ruoyi.system.api.model.LoginUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Row;
@@ -71,6 +74,7 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 	private final ExportStrategyFactory exportStrategyFactory;
 	private final ActivityMapper activityMapper;
 	private final IFileClient fileFeignService;
+	private final RemoteUserService remoteUserService;
 	private final IUserClient userFeignService;
 
 
@@ -118,12 +122,12 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 		//2.得到登录用户的id
 		long userId = StpUtil.getLoginIdAsLong();
 		//3.调用用户模块，得到用户信息
-		R<User> userResult = userFeignService.getUserSelfProfile();
+		R<LoginUser> userResult = remoteUserService.infoByUserId(userId);
 		if (!Objects.equals(userResult.getCode(), "200")) {
-			log.error("调用用户模块失败");
-			throw new ActivityOperateFailException(ApiResponse.USER_SERVICE_UNAVAILABLE);
+			log.error("下载签到二维码时，调用用户模块失败");
+			throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
 		}
-		User user = userResult.getData();
+		SysUser user = userResult.getData().getSysUser();
 		String phone = user.getPhonenumber();
 		//根据文件名调用文件模块的接口，得到url
 		R<String> url = fileFeignService.getPhotoUrl(qrCode, phone);
@@ -131,7 +135,7 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 			//4.调用文件模块，得到url
 			return R.ok(url.getData());
 		}
-		return R.fail();
+		return R.fail("下载签到二维码失败");
 	}
 
 	private void generateSheetContent(Sheet sheet, ExportStrategy strategy, List<BaseExportVo> dataList) {
@@ -264,7 +268,8 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 			if (result != null && Objects.equals(result.getCode(), "200") && !CollectionUtils.isEmpty(result.getData())) {
 				userInfos = result.getData();
 			} else {
-				log.warn("调用用户模块接口失败,  code={}", result != null ? result.getCode() : "N/A");
+				log.error("下载清单时，调用用户模块接口失败,  code={}", result != null ? result.getCode() : "N/A");
+				throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
 			}
 			final List<UserInfoByIdVo> finalUserList = new ArrayList<>(userInfos);
 			// 2. 构建映射关系（自动处理顺序问题）
@@ -285,12 +290,12 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 			});
 			// 4. 数据一致性检查
 			if (resultMap.size() != userIds.size()) {
-				log.warn("用户数据不完整 请求数:{} 响应数:{}",
+				log.info("用户数据不完整 请求数:{} 响应数:{}",
 						userIds.size(), receivedIds.size());
 			}
 			return resultMap;
 		} catch (Exception e) {
-			log.warn("获取用户实名信息失败，返回空映射");
+			log.info("获取用户实名信息失败，返回空映射");
 			return Collections.emptyMap();
 		}
 	}
@@ -302,15 +307,15 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 	 * @return
 	 */
 	private String convertUserStatus(String userStatus) {
-		if (userStatus == null) return "未知状态";
+		if (userStatus == null) return UserPartStatus.UN_KNOWN.getDescription();
 		// 假设 user_status 的可能值为 "registered"（已报名）和 "checked_in"（已签到）
 		// 根据传入的参数动态匹配（或直接定义常量）
 		if (UserPartStatus.REGISTERED.getValue().equals(userStatus)) {
-			return "已报名";
+			return UserPartStatus.REGISTERED.getDescription();
 		} else if (UserPartStatus.CHECKED_IN.getValue().equals(userStatus)) {
-			return "已签到";
+			return UserPartStatus.CHECKED_IN.getDescription();
 		} else {
-			return "未知状态";
+			return UserPartStatus.UN_KNOWN.getDescription();
 		}
 	}
 

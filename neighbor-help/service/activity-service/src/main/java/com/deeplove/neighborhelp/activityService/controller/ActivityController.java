@@ -6,7 +6,6 @@ import com.deeplove.neighborhelp.activityService.domain.dto.ReportDto;
 import com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief;
 import com.deeplove.neighborhelp.activityService.domain.query.PageResult;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
-//import com.deeplove.neighborhelp.activityService.domain.vo.ActivityListVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
@@ -64,20 +63,12 @@ public class ActivityController implements IActivityController {
 	@Override
 	public R<String> startActivity(Long activityId) {
 
-		String newStatus = activityService.startActivity(activityId);
-		if (newStatus != null) {
-			return R.ok(newStatus);
-		}
-		return R.fail(ApiResponse.STARTED_ACTIVITY_FAILED.getCode(), ApiResponse.STARTED_ACTIVITY_FAILED.getMsg());
+		return  activityService.startActivity(activityId);
 	}
 
 	@Override
 	public R<String> endActivity(Long activityId) {
-		String newStatus = activityService.endActivity(activityId);
-		if (newStatus != null) {
-			return R.ok(newStatus);
-		}
-		return R.fail(ApiResponse.STARTED_ACTIVITY_FAILED.getCode(), ApiResponse.STARTED_ACTIVITY_FAILED.getMsg());
+		return activityService.endActivity(activityId);
 	}
 
 	@Override

@@ -44,7 +44,7 @@ public interface IActivityUserController {
 	 * @return
 	 */
 	@PutMapping("/register")
-	R<String> signInByQRCode(@RequestParam("activityId") Long activityId);
+	R<Void> signInByQRCode(@RequestParam("activityId") Long activityId);
 
 	/**
 	 * 用户点评活动

@@ -35,7 +35,6 @@ import com.deeplove.neighborhelp.activityService.service.OssService;
 import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
 import com.deeplove.neighborhelp.fileService.infrastructure.feignClient.IFileClient;
 import com.deeplove.neighborhelp.fileService.utils.FileUploadHelper;
-import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.google.zxing.BarcodeFormat;
@@ -47,6 +46,7 @@ import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.bean.BeanUtils;
 import com.ruoyi.system.api.RemoteUserService;
+import com.ruoyi.system.api.domain.SysUser;
 import com.ruoyi.system.api.model.LoginUser;
 import jakarta.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
@@ -92,10 +92,10 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	private final IUserClient userFeignService;
 	private final RemoteUserService remoteUserService;
 
-
 	@Override
 	public ActivityDetailVo getActivityDetail(Long activityId) throws InterruptedException {
 		ActivityDetailVo activityDetailVo = new ActivityDetailVo();
+		//获取登录用户的角色信息
 		long userId = StpUtil.getLoginIdAsLong();
 		LoginUser loginUser = remoteUserService.infoByUserId(userId).getData();
 		List<String> roles =  loginUser.getRoles().stream().toList();
@@ -105,6 +105,22 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		Activity activity = baseMapper.selectById(activityId);
 		//将activity 赋值给activityDetailVo（无已报名字段）
 		BeanUtils.copyProperties(activity, activityDetailVo);
+		//R<User> userResult = userFeignService.getUserSelfProfile();
+		//获取活动发布者的id，并根据id获取活动发布者的手机号，并根据图片名得到图片url地址
+		long createUserId = activity.getCreatedUserid();
+		R<LoginUser> userResult = remoteUserService.infoByUserId(createUserId);
+		if (userResult == null || !Objects.equals(userResult.getCode(), "200") || userResult.getData() == null) {
+			log.error("查看活动详情时，调用ruoyi用户模块失败");
+			throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
+		}
+		SysUser user = userResult.getData().getSysUser();
+		String phone = user.getPhonenumber();
+		if (StringUtils.isBlank(phone)) {
+			log.error("查看活动详情时，调用ruoyi用户模块取的数据中手机号为空");
+			throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
+		}
+		//根据图片名，调用文件服务查询图片url
+		activityDetailVo.setPicture(fileFeignService.getPhotoUrl(activity.getPicture(),phone).getData());
 		//处理时间复制问题
 		activityDetailVo.setStartTime(activity.getStartTime().toString());
 		//不处于已结束状态的活动其endtime字段为null，转换为空字符串
@@ -137,6 +153,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		Activity activity = baseMapper.selectById(activityId);
 		//将activity 赋值给activityReportVo（无已报名字段）
 		BeanUtils.copyProperties(activity, activityReportVo);
+		//TODO 这里需要文件模块提供根据photonames批量查询文件名对应的url
 		//处理活动id和activityId字段名不同问题
 		activityReportVo.setActivityId(activity.getId());
 		//处理时间复制问题
@@ -195,16 +212,16 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		}
 		String phone = null;
 		try {
-			R<User> userResult = userFeignService.getUserSelfProfile();
+			R<LoginUser> userResult = remoteUserService.infoByUserId(userId);
 			if (userResult == null || !Objects.equals(userResult.getCode(), "200") || userResult.getData() == null) {
-				log.error("调用用户模块失败");
-				throw new ActivityOperateFailException(ApiResponse.USER_SERVICE_UNAVAILABLE);
+				log.error("发布活动时，调用ruoyi用户模块失败");
+				throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
 			}
-			User user = userResult.getData();
+			SysUser user = userResult.getData().getSysUser();
 			phone = user.getPhonenumber();
 			if (StringUtils.isBlank(phone)) {
-				log.error("手机号为空");
-				throw new ActivityOperateFailException(ApiResponse.USER_SERVICE_UNAVAILABLE);
+				log.error("发布活动时，调用ruoyi用户模块取得数据中手机号为空");
+				throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
 			}
 			String qrContent = String.valueOf(activity.getId());
 			byte[] qrCodeBytes = generateQrCode(qrContent);
@@ -217,8 +234,8 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 			);
 			R<String> uploadResult = fileFeignService.uploadFile(qrCodeFile, phone);
 			if (uploadResult == null || !Objects.equals(uploadResult.getCode(), "200") || userResult.getData() == null) {
-				log.error("文件名为空");
-				throw new ActivityOperateFailException(ApiResponse.File_SERVICE_UNAVAILABLE);
+				log.error("发布活动时，调用文件服务返回数据中文件名为空");
+				throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
 			}
 			String fileName = uploadResult.getData();
 			activity.setQrcode(fileName);
@@ -280,17 +297,19 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 			}
 		} catch (Exception e) {
 			log.error("简报发布失败", e);
+			throw new ActivityOperateFailException(ApiResponse.PUBLISH_REPORT_FAILED);
 		}
-		R<User> userResult = userFeignService.getUserSelfProfile();
+		long userId = StpUtil.getLoginIdAsLong();
+		R<LoginUser> userResult = remoteUserService.infoByUserId(userId);
 		if (userResult == null || !Objects.equals(userResult.getCode(), "200") || userResult.getData() == null) {
-			log.error("调用用户模块失败");
-			throw new ActivityOperateFailException(ApiResponse.USER_SERVICE_UNAVAILABLE);
+			log.error("发布简报时，调用ruoyi用户模块失败");
+			throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
 		}
-		User user = userResult.getData();
+		SysUser user = userResult.getData().getSysUser();
 		String phone = user.getPhonenumber();
 		if (StringUtils.isBlank(phone)) {
-			log.error("手机号为空");
-			throw new ActivityOperateFailException(ApiResponse.USER_SERVICE_UNAVAILABLE);
+			log.error("发布简报时，调用ruoyi用户模块取得数据中手机号为空");
+			throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
 		}
 		//失败时清理OSS数据（同步删除）
 		if (attachments != null) {
@@ -315,44 +334,57 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	}
 
 	@Override
-	public String startActivity(Long activityId) {
+	public R<String> startActivity(Long activityId) {
 		Activity activity = baseMapper.selectById(activityId);
 		if (activity == null) {
-			return null;
+			return R.fail(ApiResponse.ACTIVITY_NOT_EXIST.getCode(), ApiResponse.ACTIVITY_NOT_EXIST.getMsg());
 		}
-		// 状态校验
+		//检查登录用户有无权限修改活动状态
+		long createUserId = activity.getCreatedUserid();
+		if (createUserId != StpUtil.getLoginIdAsLong()) {
+			return R.fail("您不是该活动的发布者");
+		}
 		if (!ActivityStatusEnum.PUBLISHED.getValue().equals(activity.getStatus())) {
-			return null;
+			return R.fail(ApiResponse.ACTIVITY_STATUS_INCORRECT.getCode(), ApiResponse.ACTIVITY_STATUS_INCORRECT.getMsg());
 		}
 		// 更新状态
 		activity.setStatus(ActivityStatusEnum.STARTED.getValue());
 		if (baseMapper.updateById(activity) > 0) {
-			return activity.getStatus();
+			return R.ok(activity.getStatus());
 		}
-		return null;
+		return R.fail(ApiResponse.STARTED_ACTIVITY_FAILED.getCode(), ApiResponse.STARTED_ACTIVITY_FAILED.getMsg());
 	}
 
 	@Override
-	public String endActivity(Long activityId) {
+	public R<String> endActivity(Long activityId) {
 		Activity activity = baseMapper.selectById(activityId);
 		if (activity == null) {
-			return null;
+			return R.fail(ApiResponse.ACTIVITY_NOT_EXIST.getCode(), ApiResponse.ACTIVITY_NOT_EXIST.getMsg());
+		}
+		//检查登录用户有无权限修改活动状态
+		long createUserId = activity.getCreatedUserid();
+		if (createUserId != StpUtil.getLoginIdAsLong()) {
+			return R.fail("您不是该活动的发布者");
 		}
 		// 状态校验
 		if (!ActivityStatusEnum.STARTED.getValue().equals(activity.getStatus())) {
-			return null;
+			return R.fail(ApiResponse.ACTIVITY_STATUS_INCORRECT.getCode(), ApiResponse.ACTIVITY_STATUS_INCORRECT.getMsg());
 		}
 		// 更新状态
 		activity.setStatus(ActivityStatusEnum.ENDED.getValue());
+		activity.setEndTime(LocalDateTime.now());
 		if (baseMapper.updateById(activity) > 0) {
-			return activity.getStatus();
+			return R.ok(activity.getStatus());
 		}
-		return null;
+		return R.fail(ApiResponse.STARTED_ACTIVITY_FAILED.getCode(), ApiResponse.STARTED_ACTIVITY_FAILED.getMsg());
 	}
 
 	@Override
 	public PageResult<ActivityBrief> getActivityList(String tab, String status, String villageCode,
 	                                                 Integer page, Integer pageSize) throws Exception {
+		if (tab == null ) {
+			tab="a";
+		}
 		long userId = StpUtil.getLoginIdAsLong();
 		LoginUser loginUser = remoteUserService.infoByUserId(userId).getData();
 		List<String> roles =  loginUser.getRoles().stream().toList();
@@ -429,10 +461,12 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 			if (result != null && Objects.equals(result.getCode(), "200") && !CollectionUtils.isEmpty(result.getData())) {
 				userInfos = result.getData();
 			} else {
-				log.warn("调用用户模块接口失败, activityId={}, code={}", activityId, result != null ? result.getCode() : "N/A");
+				log.error("调用用户模块接口失败, activityId={}, code={}", activityId, result != null ? result.getCode() : "N/A");
+				throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
 			}
 		} catch (Exception e) {
-			log.error("调用用户模块接口异常, activityId={}", activityId, e);
+			log.error("调用用户模块接口抛出异常, activityId={}", activityId, e);
+			throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
 		}
 		// 4. 构建用户信息缓存Map（ID -> 用户信息）
 		Map<Long, UserInfoByIdVo> userInfoMap = userInfos.stream()
@@ -447,6 +481,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 					// 获取用户名和头像，若用户信息不存在则设为默认值
 					UserInfoByIdVo userInfo = userInfoMap.get(activityUser.getUserId());
 					item.setUserName(userInfo != null ? userInfo.getUserName() : "未知用户");
+					//TODO 这里需要文件模块提供根据photonames批量查询文件名对应的url
 					item.setAvatar(userInfo != null ? userInfo.getAvatar() : "");
 					return item;
 				})

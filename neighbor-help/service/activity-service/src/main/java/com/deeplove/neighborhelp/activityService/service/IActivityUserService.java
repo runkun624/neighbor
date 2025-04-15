@@ -2,8 +2,6 @@ package com.deeplove.neighborhelp.activityService.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
-import com.deeplove.neighborhelp.activityService.enums.SuggestionResultEnum;
-import com.deeplove.neighborhelp.activityService.enums.UserRegistration;
 import com.ruoyi.common.core.domain.R;
 
 /**
@@ -34,7 +32,7 @@ public interface IActivityUserService extends IService<ActivityUser> {
 	 * @param activityId
 	 * @return
 	 */
-	R<UserRegistration> signInByQRCode(Long activityId);
+	R<Void> signInByQRCode(Long activityId);
 
 	/**
 	 * 用户评论活动
@@ -42,7 +40,7 @@ public interface IActivityUserService extends IService<ActivityUser> {
 	 * @param comment
 	 * @return
 	 */
-	boolean commentActivity(Long activityId, String comment);
+	R<Void> commentActivity(Long activityId, String comment);
 
 
 	/**
@@ -52,5 +50,5 @@ public interface IActivityUserService extends IService<ActivityUser> {
 	 * @param suggestion
 	 * @return
 	 */
-	SuggestionResultEnum submitSuggestion(Long activityId, String suggestion);
+	R<Void> submitSuggestion(Long activityId, String suggestion);
 }

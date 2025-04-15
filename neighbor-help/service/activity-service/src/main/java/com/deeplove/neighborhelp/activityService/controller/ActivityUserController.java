@@ -3,9 +3,8 @@ package com.deeplove.neighborhelp.activityService.controller;
 
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.activityService.domain.vo.UserActivityVo;
-import com.deeplove.neighborhelp.activityService.enums.SuggestionResultEnum;
-import com.deeplove.neighborhelp.activityService.enums.UserRegistration;
 import com.deeplove.neighborhelp.activityService.interfaces.IController.IActivityUserController;
+import com.deeplove.neighborhelp.activityService.mapper.ActivityMapper;
 import com.ruoyi.common.core.domain.R;
 import com.deeplove.neighborhelp.activityService.service.IActivityUserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class ActivityUserController implements IActivityUserController {
 	@Autowired
 	private IActivityUserService activityUserService;
+	@Autowired
+	private ActivityMapper activityMapper;
 
 	@Override
 	public R<UserActivityVo> signUpActivity(Long activityId) {
@@ -49,31 +50,19 @@ public class ActivityUserController implements IActivityUserController {
 	}
 
 	@Override
-	public R<String> signInByQRCode(Long activityId) {
+	public R<Void> signInByQRCode(Long activityId) {
 //接收service返回的是否成功以及错误类型
-		UserRegistration result = activityUserService.signInByQRCode(activityId).getData();
-		return switch (result) {
-			case NO_REGISTRATION -> R.fail(ApiResponse.NO_REGISTERATION.getCode(), ApiResponse.NO_REGISTERATION.getMsg());
-			case DUPLICATE_CHECK -> R.fail(ApiResponse.DUPLICATE_CKECK.getCode(), ApiResponse.DUPLICATE_CKECK.getMsg());
-			case CHECK_FAILED -> R.fail(ApiResponse.CKECK_FAILED.getCode(), ApiResponse.CKECK_FAILED.getMsg());
-			case CHECK_SUCCESS -> R.ok();
-		};
+		return  activityUserService.signInByQRCode(activityId);
+
 	}
 	@Override
 	public R<Void> commentActivity(Long activityId, String comment) {
 
-		boolean success = activityUserService.commentActivity(activityId, comment);
-		return success ? R.ok() : R.fail(ApiResponse.COMMENT_FAILED.getCode(), ApiResponse.COMMENT_FAILED.getMsg());
-
+		return activityUserService.commentActivity(activityId, comment);
 	}
 	@Override
 	public R<Void> submitSuggestion(Long activityId, String suggestion) {
         //接收service返回的是否成功以及错误类型
-		SuggestionResultEnum result = activityUserService.submitSuggestion(activityId, suggestion);
-		return switch (result) {
-			case SUGGEST_SUCCESS -> R.ok();
-			case DUPLICATE_SUGGESTION -> R.fail(ApiResponse.DUPLICATE_SUGGESTION.getCode(), ApiResponse.DUPLICATE_SUGGESTION.getMsg());
-			case SUGGEST_FAILED -> R.fail(ApiResponse.SUGGEST_FAILED.getCode(), ApiResponse.SUGGEST_FAILED.getMsg());
-		};
+		return activityUserService.submitSuggestion(activityId, suggestion);
 	}
 }

@@ -66,14 +66,14 @@ public interface IActivityService extends IService<Activity> {
      * @param activityId
      * @return
      */
-	String startActivity(Long activityId);
+	R<String> startActivity(Long activityId);
 
     /**
      * 结束活动
      * @param activityId
      * @return
      */
-    String endActivity(Long activityId);
+    R<String> endActivity(Long activityId);
 
     /**
      * 获取活动列表

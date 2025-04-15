@@ -11,12 +11,15 @@ import lombok.Getter;
  */
 @Getter
 public enum UserPartStatus {
-	REGISTERED("registered"),
-	CHECKED_IN("checked_in");
+	REGISTERED("registered", "已报名"),
+	CHECKED_IN("checked_in","已参与"),
+	UN_KNOWN("unknown","未知状态");
 
 	private final String value;
+	private final String description;
 
-	UserPartStatus(String value) {
+	UserPartStatus(String value, String description) {
 		this.value = value;
+		this.description = description;
 	}
 }

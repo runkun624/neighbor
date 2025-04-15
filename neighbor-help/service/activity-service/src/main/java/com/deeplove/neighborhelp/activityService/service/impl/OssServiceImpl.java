@@ -33,11 +33,12 @@ public class OssServiceImpl implements OssService {
 
 			if (!Objects.equals(response.getCode(), "200")) {
 				log.error("OSS删除失败 | 路径:{} | 原因:{}", fileName, response.getMsg());
-				throw new ActivityOperateFailException(ApiResponse.File_SERVICE_UNAVAILABLE);
+				throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
 			}
 		} catch (FeignException e) {
 			log.error("Feign调用异常 | URL:{} | 状态:{} | 内容:{}",
 					e.request().url(), e.status(), e.contentUTF8());
+			throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
 		}
 
 	}
