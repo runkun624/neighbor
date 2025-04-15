@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.skillService.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -12,7 +13,6 @@ import com.deeplove.neighborhelp.skillService.exceptionhandle.SkillOperateFailEx
 import com.deeplove.neighborhelp.skillService.mapper.SkillTagMapper;
 import com.deeplove.neighborhelp.skillService.service.ITagService;
 import com.ruoyi.common.core.domain.R;
-import com.zaxxer.hikari.HikariDataSource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -20,9 +20,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
-import javax.sql.DataSource;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -36,8 +36,8 @@ import java.util.stream.Collectors;
 @Slf4j
 @RequiredArgsConstructor
 public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implements ITagService {
-	private final RedisTemplate<String, Object> redisTemplate;
-	private final DataSource dataSource;
+	private final RedisTemplate<String, Object> jsonRedisTemplate;
+	private final SkillTagMapper skillTagMapper;
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
@@ -68,9 +68,9 @@ public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implem
 							@Override
 							public void afterCommit() {
 								// Redis操作移到这里
-								redisTemplate.opsForSet().add(RedisKeyEnum.TAG_LIST_KEY.getValue(), tagIds.toArray());
+								jsonRedisTemplate.opsForSet().add(RedisKeyEnum.TAG_LIST_KEY.getValue(), tagIds.toArray());
 								// 批量设置tag_name缓存
-								tagList.forEach(tag -> redisTemplate.opsForValue().set(
+								tagList.forEach(tag -> jsonRedisTemplate.opsForValue().set(
 										RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + tag.getId(),
 										tag.getTagName()
 								));
@@ -81,11 +81,7 @@ public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implem
 		} catch (Exception e) {
 			// 事务自动回滚
 			throw new SkillOperateFailException(ApiResponse.CREATE_TAG_FAILED);
-		} /*finally {
-			((HikariDataSource) dataSource).evictConnection(
-					TransactionSynchronizationManager.getResource(dataSource)
-			);
-		}*/
+		}
 	}
 
 	@Override
@@ -103,12 +99,12 @@ public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implem
 			this.update(updateWrapper);
 			// 2. 更新Redis（需保证原子性）
 			// 从集合中移除tagIds
-			redisTemplate.opsForSet().remove(RedisKeyEnum.TAG_LIST_KEY.getValue(), tagIds.toArray());
+			jsonRedisTemplate.opsForSet().remove(RedisKeyEnum.TAG_LIST_KEY.getValue(), tagIds.toArray());
 			// 批量删除tag_name缓存
 			List<String> keysToDelete = tagIds.stream()
 					.map(id -> RedisKeyEnum.TAG_NAME_KEY_PREFIX.getValue() + id)
 					.collect(Collectors.toList());
-			redisTemplate.delete(keysToDelete);
+			jsonRedisTemplate.delete(keysToDelete);
 			return R.ok(null);
 		} catch (Exception e) {
 			log.error("删除技能标签失败: {}", e.getMessage(), e);
@@ -116,4 +112,22 @@ public class TagServiceImpl extends ServiceImpl<SkillTagMapper, SkillTag> implem
 		}
 	}
 
+	@Override
+	public Map<Long, String> getTagNamesByIds(List<Long> tagIds) {
+		if (CollectionUtils.isEmpty(tagIds)) {
+			return Collections.emptyMap();
+		}
+		List<SkillTag> tags = skillTagMapper.selectList(
+				new LambdaQueryWrapper<SkillTag>()
+						.select(SkillTag::getId, SkillTag::getTagName)
+						.eq(SkillTag::getDeleted, 0)
+						.in(SkillTag::getId, tagIds)
+		);
+		return tags.stream()
+				.collect(Collectors.toMap(
+						SkillTag::getId,
+						SkillTag::getTagName,
+						(oldVal, newVal) -> oldVal
+				));
+	}
 }

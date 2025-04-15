@@ -2,9 +2,8 @@ package com.deeplove.neighborhelp.skillService.interfaces.IController;
 
 import com.deeplove.neighborhelp.skillService.domain.dto.CreateSkillTagDTO;
 import com.deeplove.neighborhelp.skillService.domain.dto.DeleteSkillTagDTO;
-import com.deeplove.neighborhelp.skillService.domain.dto.SkillCreateDTO;
-import com.deeplove.neighborhelp.skillService.domain.dto.SkillUpdateDTO;
-import com.deeplove.neighborhelp.skillService.domain.po.SkillTag;
+import com.deeplove.neighborhelp.skillService.domain.dto.SkillDetailDTO;
+import com.deeplove.neighborhelp.skillService.domain.dto.SkillIdDTO;
 import com.deeplove.neighborhelp.skillService.domain.query.PageResult;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillDetailVo;
@@ -18,8 +17,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * @author 邹璞
@@ -36,7 +33,7 @@ public interface ISkillController {
 	 * 接口测试结束
 	 * @return
 	 */
-	@GetMapping("/tag")
+	@GetMapping("/skill/tag")
 	R<PageResult<TagVo>> getSkillTags();
 
 	/**
@@ -61,7 +58,7 @@ public interface ISkillController {
 	 * @return
 	 */
 	@PutMapping("/skill/{id}")
-	R<Void> updateWorkerSkill(@PathVariable("id") Long skillId, @RequestBody SkillUpdateDTO request);
+	R<Void> updateWorkerSkill(@PathVariable("id") Long skillId, @RequestBody SkillDetailDTO request);
 
 	/**
 	 * 邻工新增技能
@@ -70,7 +67,7 @@ public interface ISkillController {
 	 * @return
 	 */
 	@PostMapping("/skill")
-	R<Void> createWorkerSkill(@RequestBody SkillCreateDTO request);
+	R<Void> createWorkerSkill(@RequestBody SkillDetailDTO request);
 
 	/**
 	 * 邻工删除技能
@@ -87,7 +84,7 @@ public interface ISkillController {
 	 * @param request
 	 * @return
 	 */
-	@PostMapping("/tag")
+	@PostMapping("/skill/tag")
 	R<Void> createSkillTag(@RequestBody CreateSkillTagDTO request);
 	/**
 	 * 管理员批量删除技能标签
@@ -95,15 +92,14 @@ public interface ISkillController {
 	 * @param request 包含标签ID列表的请求体
 	 * @return 操作结果
 	 */
-	@DeleteMapping("/tag")
+	@DeleteMapping("/skill/tag")
 	R<Void> deleteSkillTags(@RequestBody DeleteSkillTagDTO request);
 
 	/**
 	 * 根据技能id获取技能详情
-	 * @param skillId
+	 * @param  skillIdDto
 	 * @return
 	 */
 	@PostMapping("/skill/detail")
-	R<WorkerSkillDetailVo> getWorkerSkillDetailBySkillId(@RequestParam("skillId") Long skillId);
-
+	R<WorkerSkillDetailVo> getWorkerSkillDetailBySkillId(@RequestBody SkillIdDTO skillIdDto);
 }

@@ -100,19 +100,19 @@
         a.status,
         COUNT(DISTINCT au_all.user_id) AS registerAmount,
         CASE
-        WHEN #{type} = 'all' THEN 0
+        WHEN #{tab} = 'all' THEN 0
         ELSE (SELECT COUNT(*) FROM activity_user WHERE activity_id = a.id AND user_id = #{userId})
         END AS signed,
         COUNT(*) OVER() AS total
         FROM activity a
         LEFT JOIN activity_user au_all ON a.id = au_all.activity_id
-        <if test="!isCommunityAccount and type != 'all'">
+        <if test="!isVillageAccount and tab != 'all'">
             INNER JOIN activity_user au_user ON a.id = au_user.activity_id AND au_user.user_id = #{userId}
         </if>
         WHERE 1=1
         <choose>
             <!-- 社区账号 -->
-            <when test="isCommunityAccount">
+            <when test="isVillageAccount">
                 AND a.created_userid = #{userId}
                 <if test="status != null and status != 'my'">
                     AND a.status = #{status}
@@ -125,7 +125,7 @@
             <!-- 非社区账号 -->
             <otherwise>
                 <choose>
-                    <when test="type == 'all'">
+                    <when test="tab == 'all'">
                         AND a.village_code = #{villageCode}
                         <if test="status != null and status != 'my'">
                             AND a.status = #{status}
@@ -147,7 +147,7 @@
             </otherwise>
         </choose>
         GROUP BY a.id
-        ORDER BY a.start_time DESC
+        /*ORDER BY a.start_time DESC*/
         LIMIT #{offset}, #{pageSize}
     </select>
 </mapper>

@@ -2,7 +2,6 @@ package com.deeplove.neighborhelp.skillService.interfaces.feignClient;
 
 import com.deeplove.neighborhelp.skillService.domain.vo.TagListVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
-import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillSimpleVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignFallback.RemoteSkillFallbackFactory;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -11,7 +10,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
-
 import java.util.List;
 import java.util.Set;
 
@@ -44,7 +42,12 @@ public interface RemoteSkillService {
      */
     @GetMapping("/skill/listTag")
     R<List<TagVo>> getSkillTags(@RequestParam List<Long> tagIds);
-    //TODO 根据用户idList查询用户的技能List
+
+    /**
+     * 根据workerId查询技能列表
+     * @param userId
+     * @return
+     */
     @GetMapping("/skill/listTagByIdList")
     R<List<TagListVo>> getSkillTagsByIdList(@RequestParam List<Long> userId);
 

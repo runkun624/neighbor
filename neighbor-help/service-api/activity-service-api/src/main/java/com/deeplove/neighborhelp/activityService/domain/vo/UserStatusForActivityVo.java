@@ -18,7 +18,7 @@ import org.apache.poi.ss.usermodel.Row;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserStatusForActivityVo extends BaseExportVo{
-	//private Long userId;
+
 	private String userStatus;
 	// 构造方法
 	public UserStatusForActivityVo(String userName, String userStatus) {

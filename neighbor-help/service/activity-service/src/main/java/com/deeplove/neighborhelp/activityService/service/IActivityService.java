@@ -28,7 +28,7 @@ public interface IActivityService extends IService<Activity> {
      * @param activityId 活动ID
      * @return ActivityDetailVo 活动详情
      */
-    ActivityDetailVo getActivityDetail(Long activityId);
+    ActivityDetailVo getActivityDetail(Long activityId) throws InterruptedException;
 
     /**
      *  获取活动简报信息
@@ -66,14 +66,14 @@ public interface IActivityService extends IService<Activity> {
      * @param activityId
      * @return
      */
-	String startActivity(Long activityId);
+	R<String> startActivity(Long activityId);
 
     /**
      * 结束活动
      * @param activityId
      * @return
      */
-    String endActivity(Long activityId);
+    R<String> endActivity(Long activityId);
 
     /**
      * 获取活动列表
@@ -86,7 +86,12 @@ public interface IActivityService extends IService<Activity> {
     PageResult<ActivityBrief> getActivityList(String tab, String status, String villageCode,
                                               Integer page, Integer pageSize) throws Exception;
 
-    R<VillageLocationVo> getLocation(Long villageCode);
+    /**
+     * 获取发布范围，发布范围为发布活动的社区名
+     * @param villageCode
+     * @return
+     */
+    R<VillageLocationVo> getLocation(String villageCode);
 
-    R<String> getVillageCode(String latitude, String longitude);
+    /*R<String> getVillageCode(String latitude, String longitude);*/
 }

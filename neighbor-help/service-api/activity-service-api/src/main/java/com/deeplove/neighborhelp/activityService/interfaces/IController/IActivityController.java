@@ -38,7 +38,7 @@ public interface IActivityController {
 	 * @return R<ActivityDetailVo> R统一包装、活动详情Vo
 	 */
 	@GetMapping("/detail/{activityId}")
-	R<ActivityDetailVo> getActivityDetail(@PathVariable("activityId") Long activityId);
+	R<ActivityDetailVo> getActivityDetail(@PathVariable("activityId") Long activityId) throws InterruptedException;
 
 	/**
 	 * 获取活动简报详情
@@ -111,21 +111,20 @@ public interface IActivityController {
 			) throws Exception;
 
 	/**
-	 * 获取发布活动地点（社区自己的code和社区名称）
+	 * 获取发布活动范围（社区自己的code和社区名称）
 	 * @return
 	 */
-	//TODO 获取发布活动地点（社区自己的code和社区名称）
 	@GetMapping("/location")
-	R<VillageLocationVo> getLocation(@RequestParam("villageCode") Long villageCode);
+	R<VillageLocationVo> getLocation(@RequestParam("villageCode") String villageCode);
 
-	/**
+/*	*//**
 	 * 根据经纬度获取villagecode
 	 * @param latitude
 	 * @param longitude
 	 * @return
-	 */
-	//TODO 根据经纬度获取villagecode
+	 *//*
+	//TODO根据经纬度获取villagecode
 	@GetMapping("/villageCode")
-	R<String> getVillageCode(@RequestParam("latitude") String latitude, @RequestParam("longitude") String longitude);
+	R<String> getVillageCode(@RequestParam("latitude") String latitude, @RequestParam("longitude") String longitude);*/
 
 }

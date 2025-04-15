@@ -6,7 +6,6 @@ import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkill
 import com.ruoyi.common.core.domain.R;
 import org.springframework.cloud.openfeign.FallbackFactory;
 import org.springframework.stereotype.Component;
-
 import java.util.List;
 import java.util.Set;
 

@@ -2,8 +2,9 @@ package com.deeplove.neighborhelp.activityService.service.impl;
 
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
-import com.deeplove.neighborhelp.activityService.interfaces.feignClient.FileFeignService;
+//import com.deeplove.neighborhelp.activityService.interfaces.feignClient.FileFeignService;
 import com.deeplove.neighborhelp.activityService.service.OssService;
+import com.deeplove.neighborhelp.fileService.infrastructure.feignClient.IFileClient;
 import com.ruoyi.common.core.domain.R;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +24,7 @@ import java.util.Objects;
 @Slf4j
 @RequiredArgsConstructor
 public class OssServiceImpl implements OssService {
-	private final FileFeignService fileServiceClient;
+	private final IFileClient fileServiceClient;
 	@Override
 	public void delete(String fileName, String phone) {
 		try {
@@ -32,11 +33,12 @@ public class OssServiceImpl implements OssService {
 
 			if (!Objects.equals(response.getCode(), "200")) {
 				log.error("OSS删除失败 | 路径:{} | 原因:{}", fileName, response.getMsg());
-				throw new ActivityOperateFailException(ApiResponse.File_SERVICE_UNAVAILABLE);
+				throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
 			}
 		} catch (FeignException e) {
 			log.error("Feign调用异常 | URL:{} | 状态:{} | 内容:{}",
 					e.request().url(), e.status(), e.contentUTF8());
+			throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
 		}
 
 	}

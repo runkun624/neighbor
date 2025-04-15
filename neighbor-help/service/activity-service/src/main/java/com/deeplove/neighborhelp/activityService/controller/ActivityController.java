@@ -6,7 +6,6 @@ import com.deeplove.neighborhelp.activityService.domain.dto.ReportDto;
 import com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief;
 import com.deeplove.neighborhelp.activityService.domain.query.PageResult;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
-//import com.deeplove.neighborhelp.activityService.domain.vo.ActivityListVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
@@ -29,7 +28,7 @@ public class ActivityController implements IActivityController {
 	private IActivityService activityService;
 
 	@Override
-	public R<ActivityDetailVo> getActivityDetail(Long activityId) {
+	public R<ActivityDetailVo> getActivityDetail(Long activityId) throws InterruptedException {
 		ActivityDetailVo activityDetail = activityService.getActivityDetail(activityId);
 		return R.ok(activityDetail);
 	}
@@ -64,20 +63,12 @@ public class ActivityController implements IActivityController {
 	@Override
 	public R<String> startActivity(Long activityId) {
 
-		String newStatus = activityService.startActivity(activityId);
-		if (newStatus != null) {
-			return R.ok(newStatus);
-		}
-		return R.fail(ApiResponse.STARTED_ACTIVITY_FAILED.getCode(), ApiResponse.STARTED_ACTIVITY_FAILED.getMsg());
+		return  activityService.startActivity(activityId);
 	}
 
 	@Override
 	public R<String> endActivity(Long activityId) {
-		String newStatus = activityService.endActivity(activityId);
-		if (newStatus != null) {
-			return R.ok(newStatus);
-		}
-		return R.fail(ApiResponse.STARTED_ACTIVITY_FAILED.getCode(), ApiResponse.STARTED_ACTIVITY_FAILED.getMsg());
+		return activityService.endActivity(activityId);
 	}
 
 	@Override
@@ -87,14 +78,14 @@ public class ActivityController implements IActivityController {
 	}
 
 	@Override
-	public R<VillageLocationVo> getLocation(Long villageCode) {
+	public R<VillageLocationVo> getLocation(String villageCode) {
 		return activityService.getLocation(villageCode);
 	}
 
-	@Override
+/*	@Override
 	public R<String> getVillageCode(String latitude, String longitude) {
 		return activityService.getVillageCode(latitude, longitude);
-	}
+	}*/
 
 
 }

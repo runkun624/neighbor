@@ -1,11 +1,10 @@
 package com.deeplove.neighborhelp.skillService.domain.vo;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
-import com.deeplove.neighborhelp.skillService.domain.query.WorkSchedule;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
-import java.util.List;
 
 /**
  * @author 邹璞
@@ -15,10 +14,12 @@ import java.util.List;
  * @Version 1.0
  */
 @Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class WorkerSkillDetailVo {
 	private Long skillId;
 	private Long tagId;
 	private String tagName;
 	private String description;
-	private List<WorkSchedule> workSchedule;
 }
