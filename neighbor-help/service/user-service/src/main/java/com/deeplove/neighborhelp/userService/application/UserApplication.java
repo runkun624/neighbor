@@ -84,11 +84,11 @@ public class UserApplication {
         if (phone == null || accessCode == null) {
             return null;
         }
-        //todo 验证码暂时未实现  直接忽略这一步 检查手机号和验证码
+        //todo 正式环境改回来
 //        if(!phoneVerifyService.checkPhoneCode(phone,accessCode)) {
 //            return null;
 //        }
-        // 获取或新建用户
+
         User user = sysUserRepository.getSysUserByPhone(phone);
         //判断用户获取角色微服务是否成功,调取若以服务失败时候无法获得角色
         if(user.getRoleKeys()==null||user.getRoleKeys().isEmpty()){

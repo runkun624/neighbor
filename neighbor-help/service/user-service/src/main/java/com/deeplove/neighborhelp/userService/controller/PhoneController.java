@@ -19,8 +19,8 @@ public class PhoneController implements IPhoneController {
     private PhoneVerifyService phoneVerifyService;
 
     @Override
-    public R<Object> getPhoneCode(String phone,String templateId) {
-        if (phoneVerifyService.sendPhoneCode(phone,templateId)==false) {
+    public R<Object> getPhoneCode(String phone,String codeType) {
+        if (phoneVerifyService.sendPhoneCode(phone,codeType)==false) {
             return R.fail(ApiResponse.PHONE_VERIFY_LIMITED.getCode(),ApiResponse.PHONE_VERIFY_LIMITED.getMsg());
         }
         return R.ok();

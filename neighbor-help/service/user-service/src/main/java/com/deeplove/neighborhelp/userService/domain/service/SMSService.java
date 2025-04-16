@@ -96,7 +96,7 @@ public class SMSService {
      */
     public String getTemplateId(String codeType){
         String templateID=null;
-        switch (templateID){
+        switch (codeType){
             case CodeTypeConstant.LOGIN_CODE:
                 templateID=CAPTCHA_TEMPLATE_ID;
                 break;
