@@ -4,6 +4,7 @@ import com.baomidou.dynamic.datasource.annotation.DS;
 import com.deeplove.neighborhelp.fileService.infrastructure.feignClient.IFileClient;
 import com.deeplove.neighborhelp.userService.domain.IRepository.ISysUserRepository;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
+import com.deeplove.neighborhelp.userService.domain.enums.UserStatus;
 import com.deeplove.neighborhelp.userService.infrastructure.mapper.SysUserMapper;
 import com.deeplove.neighborhelp.userService.infrastructure.redis.UserRedis;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -36,7 +37,8 @@ public class SysUserRepository implements ISysUserRepository {
     @Override
     public User getSysUserByPhone(String phone) {
         User user=sysUserMapper.selectOne(Wrappers.<User>lambdaQuery()
-                .eq(User::getPhonenumber, phone));
+                .eq(User::getPhonenumber, phone)
+                .eq(User::getStatus, UserStatus.OK.getCode()));
         if(user==null){
             return null;
         }

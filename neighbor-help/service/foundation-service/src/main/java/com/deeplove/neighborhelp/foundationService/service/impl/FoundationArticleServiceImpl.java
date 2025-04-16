@@ -121,6 +121,10 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
         if(foundationArticle==null){
             return null;
         }
+        //更新浏览数
+        Long viewCount=foundationArticle.getViewCount()+1;
+        foundationArticle.setViewCount(viewCount);
+        foundationArticleMapper.updateById(foundationArticle);
         //获取图片的在线链接
         String url1=getArticleUrl(foundationArticle.getImgUrl1());
         foundationArticle.setImgUrl1(url1);
@@ -128,10 +132,6 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
         foundationArticle.setImgUrl2(url2);
         String url3=getArticleUrl(foundationArticle.getImgUrl3());
         foundationArticle.setImgUrl3(url3);
-        //更新浏览数
-        Long viewCount=foundationArticle.getViewCount()+1;
-        foundationArticle.setViewCount(viewCount);
-        foundationArticleMapper.updateById(foundationArticle);
         return foundationArticle;
     }
 

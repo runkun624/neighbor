@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class UpdateCharityScoreDTO {
+
     private Long orderId;
     private Integer score;
     private Long fromUserId;
