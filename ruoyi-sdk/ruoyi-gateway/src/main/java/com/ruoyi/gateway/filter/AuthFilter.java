@@ -65,6 +65,7 @@ public class AuthFilter implements GlobalFilter, Ordered {
         } catch (Exception exception) {
             exception.printStackTrace();
         } finally {
+            SaReactorSyncHolder.clearContext();
             return chain.filter(exchange);
         }
     }
