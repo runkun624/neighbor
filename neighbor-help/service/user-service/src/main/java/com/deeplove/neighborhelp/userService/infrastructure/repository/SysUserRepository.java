@@ -38,7 +38,7 @@ public class SysUserRepository implements ISysUserRepository {
     public User getSysUserByPhone(String phone) {
         User user=sysUserMapper.selectOne(Wrappers.<User>lambdaQuery()
                 .eq(User::getPhonenumber, phone)
-                .eq(User::getStatus, UserStatus.OK));
+                .eq(User::getStatus, UserStatus.OK.getCode()));
         if(user==null){
             return null;
         }
