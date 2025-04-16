@@ -82,6 +82,7 @@ import static com.deeplove.community.common.core.response.ApiResponse.ORDER_OPER
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_OWNERROR;
 import static com.deeplove.community.common.core.response.ApiResponse.ORDER_STATUS_ERROR;
 import static com.deeplove.community.common.core.response.ApiResponse.USER_NOT_FOUND;
+import static com.deeplove.community.common.core.type.OrderStatus.isInCountState;
 import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.GEO_HASH_LENGTH;
 import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.ORDER_REDIS_LOCK;
 
@@ -686,6 +687,18 @@ public class OrderServiceImpl implements IOrderService {
         orderTagMapper.delete(new LambdaQueryWrapper<OrderTag>().eq(OrderTag::getOrderId, id));
         orderSelectMapper.delete(new LambdaQueryWrapper<OrderSelect>().eq(OrderSelect::getOrderId, id));
         return true;
+    }
+
+    @Override
+    public Long getOrderCount(Integer status) {
+        long userId = getUserId();
+        if (status != null && !isInCountState(status)) {
+            return 0L;
+        }
+        LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(CommunityOrder::getUserId, userId);
+        queryWrapper.eq(CommunityOrder::getOrderStatus, status);
+        return orderMapper.selectCount(queryWrapper);
     }
 
     private void updateOrderIfAllReject(Long id, CommunityOrder communityOrder) {

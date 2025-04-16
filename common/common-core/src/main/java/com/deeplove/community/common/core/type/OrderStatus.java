@@ -35,4 +35,12 @@ public enum OrderStatus {
         return null;
     }
 
+    public static boolean isInCountState(Integer status) {
+        if (status == null) {
+            return false;
+        }
+
+        return status == OrderStatus.PUBLISHED.getStatus() || status == OrderStatus.CANCELED.getStatus() ||
+                status == OrderStatus.ACCEPTED.getStatus() || status == OrderStatus.STARTED.getStatus();
+    }
 }

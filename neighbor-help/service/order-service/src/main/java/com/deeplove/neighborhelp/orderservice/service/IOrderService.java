@@ -117,4 +117,6 @@ public interface IOrderService {
     Boolean hasUnfinishedOrder();
 
     Boolean deleteOrder(Long id);
+
+    Long getOrderCount(Integer status);
 }
