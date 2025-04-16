@@ -66,7 +66,8 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 				.select(
 						WorkerSkillDetail::getId,       // skillId
 						WorkerSkillDetail::getTagId,
-						WorkerSkillDetail::getTagName
+						WorkerSkillDetail::getTagName,
+						WorkerSkillDetail::getDescription
 				);
 		Page<WorkerSkillDetail> detailPage = workerSkillDetailMapper.selectPage(pageInfo, queryWrapper);
 		// 移出排班信息后的设计
@@ -76,6 +77,7 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 					vo.setSkillId(detail.getId());
 					vo.setTagId(detail.getTagId());
 					vo.setTagName(detail.getTagName());
+					vo.setDescription(detail.getDescription());
 					// 不再设置workSchedule字段
 					return vo;
 				})

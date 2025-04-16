@@ -70,7 +70,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-
+import java.util.stream.Stream;
 
 
 /**
@@ -151,16 +151,23 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 	@Override
 	public ActivityReportVo getActivityReport(Long activityId) {
 		ActivityReportVo activityReportVo = new ActivityReportVo();
-		// 根据activiId获取活动详情
 		Activity activity = baseMapper.selectById(activityId);
-		//将activity 赋值给activityReportVo（无已报名字段）
 		BeanUtils.copyProperties(activity, activityReportVo);
-		//TODO 这里需要文件模块提供根据photonames批量查询文件名对应的url
-		//处理活动id和activityId字段名不同问题
+		long createUserId = activity.getCreatedUserid();
+		R<LoginUser> userResult = remoteUserService.infoByUserId(createUserId);
+		if (userResult == null || !Objects.equals(userResult.getCode(), "200") || userResult.getData() == null) {
+			log.error("查看活动简报时，调用ruoyi用户模块失败");
+			throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
+		}
+		SysUser user = userResult.getData().getSysUser();
+		String phone = user.getPhonenumber();
+		if (StringUtils.isBlank(phone)) {
+			log.error("查看活动简报时，调用ruoyi用户模块取的数据中手机号为空");
+			throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
+		}
+		activityReportVo.setPicture(fileFeignService.getPhotoUrl(activity.getPicture(),phone).getData());
 		activityReportVo.setActivityId(activity.getId());
-		//处理时间复制问题
 		activityReportVo.setStartTime(activity.getStartTime().toString());
-		//不处于已结束状态的活动其endtime字段为null，转换为空字符串
 		activityReportVo.setEndTime(ConvertUtils.safeToString(activity.getEndTime()));
 		if (activity.getEndTime() != null) {
 			activityReportVo.setUsedTime(Math.toIntExact(Duration.between(activity.getStartTime(), activity.getEndTime()).toHours()));
@@ -170,11 +177,9 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 		activityReportVo.setSigApplicants(getSignedApplicantsCount(activityId));
 		activityReportVo.setSigWorkers(getRoleBasedSignedCount(activityId, UserRoleEnum.WORKER.getValue()));
 		activityReportVo.setSigEnterprises(getRoleBasedSignedCount(activityId, UserRoleEnum.ORGANIZATION.getValue()));
-
 		activityReportVo.setAttApplicants(getAttendedUsersCount(activityId, null));
 		activityReportVo.setAttWorkers(getAttendedRoleBasedCount(activityId, UserRoleEnum.WORKER.getValue()));
 		activityReportVo.setAttEnterprises(getAttendedRoleBasedCount(activityId, UserRoleEnum.ORGANIZATION.getValue()));
-
 		activityReportVo.setPositiveRating(calculatePositiveRating(activityId));
 		activityReportVo.setParticipationRate(calculateParticipationRate(
 				activityReportVo.getAttApplicants(),
@@ -189,12 +194,9 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 				.count();
 		activityReportVo.setActivityDetailCount(activityDetailCount);
 		activityReportVo.setActivityActivistCount(activityActivistCount);
-		List<ReportItem> items = reports.stream().map(report -> {
-			ReportItem item = new ReportItem();
-			BeanUtils.copyProperties(report, item);
-			item.setAttachmentUrls(report.getAttachmentUrls());
-			return item;
-		}).toList();
+		List<ReportItem> items = reports.stream()
+				.map(report -> convertToReportItem(report, phone))
+				.toList();
 		activityReportVo.setReportItems(items);
 		return activityReportVo;
 	}
@@ -485,7 +487,6 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 					// 获取用户名和头像，若用户信息不存在则设为默认值
 					UserInfoByIdVo userInfo = userInfoMap.get(activityUser.getUserId());
 					item.setUserName(userInfo != null ? userInfo.getUserName() : "未知用户");
-					//TODO 这里需要文件模块提供根据photonames批量查询文件名对应的url
 					item.setAvatar(userInfo != null ? userInfo.getAvatar() : "");
 					return item;
 				})
@@ -585,6 +586,36 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 				.orderByDesc(ActivityReportItem::getRecordTime);
 
 		return activityReportMapper.selectList(wrapper);
+	}
+	private ReportItem convertToReportItem(ActivityReportItem report, String phone) {
+		ReportItem item = new ReportItem();
+		BeanUtils.copyProperties(report, item);
+		// 提取附件文件名
+		List<String> fileNames = Stream.of(
+						report.getAttachment1(),
+						report.getAttachment2(),
+						report.getAttachment3(),
+						report.getAttachment4(),
+						report.getAttachment5(),
+						report.getAttachment6()
+				)
+				.filter(Objects::nonNull)
+				.filter(name -> !name.isEmpty())
+				.toList();
+		// 转换为URL
+		List<String> urls = fileNames.stream()
+				.map(fileName ->  {
+					try {
+						return fileFeignService.getPhotoUrl(fileName, phone).getData();
+					} catch (Exception e) {
+						log.error("获取附件URL失败 fileName={}", fileName, e);
+						return null;
+					}
+				})
+				.filter(Objects::nonNull)
+				.collect(Collectors.toList());
+		item.setAttachmentUrls(urls);
+		return item;
 	}
 
 }
