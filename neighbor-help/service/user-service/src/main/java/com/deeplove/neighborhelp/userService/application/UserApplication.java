@@ -90,13 +90,14 @@ public class UserApplication {
 //        }
 
         User user = sysUserRepository.getSysUserByPhone(phone);
-        //判断用户获取角色微服务是否成功,调取若以服务失败时候无法获得角色
-        if(user.getRoleKeys()==null||user.getRoleKeys().isEmpty()){
-            return null;
-        }
+
         if (user == null) {
             user = User.register(phone);
             volunteerRoleService.saveVolunteerRole(user.getUserId(),user.getRoleKeys().get(0));
+        }
+        //判断用户获取角色微服务是否成功,调取若以服务失败时候无法获得角色
+        if(user.getRoleKeys()==null||user.getRoleKeys().isEmpty()){
+            return null;
         }
         //获取在线头像
         if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){
@@ -233,14 +234,15 @@ public class UserApplication {
         // 获取或新建用户
         User user = sysUserRepository.getSysUserByPhone(phone);
 
-        //判断用户获取角色微服务是否成功,调取若以服务失败时候无法获得角色
-        if(user.getRoleKeys()==null||user.getRoleKeys().isEmpty()){
-            return null;
-        }
         if (user == null) {
             user = User.register(phone);
             //保存用户角色
             volunteerRoleService.saveVolunteerRole(user.getUserId(), user.getRoleKeys().get(0));
+        }
+
+        //判断用户获取角色微服务是否成功,调取若以服务失败时候无法获得角色
+        if(user.getRoleKeys()==null||user.getRoleKeys().isEmpty()){
+            return null;
         }
         //获取在线头像
         if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){
@@ -411,10 +413,12 @@ public class UserApplication {
         Long userId=StpUtil.getLoginIdAsLong();
         //将原来的默认地址改为非默认地址
         UserAddress userAddress=userAddressRepository.getUserAddressesByDeauft(userId);
-        userAddress.setIsDefault(AddressStateConstants.NOT_DEFAULT_ADDRESS);
-        if(userAddressRepository.updateUserAddress(userAddress)==false)
-        {
-            return false;
+        if(userAddress!=null){
+            userAddress.setIsDefault(AddressStateConstants.NOT_DEFAULT_ADDRESS);
+            if(userAddressRepository.updateUserAddress(userAddress)==false)
+            {
+                return false;
+            }
         }
         //修改新的默认地址
         UserAddress userDefaultAddress=userAddressRepository.getUserAddressesByAddressId(addressId);
