@@ -72,12 +72,12 @@ public class RedisConfig extends CachingConfigurerSupport
         return template;
     }*/
 
-    @Bean
+/*    @Bean
     public RedisTemplate<String, String> stringStringRedisTemplate(RedisConnectionFactory factory) {
         RedisTemplate<String, String> template = new RedisTemplate<>();
         template.setConnectionFactory(factory);
         template.setKeySerializer(RedisSerializer.string());
         template.setValueSerializer(RedisSerializer.string());
         return template;
-    }
+    }*/
 }

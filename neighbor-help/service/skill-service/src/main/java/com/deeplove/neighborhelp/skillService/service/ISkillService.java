@@ -18,7 +18,7 @@ import com.ruoyi.common.core.domain.R;
 
 public interface ISkillService extends IService<WorkerSkillDetail> {
 
-	R<PageResult<WorkerSkillDetailVo>> getWorkerSkillsList(Integer page, Integer size, Long workerId);
+	R<PageResult<WorkerSkillDetailVo>> getWorkerSkillsList(Integer page, Integer size, String workerIdStr);
 
 	R<Void> updateWorkerSkill(Long skillId, SkillDetailDTO request);
 

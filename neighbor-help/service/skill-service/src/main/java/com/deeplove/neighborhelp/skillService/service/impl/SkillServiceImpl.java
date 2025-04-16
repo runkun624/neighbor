@@ -20,6 +20,7 @@ import com.deeplove.neighborhelp.skillService.mapper.WorkerSkillScheduleMapper;
 import com.deeplove.neighborhelp.skillService.mapper.WorkerSkillDetailMapper;
 import com.deeplove.neighborhelp.skillService.service.ISkillService;
 import com.ruoyi.common.core.domain.R;
+import com.ruoyi.common.core.utils.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -30,6 +31,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
@@ -51,8 +53,12 @@ public class SkillServiceImpl extends ServiceImpl<WorkerSkillDetailMapper, Worke
 	private final WorkerSkillDetailMapper workerSkillDetailMapper;
 
 	@Override
-	public R<PageResult<WorkerSkillDetailVo>> getWorkerSkillsList(Integer page, Integer size, Long workerId) {
-		// 1. 参数校验
+	public R<PageResult<WorkerSkillDetailVo>> getWorkerSkillsList(Integer page, Integer size, String workerIdStr) {
+		Long workerId = null;
+
+			workerId = !Objects.equals(workerIdStr, "null") ? Long.parseLong(workerIdStr) : null;
+
+
 		if (workerId == null) {
 			workerId = StpUtil.getLoginIdAsLong();
 		}

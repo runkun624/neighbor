@@ -28,8 +28,8 @@ public class SkillController implements ISkillController {
     }
 
 	@Override
-	public R<PageResult<WorkerSkillDetailVo>> getWorkerSkillsList(Integer page, Integer size, Long workerId) {
-		return skillService.getWorkerSkillsList(page,size,workerId);
+	public R<PageResult<WorkerSkillDetailVo>> getWorkerSkillsList(Integer page, Integer size, String workerIdStr) {
+		return skillService.getWorkerSkillsList(page,size,workerIdStr);
 	}
 
 	@Override
