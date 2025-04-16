@@ -67,7 +67,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
 
     @Override
     public List<CommunityOrderVo> getNearbyOrderList(int level, String centGeoHash) {
-        long userId = (long) StpUtil.getLoginId();
+        long userId = StpUtil.getLoginIdAsLong();
         if (userId == 0) {
             throw new OrderOperateFailException(ApiResponse.USER_NOT_FOUND);
         }

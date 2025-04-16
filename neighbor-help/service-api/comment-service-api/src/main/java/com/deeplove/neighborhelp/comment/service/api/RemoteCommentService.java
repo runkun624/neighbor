@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @FeignClient(contextId = "remoteCommentService", value = ServiceNameConstants.COMMENT_SERVICE)
-@RequestMapping("/")
 public interface RemoteCommentService {
 
     /**
@@ -25,7 +24,7 @@ public interface RemoteCommentService {
      * @param pageSize 每页显示的评论数量。
      * @return 返回一个包含分页评论列表的响应对象，状态码为成功。
      */
-    @GetMapping("")
+    @GetMapping("/comment/worker")
     R<Page<Comment>> getCommentByWorkerId(@RequestParam Long workerId, @RequestParam int pageNum, @RequestParam int pageSize);
 
     /**
@@ -47,6 +46,7 @@ public interface RemoteCommentService {
     R<UserCommentScoreVo> getCommentScoreByUserId(@RequestParam Long userId);
 
     /**
+     * TODO 请求地址未定义
      * 对订单进行评论操作。
      * 该方法接收一个包含评论信息的上传评论对象，调用评论服务的上传评论方法将评论信息保存，
      * 并返回一个操作成功的响应对象。
@@ -54,7 +54,7 @@ public interface RemoteCommentService {
      * @param uploadCommentVo 包含评论信息的上传评论对象，用于传递评论的具体内容。
      * @return 返回一个操作成功的响应对象，不包含具体的数据内容。
      */
-    @PostMapping("")
+    @PostMapping("/tobedefinne")
     R<Void> commentOrder(UploadCommentVo uploadCommentVo);
 
 

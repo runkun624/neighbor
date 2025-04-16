@@ -36,8 +36,7 @@ public class OrderMatchController {
      * @return 订单列表
      */
     @GetMapping("/match/order")
-    R<List<CommunityOrderVo>> getNearbyOrderList(@RequestParam("level") int level, @RequestParam String centGeoHash,
-                                                 @RequestHeader String authorization) {
+    R<List<CommunityOrderVo>> getNearbyOrderList(@RequestParam("level") int level, @RequestParam String centGeoHash) {
         if (level < 0 || level > 3 || StringUtils.isBlank(centGeoHash)) {
             return R.fail("illegal level or centGeoHash");
         }
@@ -51,9 +50,8 @@ public class OrderMatchController {
      * @param centGeoHash geohash
      * @return 邻工列表
      */
-    @GetMapping("/match/worker/")
-    R<Map<String, List<WorkerVo>>> getNearbyWorkerList(@RequestParam("level") int level, @RequestParam String centGeoHash,
-                                                       @RequestHeader String authorization) {
+    @GetMapping("/match/worker")
+    R<Map<String, List<WorkerVo>>> getNearbyWorkerList(@RequestParam("level") int level, @RequestParam String centGeoHash) {
         return R.ok(orderMatchService.getNearbyWorkerList(level, centGeoHash));
     }
 
@@ -64,7 +62,7 @@ public class OrderMatchController {
      * @return 邻工列表
      */
     @PostMapping("/match/worker/byorder")
-    R<List<WorkerVo>> getMatchWorkerList(@RequestBody MatchWorkerInput matchInput, @RequestHeader String authorization) {
+    R<List<WorkerVo>> getMatchWorkerList(@RequestBody MatchWorkerInput matchInput) {
         return R.ok(orderMatchService.getMatchWorkerList(matchInput));
     }
 }

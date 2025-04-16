@@ -29,15 +29,16 @@ public enum ApiResponse {
     /**
      * Order Service
      */
-    ORDER_ACCEPTED(HttpStatus.OK, "30003", "订单已被邻工接取"),
-    ORDER_STARTED(HttpStatus.OK, "30004", "服务已开始，无法取消"),
-    ORDER_NOTFOUND(HttpStatus.OK, "30005", "订单不存在"),
-    ORDER_OWNERROR(HttpStatus.OK, "30006", "订单不属于该用户，无法操作"),
-    ORDER_STATUS_ERROR(HttpStatus.OK, "30007", "订单状态无法操作"),
-    ORDER_OPERATE_ERROR(HttpStatus.OK, "30008", "订单操作失败"),
-    ORDER_DIRECT_OPERATE_ERROR(HttpStatus.OK, "30009", "定向订单分配给其他用户"),
-    ORDER_ACCEPT_GENDER_ERROR(HttpStatus.OK, "30010", "订单性别限制，不允许接单"),
-    ORDER_ACCEPT_TIME_ERROR(HttpStatus.OK, "30011", "与已接订单时间存在冲突，不可接单"),
+    ORDER_ACCEPTED(HttpStatus.OK, "030003", "订单已被邻工接取"),
+    ORDER_STARTED(HttpStatus.OK, "030004", "服务已开始，无法取消"),
+    ORDER_NOTFOUND(HttpStatus.OK, "030005", "订单不存在"),
+    ORDER_OWNERROR(HttpStatus.OK, "030006", "订单不属于该用户，无法操作"),
+    ORDER_STATUS_ERROR(HttpStatus.OK, "030007", "订单状态无法操作"),
+    ORDER_OPERATE_ERROR(HttpStatus.OK, "030008", "订单操作失败"),
+    ORDER_DIRECT_OPERATE_ERROR(HttpStatus.OK, "030009", "定向订单分配给其他用户"),
+    ORDER_DIRECT_WORKER_ERROR(HttpStatus.OK, "030010", "定向订单未指定邻工"),
+    ORDER_ACCEPT_GENDER_ERROR(HttpStatus.OK, "030011", "订单性别限制，不允许接单"),
+    ORDER_ACCEPT_TIME_ERROR(HttpStatus.OK, "030012", "与已接订单时间存在冲突，不可接单"),
 
     /**
      * File Service
