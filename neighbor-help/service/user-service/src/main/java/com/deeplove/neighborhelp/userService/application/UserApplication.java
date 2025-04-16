@@ -3,6 +3,7 @@ package com.deeplove.neighborhelp.userService.application;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.alibaba.fastjson2.JSON;
+import com.baomidou.dynamic.datasource.annotation.DS;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.deeplove.community.common.core.service.KafkaProducerService;
 import com.deeplove.neighborhelp.userService.constant.UserMatchConstant;
@@ -33,6 +34,7 @@ import com.ruoyi.common.core.utils.ip.IpUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -88,6 +90,10 @@ public class UserApplication {
 //        }
         // 获取或新建用户
         User user = sysUserRepository.getSysUserByPhone(phone);
+        //判断用户获取角色微服务是否成功,调取若以服务失败时候无法获得角色
+        if(user.getRoleKeys()==null||user.getRoleKeys().isEmpty()){
+            return null;
+        }
         if (user == null) {
             user = User.register(phone);
             volunteerRoleService.saveVolunteerRole(user.getUserId(),user.getRoleKeys().get(0));
@@ -226,6 +232,11 @@ public class UserApplication {
         }
         // 获取或新建用户
         User user = sysUserRepository.getSysUserByPhone(phone);
+
+        //判断用户获取角色微服务是否成功,调取若以服务失败时候无法获得角色
+        if(user.getRoleKeys()==null||user.getRoleKeys().isEmpty()){
+            return null;
+        }
         if (user == null) {
             user = User.register(phone);
             //保存用户角色
@@ -394,7 +405,8 @@ public class UserApplication {
      * @param addressId
      * @return
      */
-    @Transactional
+    @DS("neighbor")
+    @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
     public boolean updateDefaultAddress(Long addressId){
         Long userId=StpUtil.getLoginIdAsLong();
         //将原来的默认地址改为非默认地址

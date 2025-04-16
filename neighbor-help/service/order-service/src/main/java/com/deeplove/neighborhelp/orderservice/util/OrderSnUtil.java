@@ -19,15 +19,26 @@ public class OrderSnUtil {
      */
     public static String getOrderSn(Long userId) {
         StringBuilder sb = new StringBuilder();
-        long shiftUserId = Long.rotateLeft(userId, String.valueOf(userId).length() / 2);
+        int shiftUserId = toUnsigned6Digits(userId);
 
         sb.append(shiftUserId);
         LocalDateTime currentDateTime = LocalDateTime.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS");
         String dateStr = currentDateTime.format(formatter);
         sb.append(dateStr);
-        sb.append(String.format("%09d", currentDateTime.getNano()));
         sb.append(ThreadLocalRandom.current().nextInt(1000, 10000));
         return sb.toString();
+    }
+
+    /**
+     * 将 long 值转为无符号6位数字（范围 0-999999）
+     */
+    public static int toUnsigned6Digits(long value) {
+        if (value <= 0) {
+            // 特殊处理 Long.MIN_VALUE（因为 Math.abs(Long.MIN_VALUE) 会溢出）
+            return (int) (Long.MAX_VALUE % 1000000);
+        }
+        long absValue = Math.abs(value);
+        return (int) (absValue % 1000000); // 取模确保最多6位
     }
 }

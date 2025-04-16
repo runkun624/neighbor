@@ -14,7 +14,7 @@ public interface IFoundationController {
     /**
      * 用户获取基金会文章列表
      */
-    @GetMapping(PUBLIC_API_PREFIX+"/getArticleList")
+    @PostMapping(PUBLIC_API_PREFIX+"/getArticleList")
     public R<SearchFoundationPageVO> getFoundationArticleListForUser(@RequestBody SearchFoundationPageDTO searchFoundationPageDTO);
 
     /**
@@ -26,7 +26,7 @@ public interface IFoundationController {
     /**
      * 管理员获取基金会文章列表
      */
-    @GetMapping(PUBLIC_API_PREFIX+"/admin/getArticleList")
+    @PostMapping(PUBLIC_API_PREFIX+"/admin/getArticleList")
     public R<SearchFoundationPageVO> getFoundationArticleList(@RequestBody SearchFoundationPageDTO searchFoundationPageDTO);
 
 

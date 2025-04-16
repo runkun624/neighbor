@@ -19,6 +19,7 @@ public class OrderDetail {
     private Long id;
     private String orderSn;
     private Integer orderStatus;
+    private String title;
     private String description;
     private String userAddress;
     private Gender preferGender;
@@ -45,6 +46,7 @@ public class OrderDetail {
         this.orderStatus = communityOrder.getOrderStatus();
         this.userAddress = communityOrder.getAddress();
         this.description = communityOrder.getDescription();
+        this.title = communityOrder.getTitle();
         this.preferGender = communityOrder.getPreferGender();
         this.preferMinAge = communityOrder.getPreferMinAge();
         this.preferMaxAge = communityOrder.getPreferMaxAge();

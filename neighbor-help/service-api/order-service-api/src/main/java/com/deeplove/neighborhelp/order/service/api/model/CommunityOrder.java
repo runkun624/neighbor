@@ -41,6 +41,8 @@ public class CommunityOrder {
     @TableField("order_status")
     private Integer orderStatus;
 
+    private String title;
+
     private String description;
 
     @TableField("user_address")
