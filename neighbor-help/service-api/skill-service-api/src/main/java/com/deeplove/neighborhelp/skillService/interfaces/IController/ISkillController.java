@@ -8,6 +8,7 @@ import com.deeplove.neighborhelp.skillService.domain.query.PageResult;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.WorkerSkillDetailVo;
 import com.ruoyi.common.core.domain.R;
+import jakarta.annotation.Nullable;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -41,14 +42,14 @@ public interface ISkillController {
 	 * 接口测试结束
 	 * @param page
 	 * @param size
-	 * @param workerId
+	 * @param
 	 * @return
 	 */
 	@GetMapping("/skill")
 	R<PageResult<WorkerSkillDetailVo>> getWorkerSkillsList(
 			@RequestParam(value = "page", defaultValue = "1") Integer page,
 			@RequestParam(value = "size", defaultValue = "10") Integer size,
-			@RequestParam(value = "workerId", required = false) Long workerId);
+			@RequestParam(value = "workerId", required = false) @Nullable String workerIdStr);
 
 	/**
 	 * 邻工修改技能
