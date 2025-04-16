@@ -117,6 +117,10 @@ public class SysUserRepository implements ISysUserRepository {
     @Override
     public User getUserSysInfo(Long userId) {
         LoginUser loginUser = remoteUserService.infoByUserId(userId).getData();
+        if(loginUser==null){
+            log.error("remoteUserService-error","loginUser is null");
+            return null;
+        }
         User user = new User();
         user.setUserId(loginUser.getSysUser().getUserId());
         user.setRoleKeys(loginUser.getRoles().stream().toList());
