@@ -26,14 +26,8 @@ public class ActivityUserController implements IActivityUserController {
 
 	@Override
 	public R<UserActivityVo> signUpActivity(Long activityId) {
-		//signed表示报名操作是否成功
-		boolean signed = activityUserService.signUpActivity(activityId).getData();
-		if (signed) {
-			UserActivityVo userActivityVo = new UserActivityVo();
-			userActivityVo.setSigned(true);
-			return R.ok(userActivityVo);
-		}
-		return R.fail(ApiResponse.REGISTER_ACTIVITY_FAILED.getCode(), ApiResponse.REGISTER_ACTIVITY_FAILED.getMsg());
+
+		return activityUserService.signUpActivity(activityId);
 	}
 
 	@Override

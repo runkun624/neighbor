@@ -28,14 +28,14 @@ public interface IActivityService extends IService<Activity> {
      * @param activityId 活动ID
      * @return ActivityDetailVo 活动详情
      */
-    ActivityDetailVo getActivityDetail(Long activityId) throws InterruptedException;
+    R<ActivityDetailVo> getActivityDetail(Long activityId) throws InterruptedException;
 
     /**
      *  获取活动简报信息
      * @param activityId
      * @return
      */
-    ActivityReportVo getActivityReport(Long activityId);
+    R<ActivityReportVo> getActivityReport(Long activityId);
 
     /**
      * 发布活动
@@ -43,7 +43,7 @@ public interface IActivityService extends IService<Activity> {
      * @param activityDto
      * @return
      */
-    String publishActivity(ActivityDto activityDto);
+    R<String> publishActivity(ActivityDto activityDto);
 
     /**
      * 上传简报
@@ -52,7 +52,7 @@ public interface IActivityService extends IService<Activity> {
      * @return
      */
 
-	ReportVo publishReport(ReportDto reportDto, Long activityId);
+	R<ReportVo> publishReport(ReportDto reportDto, Long activityId);
 
     /**
      * 查看活动评价详情

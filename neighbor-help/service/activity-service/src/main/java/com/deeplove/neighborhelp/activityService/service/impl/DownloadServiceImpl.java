@@ -18,7 +18,7 @@ import com.deeplove.neighborhelp.activityService.domain.vo.TotalStatusVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.UserStatusForActivityVo;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
-import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
+//import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
 //import com.deeplove.neighborhelp.activityService.interfaces.feignClient.FileFeignService;
 //import com.deeplove.neighborhelp.activityService.interfaces.feignClient.UserFeignService;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityMapper;
@@ -125,7 +125,7 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 		R<LoginUser> userResult = remoteUserService.infoByUserId(userId);
 		if (!Objects.equals(userResult.getCode(), "200")) {
 			log.error("下载签到二维码时，调用用户模块失败");
-			throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
+			return R.fail("下载签到二维码失败");
 		}
 		SysUser user = userResult.getData().getSysUser();
 		String phone = user.getPhonenumber();
@@ -269,7 +269,7 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 				userInfos = result.getData();
 			} else {
 				log.error("下载清单时，调用用户模块接口失败,  code={}", result != null ? result.getCode() : "N/A");
-				throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
+				return Collections.emptyMap();
 			}
 			final List<UserInfoByIdVo> finalUserList = new ArrayList<>(userInfos);
 			// 2. 构建映射关系（自动处理顺序问题）

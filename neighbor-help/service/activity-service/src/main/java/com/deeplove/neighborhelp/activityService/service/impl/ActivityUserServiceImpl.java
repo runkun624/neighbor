@@ -4,10 +4,10 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.community.common.core.response.ApiResponse;
+import com.deeplove.neighborhelp.activityService.domain.vo.UserActivityVo;
 import com.deeplove.neighborhelp.activityService.enums.ActivityStatusEnum;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
-import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityMapper;
 import com.deeplove.neighborhelp.activityService.service.IActivityUserService;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
@@ -17,6 +17,7 @@ import com.ruoyi.common.core.domain.R;
 import com.ruoyi.system.api.RemoteUserService;
 import com.ruoyi.system.api.model.LoginUser;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -29,17 +30,24 @@ import java.util.Objects;
  * @date 2025/3/26 上午12:43
  * @Version 1.0
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, ActivityUser> implements IActivityUserService {
 	private final RemoteUserService remoteUserService;
 	private final ActivityMapper activityMapper;
 	@Override
-	public R<Boolean> signUpActivity(Long activityId) {
+	public R<UserActivityVo> signUpActivity(Long activityId) {
 		ActivityUser activityUser = new ActivityUser();
 		long userId = StpUtil.getLoginIdAsLong();
 		// 获取用户身份
-		LoginUser loginUser = remoteUserService.infoByUserId(userId).getData();
+//		LoginUser loginUser = remoteUserService.infoByUserId(userId).getData();
+		R<LoginUser> response = remoteUserService.infoByUserId(userId);
+		log.info("Response from remote service: {}", response);
+//		if (response == null || !response.isSuccess()) {
+//			return R.fail("获取用户信息失败");
+//		}
+		LoginUser loginUser = response.getData();
 		List<String> roles =  loginUser.getRoles().stream().toList();
 		String userRole = ConvertUtils.getCurrentUserRole(roles);
 		if(Objects.equals(userRole, UserRoleEnum.VILLAGE.getValue())){
@@ -55,7 +63,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 				.eq(ActivityUser::getActivityId, activityId)
 				.eq(ActivityUser::getUserId, userId));
 		if (count > 0) {
-			throw new ActivityOperateFailException(ApiResponse.DUPLICATE_REGISTERATION);
+			return R.fail(ApiResponse.DUPLICATE_REGISTERATION.getCode(), ApiResponse.DUPLICATE_REGISTERATION.getMsg());
 		}
 		activityUser.setRoleName(userRole);
 		// 3. 创建报名记录
@@ -67,9 +75,11 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 		// 4. 插入数据库
 		boolean success = baseMapper.insert(activityUser) > 0;
 		if (!success) {
-			throw new ActivityOperateFailException(ApiResponse.REGISTER_ACTIVITY_FAILED);
+			return R.fail(ApiResponse.REGISTER_ACTIVITY_FAILED.getCode(), ApiResponse.REGISTER_ACTIVITY_FAILED.getMsg());
 		}
-		return R.ok(true);
+		UserActivityVo userActivityVo = new UserActivityVo();
+		userActivityVo.setSigned(true);
+		return R.ok(userActivityVo);
 	}
 
 	@Override
@@ -80,7 +90,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 				.eq(ActivityUser::getActivityId, activityId)
 				.eq(ActivityUser::getUserId, userId));
 		if (record == null) {
-			throw new ActivityOperateFailException(ApiResponse.NO_REGISTERATION);
+			return R.fail(ApiResponse.NO_REGISTERATION.getCode(), ApiResponse.NO_REGISTERATION.getMsg());
 		}
 		// 2. 执行删除操作
 		int deleteCount = baseMapper.delete(Wrappers.<ActivityUser>lambdaQuery()
@@ -89,7 +99,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 		// 3. 返回操作结果
 		boolean success = deleteCount > 0;
 		if (!success) {
-			throw new ActivityOperateFailException(ApiResponse.REGISTER_ACTIVITY_FAILED);
+			return R.fail(ApiResponse.REGISTER_ACTIVITY_FAILED.getCode(), ApiResponse.REGISTER_ACTIVITY_FAILED.getMsg());
 		}
 		return R.ok(true);
 	}
@@ -103,10 +113,10 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 				.eq(ActivityUser::getUserId, userId));
 		// 2. 状态校验
 		if (record == null) {
-			throw new ActivityOperateFailException(ApiResponse.NO_REGISTERATION);
+			return R.fail(ApiResponse.NO_REGISTERATION.getCode(), ApiResponse.NO_REGISTERATION.getMsg());
 		}
 		if (UserPartStatus.CHECKED_IN.getValue().equals(record.getUserStatus())) {
-			throw new ActivityOperateFailException(ApiResponse.DUPLICATE_CKECK);
+			return R.fail(ApiResponse.DUPLICATE_CKECK.getCode(), ApiResponse.DUPLICATE_CKECK.getMsg());
 		}
 		// 3. 更新签到状态
 		boolean success = update(Wrappers.<ActivityUser>lambdaUpdate()
@@ -116,7 +126,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 				.set(ActivityUser::getUpdateTime, LocalDateTime.now()));
 
 		if (!success) {
-			throw new ActivityOperateFailException(ApiResponse.CKECK_FAILED);
+			return R.fail(ApiResponse.CKECK_FAILED.getCode(), ApiResponse.CKECK_FAILED.getMsg());
 		}
 		return R.ok();
 	}
@@ -130,14 +140,14 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 				.eq(ActivityUser::getUserId, userId));
 		// 2. 校验记录是否存在
 		if (record == null) {
-			throw new ActivityOperateFailException(ApiResponse.NO_REGISTERATION);
+			return R.fail(ApiResponse.NO_REGISTERATION.getCode(), ApiResponse.NO_REGISTERATION.getMsg());
 		}
 		boolean success = update(Wrappers.<ActivityUser>lambdaUpdate()
 				.eq(ActivityUser::getId, record.getId())
 				.set(ActivityUser::getComment, comment)
 				.set(ActivityUser::getUpdateTime, LocalDateTime.now()));
 		if (!success) {
-			throw new ActivityOperateFailException(ApiResponse.COMMENT_FAILED);
+			return R.fail(ApiResponse.COMMENT_FAILED.getCode(), ApiResponse.COMMENT_FAILED.getMsg());
 		}
 		return R.ok();
 	}
@@ -150,7 +160,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 				.eq(ActivityUser::getActivityId, activityId)
 				.eq(ActivityUser::getUserId, userId));
 		if (activityUser != null && activityUser.getSuggestion() != null) {
-			throw new ActivityOperateFailException(ApiResponse.DUPLICATE_SUGGESTION);
+			return R.fail(ApiResponse.DUPLICATE_SUGGESTION.getCode(), ApiResponse.DUPLICATE_SUGGESTION.getMsg());
 		}
 		boolean success = update(Wrappers.<ActivityUser>lambdaUpdate()
 				.set(ActivityUser::getSuggestion, suggestion)
@@ -158,7 +168,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 				.eq(ActivityUser::getActivityId, activityId)
 				.eq(ActivityUser::getUserId, userId));
 		if (!success) {
-			throw new ActivityOperateFailException(ApiResponse.SUGGEST_FAILED);
+			return R.fail(ApiResponse.SUGGEST_FAILED.getCode(), ApiResponse.SUGGEST_FAILED.getMsg());
 		}
 		return R.ok();
 	}

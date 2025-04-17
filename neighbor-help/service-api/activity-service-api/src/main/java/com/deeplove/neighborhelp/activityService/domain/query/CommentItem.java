@@ -38,6 +38,6 @@ public class CommentItem {
 	/**
 	 * 评价时间（格式：yyyy-MM-dd HH:mm:ss）
 	 */
-	@JsonFormat(pattern = "yyyy-MM-ddTHH:mm:ss")
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss", timezone = "UTC")
 	private LocalDateTime createTime;
 }
