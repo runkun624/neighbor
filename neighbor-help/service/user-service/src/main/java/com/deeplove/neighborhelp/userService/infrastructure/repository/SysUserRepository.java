@@ -5,6 +5,7 @@ import com.deeplove.neighborhelp.fileService.infrastructure.feignClient.IFileCli
 import com.deeplove.neighborhelp.userService.domain.IRepository.ISysUserRepository;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.domain.enums.UserStatus;
+import com.deeplove.neighborhelp.userService.domain.service.RoleService;
 import com.deeplove.neighborhelp.userService.infrastructure.mapper.SysUserMapper;
 import com.deeplove.neighborhelp.userService.infrastructure.redis.UserRedis;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -29,7 +30,7 @@ public class SysUserRepository implements ISysUserRepository {
     private UserRedis userRedis;
 
     @Autowired
-    private RemoteUserService remoteUserService;
+    private RoleService roleService;
 
     @Autowired
     IFileClient remoteFileService;
@@ -42,30 +43,8 @@ public class SysUserRepository implements ISysUserRepository {
         if(user==null){
             return null;
         }
-        //多次请求提高健壮性
-        for(int i=0;i<5;i++){
-            LoginUser loginUser = getLoginUser(user);
-            if(loginUser!=null){
-                user.setRoleKeys(loginUser.getRoles().stream().toList());
-                return user;
-            }
-            try {
-                Thread.sleep(200);
-            } catch (InterruptedException e) {
-                log.error("redis-sleepException",e);
-            }
-        }
+        user.setRoleKeys(roleService.getUserRoleByUserId(user.getUserId()));
         return user;
-    }
-
-    private LoginUser getLoginUser(User user) {
-        try{
-            LoginUser loginUser = remoteUserService.infoByUserId(user.getUserId()).getData();
-            return loginUser;
-        }catch (Exception e){
-            log.error("ruoyi-system-error",e);
-            return null;
-        }
     }
 
 
@@ -87,6 +66,9 @@ public class SysUserRepository implements ISysUserRepository {
         User user = new User();
         if(profileMap==null|| profileMap.isEmpty()){
             user = sysUserMapper.selectById(userId);
+            if(user==null){
+                return null;
+            }
             //获取用户在线头像地址
             if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){
                 String httpAvatar=remoteFileService.getPhotoUrl(user.getAvatar(),user.getPhonenumber()).getData();
@@ -116,15 +98,8 @@ public class SysUserRepository implements ISysUserRepository {
 
     @Override
     public User getUserSysInfo(Long userId) {
-        LoginUser loginUser = remoteUserService.infoByUserId(userId).getData();
-        if(loginUser==null){
-            log.error("remoteUserService-error","loginUser is null");
-            return null;
-        }
-        User user = new User();
-        user.setUserId(loginUser.getSysUser().getUserId());
-        user.setRoleKeys(loginUser.getRoles().stream().toList());
-        user.setLoginDate(loginUser.getSysUser().getLoginDate());
+        User user = sysUserMapper.selectById(userId);
+        user.setRoleKeys(roleService.getUserRoleByUserId(userId));
         return user;
     }
 
