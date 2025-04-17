@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Import;
 @SpringBootApplication
 @EnableDiscoveryClient
 @EnableFeignClients(basePackages = {"com.deeplove.neighborhelp.userService",
-                                    "com.ruoyi.system.api",
                                     "com.deeplove.neighborhelp.fileService"
 })
 @Import(com.ruoyi.common.redis.configure.RedisConfig.class)

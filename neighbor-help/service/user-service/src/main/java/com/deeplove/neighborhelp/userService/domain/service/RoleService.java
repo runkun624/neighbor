@@ -11,13 +11,44 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Service
-public class VolunteerRoleService {
+@Slf4j
+public class RoleService {
     @Autowired
     private ISysRoleRepository sysRoleRepository;
     @Autowired
     private ISysUserRoleRepository sysUserRoleRepository;
 
+    /**
+     * 获取用户角色列表
+     * @param userId
+     */
+    @DS("master")
+    @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
+    public List<String> getUserRoleByUserId(Long userId){
+        //获取该用户所有的用户角色关系
+        List<SysUserRole> sysUserRoleList=sysUserRoleRepository.getSysUserRoleList(userId);
+        List<Long> roleIds=new ArrayList<>();
+        for(SysUserRole sysUserRole: sysUserRoleList){
+            roleIds.add(sysUserRole.getRoleId());
+        }
+        if(roleIds.isEmpty()||roleIds==null){
+            log.error("user-role-error","该用户的用户角色为空！");
+            return null;
+        }
+        //获取所有角色值
+        List<String> roleKeys=sysRoleRepository.selectRoleKeysByRoleIds(roleIds);
+        return roleKeys;
+    }
+
+    /**
+     * 保存用户角色
+     * @param userId
+     * @param roleKey
+     */
     @DS("master")
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
     public void saveVolunteerRole(Long userId,String roleKey){
@@ -27,5 +58,4 @@ public class VolunteerRoleService {
         sysUserRole.setUserId(userId);
         sysUserRoleRepository.save(sysUserRole);
     }
-
 }

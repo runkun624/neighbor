@@ -61,5 +61,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
  		)
 	</insert>
 
+	<select id="selectRoleKeysByRoleIds" resultType="String">
+		SELECT role_key
+		FROM sys_role
+		WHERE role_id IN
+		<foreach item="roleId" collection="roleIds" open="(" separator="," close=")">
+			#{roleId}
+		</foreach>
+	</select>
  	
 </mapper> 
