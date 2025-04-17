@@ -5,6 +5,7 @@ import com.deeplove.neighborhelp.userService.domain.IRepository.ISysRoleReposito
 import com.deeplove.neighborhelp.userService.domain.IRepository.ISysUserRoleRepository;
 import com.deeplove.neighborhelp.userService.domain.entity.SysRole;
 import com.deeplove.neighborhelp.userService.domain.entity.SysUserRole;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
