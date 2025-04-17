@@ -45,4 +45,12 @@
         <transmittable-thread-local.version>2.14.4</transmittable-thread-local.version>
     </properties>
 
+    <dependencies>
+        <!-- Sa-Token 权限认证，在线文档：https://sa-token.cc -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-spring-boot3-starter</artifactId>
+            <version>${satoken.version}</version>
+        </dependency>
+    </dependencies>
 </project>
