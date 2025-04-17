@@ -66,6 +66,9 @@ public class SysUserRepository implements ISysUserRepository {
         User user = new User();
         if(profileMap==null|| profileMap.isEmpty()){
             user = sysUserMapper.selectById(userId);
+            if(user==null){
+                return null;
+            }
             //获取用户在线头像地址
             if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){
                 String httpAvatar=remoteFileService.getPhotoUrl(user.getAvatar(),user.getPhonenumber()).getData();

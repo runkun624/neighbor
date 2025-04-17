@@ -335,7 +335,7 @@ public class UserApplication {
      */
     public boolean updatePhone(UserPhoneEditDto userPhoneEditDto){
         //校验手机验证码
-        if(phoneVerifyService.checkPhoneCode(userPhoneEditDto.getNewPhone(),userPhoneEditDto.getNewAccessCode())){
+        if(phoneVerifyService.checkPhoneCode(userPhoneEditDto.getNewPhone(),userPhoneEditDto.getNewAccessCode())==false){
             return false;
         }
         Long userId=StpUtil.getLoginIdAsLong();
@@ -384,7 +384,7 @@ public class UserApplication {
         for(Long userId:userIds){
             User user = sysUserRepository.getSysUserById(userId);
             if (user == null) {
-                return null;
+                continue;
             }
             UserInfoByIdVo userInfoByIdVo=new UserInfoByIdVo().builder()
                     .userId(user.getUserId())
