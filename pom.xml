@@ -125,13 +125,6 @@
             <version>${mybatis-plus-jsqlparser.version}</version> <!-- 确保版本和 MyBatis Plus 主包一致 -->
         </dependency>
 
-        <!-- Sa-Token 权限认证，在线文档：https://sa-token.cc -->
-        <dependency>
-            <groupId>cn.dev33</groupId>
-            <artifactId>sa-token-reactor-spring-boot3-starter</artifactId>
-            <version>${satoken.version}</version>
-        </dependency>
-
         <!-- Sa-Token插件：权限缓存与业务缓存分离 -->
         <dependency>
             <groupId>cn.dev33</groupId>
