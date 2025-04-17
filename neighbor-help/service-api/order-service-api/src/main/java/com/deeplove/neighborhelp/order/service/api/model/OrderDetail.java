@@ -32,6 +32,7 @@ public class OrderDetail {
     private List<String> tags;
     private String userName;
     private Boolean broadcast;
+    private Boolean comment;
     private LocalDateTime startTime;
 
     /**
@@ -55,5 +56,6 @@ public class OrderDetail {
         this.expectStartTime = communityOrder.getExpectStartTime();
         this.startTime = communityOrder.getStartTime();
         this.broadcast = communityOrder.getBroadcast();
+        this.comment = communityOrder.getCommented();
     }
 }

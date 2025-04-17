@@ -4,9 +4,7 @@ package com.deeplove.neighborhelp.userService.application;
 import cn.dev33.satoken.stp.StpUtil;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.dynamic.datasource.annotation.DS;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.deeplove.community.common.core.service.KafkaProducerService;
-import com.deeplove.neighborhelp.userService.constant.UserMatchConstant;
 import com.deeplove.neighborhelp.userService.domain.IRepository.ISysUserRepository;
 import com.deeplove.neighborhelp.userService.domain.IRepository.IUserAddressRepository;
 import com.deeplove.neighborhelp.userService.domain.IRepository.IUserContactsRepository;
@@ -16,8 +14,8 @@ import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import com.deeplove.neighborhelp.userService.domain.entity.UserContact;
 import com.deeplove.neighborhelp.userService.domain.enums.UserRole;
 import com.deeplove.neighborhelp.userService.domain.service.PhoneVerifyService;
+import com.deeplove.neighborhelp.userService.domain.service.RoleService;
 import com.deeplove.neighborhelp.userService.domain.service.UserProfileService;
-import com.deeplove.neighborhelp.userService.domain.service.VolunteerRoleService;
 import com.deeplove.neighborhelp.userService.infrastructure.redis.UserRedis;
 import com.deeplove.neighborhelp.userService.interfaces.dto.*;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
@@ -45,7 +43,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.deeplove.community.common.core.constant.KafkaTopicConstant.USER_EVENT_LOGIN_TOPIC;
-import static org.apache.commons.lang3.StringUtils.getCommonPrefix;
 
 @Slf4j
 @Service
@@ -58,7 +55,7 @@ public class UserApplication {
     private IUserContactsRepository userContactsRepository;
 
     @Autowired
-    VolunteerRoleService volunteerRoleService;
+    RoleService roleService;
     @Autowired
     UserProfileService userProfileService;
     @Autowired
@@ -84,19 +81,20 @@ public class UserApplication {
         if (phone == null || accessCode == null) {
             return null;
         }
-        //todo 验证码暂时未实现  直接忽略这一步 检查手机号和验证码
+        //todo 正式环境改回来
 //        if(!phoneVerifyService.checkPhoneCode(phone,accessCode)) {
 //            return null;
 //        }
-        // 获取或新建用户
+
         User user = sysUserRepository.getSysUserByPhone(phone);
+
+        if (user == null) {
+            user = User.register(phone);
+            roleService.saveVolunteerRole(user.getUserId(),user.getRoleKeys().get(0));
+        }
         //判断用户获取角色微服务是否成功,调取若以服务失败时候无法获得角色
         if(user.getRoleKeys()==null||user.getRoleKeys().isEmpty()){
             return null;
-        }
-        if (user == null) {
-            user = User.register(phone);
-            volunteerRoleService.saveVolunteerRole(user.getUserId(),user.getRoleKeys().get(0));
         }
         //获取在线头像
         if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){
@@ -211,7 +209,7 @@ public class UserApplication {
         //更新用户社工照片字段
         sysUserRepository.updateOnly(user);
         //新增用户社工角色
-        volunteerRoleService.saveVolunteerRole(userId, UserRole.WORKER.getRoleKey());
+        roleService.saveVolunteerRole(userId, UserRole.WORKER.getRoleKey());
         //更新缓存user:sysinfo:{userId}中的role，新增社工角色id
         System.out.println(UserRole.WORKER.getRoleKey());
         userRedis.updateUserRole(userId,UserRole.WORKER.getRoleKey());
@@ -233,14 +231,15 @@ public class UserApplication {
         // 获取或新建用户
         User user = sysUserRepository.getSysUserByPhone(phone);
 
-        //判断用户获取角色微服务是否成功,调取若以服务失败时候无法获得角色
-        if(user.getRoleKeys()==null||user.getRoleKeys().isEmpty()){
-            return null;
-        }
         if (user == null) {
             user = User.register(phone);
             //保存用户角色
-            volunteerRoleService.saveVolunteerRole(user.getUserId(), user.getRoleKeys().get(0));
+            roleService.saveVolunteerRole(user.getUserId(), user.getRoleKeys().get(0));
+        }
+
+        //判断用户获取角色微服务是否成功,调取若以服务失败时候无法获得角色
+        if(user.getRoleKeys()==null||user.getRoleKeys().isEmpty()){
+            return null;
         }
         //获取在线头像
         if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){
@@ -336,7 +335,7 @@ public class UserApplication {
      */
     public boolean updatePhone(UserPhoneEditDto userPhoneEditDto){
         //校验手机验证码
-        if(phoneVerifyService.checkPhoneCode(userPhoneEditDto.getNewPhone(),userPhoneEditDto.getNewAccessCode())){
+        if(phoneVerifyService.checkPhoneCode(userPhoneEditDto.getNewPhone(),userPhoneEditDto.getNewAccessCode())==false){
             return false;
         }
         Long userId=StpUtil.getLoginIdAsLong();
@@ -385,7 +384,7 @@ public class UserApplication {
         for(Long userId:userIds){
             User user = sysUserRepository.getSysUserById(userId);
             if (user == null) {
-                return null;
+                continue;
             }
             UserInfoByIdVo userInfoByIdVo=new UserInfoByIdVo().builder()
                     .userId(user.getUserId())
@@ -411,10 +410,12 @@ public class UserApplication {
         Long userId=StpUtil.getLoginIdAsLong();
         //将原来的默认地址改为非默认地址
         UserAddress userAddress=userAddressRepository.getUserAddressesByDeauft(userId);
-        userAddress.setIsDefault(AddressStateConstants.NOT_DEFAULT_ADDRESS);
-        if(userAddressRepository.updateUserAddress(userAddress)==false)
-        {
-            return false;
+        if(userAddress!=null){
+            userAddress.setIsDefault(AddressStateConstants.NOT_DEFAULT_ADDRESS);
+            if(userAddressRepository.updateUserAddress(userAddress)==false)
+            {
+                return false;
+            }
         }
         //修改新的默认地址
         UserAddress userDefaultAddress=userAddressRepository.getUserAddressesByAddressId(addressId);

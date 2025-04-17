@@ -13,6 +13,8 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.deeplove.neighborhelp.userService.util.GeoHashUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
 import java.util.List;
@@ -79,9 +81,21 @@ public class UserAddressRepository implements IUserAddressRepository {
     }
 
     @Override
+    @DS("neighbor")
+    @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
     public boolean saveAddresses(UserAddress userAddress) {
+        Long userId=StpUtil.getLoginIdAsLong();
+        if(userAddress.getIsDefault()==AddressStateConstants.DEFAULT_ADDRESS&&getUserAddressesByDeauft(userId)!=null){
+            //将原来的默认地址改为非默认地址
+            UserAddress userAddressesDeauft=getUserAddressesByDeauft(userId);
+            userAddressesDeauft.setIsDefault(AddressStateConstants.NOT_DEFAULT_ADDRESS);
+            if(updateUserAddress(userAddress)==false)
+            {
+                return false;
+            }
+        }
         userAddress.setGeohash(geoHashUtil.getGeoHash(userAddress));
-        userAddress.setUserId(StpUtil.getLoginIdAsLong());
+        userAddress.setUserId(userId);
         return userAddressMapper.insertOrUpdate(userAddress);
     }
 

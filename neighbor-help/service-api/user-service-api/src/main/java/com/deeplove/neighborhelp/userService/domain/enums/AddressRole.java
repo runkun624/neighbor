@@ -7,7 +7,8 @@ public enum AddressRole {
 
     OWNER(1,"业主"),
     RENTER(2,"租户"),
-    OTHER(3,"其他");
+    VISITOR(3,"访客"),
+    OTHER(4,"其他");
     private final Integer code;
     private final String info;
 

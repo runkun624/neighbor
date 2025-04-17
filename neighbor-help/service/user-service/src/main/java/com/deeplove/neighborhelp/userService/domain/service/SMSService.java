@@ -75,7 +75,7 @@ public class SMSService {
         String[] captcha=getSMSParam(codeType);
         //将验证码存在redis里面
         String phoneVerifyKey= RedisKeyConstants.PHONE_VERIFY + phone;
-        redisTemplate.opsForValue().set(phoneVerifyKey,captcha[0], 3, TimeUnit.MINUTES);
+        redisTemplate.opsForValue().set(phoneVerifyKey,captcha[0], 5, TimeUnit.MINUTES);
 
         req.setTemplateParamSet(captcha);
         // 通过 client 对象调用 SendSms 方法发起请求，注意请求方法名与请求对象是对应的，返回的 res 是一个 SendSmsResponse 类的实例，与请求对象对应
@@ -96,7 +96,7 @@ public class SMSService {
      */
     public String getTemplateId(String codeType){
         String templateID=null;
-        switch (templateID){
+        switch (codeType){
             case CodeTypeConstant.LOGIN_CODE:
                 templateID=CAPTCHA_TEMPLATE_ID;
                 break;

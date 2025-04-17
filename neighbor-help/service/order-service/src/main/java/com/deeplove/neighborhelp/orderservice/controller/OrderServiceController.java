@@ -284,4 +284,14 @@ public class OrderServiceController extends BaseController {
     public R<Boolean> deleteOrder(@PathVariable Long id) {
         return R.ok(orderService.deleteOrder(id));
     }
+
+    /**
+     * 获取订单统计数量
+     *
+     * @return 操作结果
+     */
+    @GetMapping("/order/user/count/")
+    public R<Long> getOrderCount(@RequestParam(required = false) Integer status) {
+        return R.ok(orderService.getOrderCount(status));
+    }
 }

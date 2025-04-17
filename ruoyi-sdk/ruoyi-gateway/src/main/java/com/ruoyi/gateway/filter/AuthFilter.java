@@ -1,5 +1,6 @@
 package com.ruoyi.gateway.filter;
 
+import cn.dev33.satoken.reactor.context.SaReactorSyncHolder;
 import cn.dev33.satoken.stp.StpUtil;
 import com.ruoyi.gateway.config.properties.ClientApiProperties;
 import org.slf4j.Logger;
@@ -47,9 +48,13 @@ public class AuthFilter implements GlobalFilter, Ordered {
 
         try {
             // 登陆检查
-            if (!StringUtils.matches(url, clientApiProperties.getAuthWhite())
-                    && !StpUtil.isLogin()) {
-                return unauthorizedResponse(exchange, "未登录或登录状态已过期");
+            if (!StringUtils.matches(url, clientApiProperties.getAuthWhite())) {
+                // 先 set 上下文，再调用 Sa-Token 同步 API，并在 finally 里清除上下文
+                SaReactorSyncHolder.setContext(exchange);
+                if (!StpUtil.isLogin()) {
+                    return unauthorizedResponse(exchange, "未登录或登录状态已过期");
+                }
+
             }
 
             // 管理员检查
@@ -60,6 +65,7 @@ public class AuthFilter implements GlobalFilter, Ordered {
         } catch (Exception exception) {
             exception.printStackTrace();
         } finally {
+            SaReactorSyncHolder.clearContext();
             return chain.filter(exchange);
         }
     }

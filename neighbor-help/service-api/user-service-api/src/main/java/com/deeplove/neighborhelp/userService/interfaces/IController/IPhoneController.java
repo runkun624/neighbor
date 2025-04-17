@@ -19,7 +19,7 @@ public interface IPhoneController {
      * @return code
      */
     @GetMapping
-    R<Object> getPhoneCode(@RequestParam String phone,@RequestParam String templateId);
+    R<Object> getPhoneCode(@RequestParam String phone,@RequestParam String codeType);
 
     /**
      * 检查手机验证码和手机号

@@ -62,7 +62,7 @@
         <spring-boot.jdbc.version>3.3.5</spring-boot.jdbc.version>
         <mybatis-plus-jsqlparser.version>3.5.10.1</mybatis-plus-jsqlparser.version>
         <!--saToken-->
-        <satoken.version>1.39.0</satoken.version>
+        <satoken.version>1.42.0</satoken.version>
 
         <!--swagger-->
         <swagger.version>3.0.0</swagger.version>
@@ -123,13 +123,6 @@
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-jsqlparser</artifactId>
             <version>${mybatis-plus-jsqlparser.version}</version> <!-- 确保版本和 MyBatis Plus 主包一致 -->
-        </dependency>
-
-        <!-- Sa-Token 权限认证，在线文档：https://sa-token.cc -->
-        <dependency>
-            <groupId>cn.dev33</groupId>
-            <artifactId>sa-token-spring-boot3-starter</artifactId>
-            <version>${satoken.version}</version>
         </dependency>
 
         <!-- Sa-Token插件：权限缓存与业务缓存分离 -->
