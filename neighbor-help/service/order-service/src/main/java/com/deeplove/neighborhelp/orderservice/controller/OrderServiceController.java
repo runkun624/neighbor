@@ -4,6 +4,7 @@ import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.DelayOrderDetail;
+import com.deeplove.neighborhelp.order.service.api.model.OrderCommentVo;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
 import com.deeplove.neighborhelp.order.service.api.model.WorkerFinishInfo;
@@ -124,7 +125,7 @@ public class OrderServiceController extends BaseController {
      * @return 返回
      */
     @PostMapping("/order/user/direct")
-    R<Long> getOrderListByIdList(@RequestBody DirectOrderDto orderDto) {
+    R<Long> addDirectOrder(@RequestBody DirectOrderDto orderDto) {
         return R.ok(orderService.addDirectOrder(orderDto));
     }
 
@@ -270,7 +271,7 @@ public class OrderServiceController extends BaseController {
      *
      * @return 操作结果
      */
-    @GetMapping("/order/worker/unfinish/")
+    @GetMapping("/order/worker/unfinish")
     public R<Boolean> hasUnfinishedOrder() {
         return R.ok(orderService.hasUnfinishedOrder());
     }
@@ -290,8 +291,19 @@ public class OrderServiceController extends BaseController {
      *
      * @return 操作结果
      */
-    @GetMapping("/order/user/count/")
+    @GetMapping("/order/user/count")
     public R<Long> getOrderCount(@RequestParam(required = false) Integer status) {
         return R.ok(orderService.getOrderCount(status));
+    }
+
+    /**
+     * 获取订单评价信息
+     *
+     * @param comment 是否已评价
+     * @return 订单评价信息
+     */
+    @GetMapping("/order/user/comment")
+    public R<List<OrderCommentVo>> getOrderComment(@RequestParam Boolean comment) {
+        return R.ok(orderService.getOrderComment(comment));
     }
 }

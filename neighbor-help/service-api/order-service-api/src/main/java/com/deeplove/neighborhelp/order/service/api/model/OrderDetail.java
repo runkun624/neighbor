@@ -1,6 +1,8 @@
 package com.deeplove.neighborhelp.order.service.api.model;
 
 import com.deeplove.community.common.core.type.Gender;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,6 +18,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class OrderDetail {
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
     private String orderSn;
     private Integer orderStatus;

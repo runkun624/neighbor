@@ -42,7 +42,7 @@ public interface RemoteCommentService {
      * @param userId 用户的ID，用于查询该用户的评论得分信息。
      * @return 返回一个包含用户评论得分信息的响应对象，状态码为成功。
      */
-    @GetMapping("/score")
+    @GetMapping("/comment/score")
     R<UserCommentScoreVo> getCommentScoreByUserId(@RequestParam Long userId);
 
     /**

@@ -3,6 +3,7 @@ package com.deeplove.neighborhelp.orderservice.service;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
 import com.deeplove.neighborhelp.order.service.api.model.DelayOrderDetail;
+import com.deeplove.neighborhelp.order.service.api.model.OrderCommentVo;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
 import com.deeplove.neighborhelp.order.service.api.model.WorkerFinishInfo;
@@ -119,4 +120,6 @@ public interface IOrderService {
     Boolean deleteOrder(Long id);
 
     Long getOrderCount(Integer status);
+
+    List<OrderCommentVo> getOrderComment(Boolean comment);
 }
