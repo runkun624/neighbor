@@ -6,22 +6,20 @@ import com.deeplove.neighborhlep.balanceService.interfaces.dto.DetailsQueryDto;
 import com.deeplove.neighborhlep.balanceService.interfaces.dto.TransactionDto;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.messaging.handler.annotation.Payload;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
+@RestController
+@RequestMapping("/wallet/sys")
 public interface IWalletSysController {
-    String PREFIX = "/wallet/sys";
 
     /**
      * 获取系统所有余额信息
      *
      * @return 钱包余额信息
      */
-    @PostMapping(PREFIX + "/details")
+    @PostMapping("/details")
     R<List<TransactionRecord>> getAllBalanceDetails(@RequestBody DetailsQueryDto detailsQueryDto);
 
     /**
@@ -29,7 +27,7 @@ public interface IWalletSysController {
      *
      * @param transactionDtos 交易列表
      */
-    @PostMapping(PREFIX)
+    @PostMapping()
     R<Object> createTransactions(@RequestBody List<TransactionDto> transactionDtos) throws RuntimeException;
 
     /**

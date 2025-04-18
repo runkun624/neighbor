@@ -26,14 +26,14 @@ public class WalletUserController implements IWalletUserController {
         List<UserWallet> userBalance = userWalletApplication.getUserBalance(Long.valueOf((String) StpUtil.getLoginId()));
         BalanceVo balanceVo = BalanceVo.builder().userWallets(userBalance).build();
         if (balanceVo.getUserWallets() == null) {
-            return R.fail();
+            return R.fail("当前用户无钱包信息，请创建钱包或联系管理员");
         }
         return R.ok(balanceVo);
     }
 
     @Override
     public R<List<TransactionRecord>> getUserBalanceDetails(Long walletId) {
-        List<TransactionRecord> userTransactionsList = userWalletApplication.getUserBalanceDetails(walletId);
+        List<TransactionRecord> userTransactionsList = userWalletApplication.getUserBalanceDetails(walletId  );
         if (userTransactionsList == null) {
             return R.fail();
         }
