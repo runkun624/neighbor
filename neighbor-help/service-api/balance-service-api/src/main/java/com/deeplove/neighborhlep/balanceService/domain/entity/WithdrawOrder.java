@@ -1,18 +1,17 @@
 package com.deeplove.neighborhlep.balanceService.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.deeplove.neighborhlep.balanceService.domain.vao.BatchId;
 import com.deeplove.community.common.core.type.BatchStatus;
 import com.deeplove.community.common.core.type.WithdrawPlatform;
+import com.deeplove.neighborhlep.balanceService.domain.vao.BatchId;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.core.utils.uuid.IdUtils;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
-import java.time.Instant;
+import java.util.Date;
 
-@Data
+@Getter
+@Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -22,7 +21,9 @@ public class WithdrawOrder {
     private Long walletId;             // 用户ID
     private Long money;               // 提现金额（分）
     private String description;      // 提现描述
-    private Long withdrawTime;    // 提现时间
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date withdrawTime;    // 提现时间
     private WithdrawPlatform platform;         // 提现平台
     private boolean initiate;         // 是否已发起提现（true: 发起提现，false: 还未发起）
     private BatchId batchId;          // SDK批次号
@@ -37,7 +38,7 @@ public class WithdrawOrder {
                 .walletId(walletId)
                 .money(money)
                 .description("用户提现")
-                .withdrawTime(Instant.now().getEpochSecond())
+                .withdrawTime(new Date())
                 .platform(WithdrawPlatform.WX_PAY)
                 .initiate(false)
                 .batchId(null)

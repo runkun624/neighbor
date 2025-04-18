@@ -1,30 +1,30 @@
 package com.deeplove.neighborhlep.balanceService.domain.aggregate;
 
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
 import com.deeplove.neighborhlep.balanceService.domain.entity.WithdrawOrder;
-import com.baomidou.mybatisplus.annotation.TableId;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 
-@Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@Getter
+@Setter
 @TableName(value = "user_wallet")
 public class UserWallet {
     @TableId
     private Long id;
     private Long userId;
     private Long balance;
-    private Long lastWithdrawTime;
+
+    private Date lastWithdrawTime;
 
     @TableField(exist = false)
     private List<TransactionRecord> transactionRecords = new ArrayList<>();
