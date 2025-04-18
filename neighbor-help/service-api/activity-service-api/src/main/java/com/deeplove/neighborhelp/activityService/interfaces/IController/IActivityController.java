@@ -9,6 +9,7 @@ import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.VillageLocationVo;
+import jakarta.annotation.Nullable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -102,7 +103,7 @@ public interface IActivityController {
 	 */
 	@GetMapping()
 	R<PageResult<ActivityBrief>> getActivityList(
-			@RequestParam("tab") String tab,
+			@RequestParam("tab") @Nullable  String tab,
 			@RequestParam("status") String status,
 			@RequestParam("villageCode") String villageCode,
 			@RequestParam(defaultValue = "1",value="page") Integer page,

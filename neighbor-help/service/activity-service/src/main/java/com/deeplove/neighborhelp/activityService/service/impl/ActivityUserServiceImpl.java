@@ -123,7 +123,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 				.eq(ActivityUser::getActivityId, activityId)
 				.eq(ActivityUser::getUserId, userId)
 				.set(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN.getValue())
-				.set(ActivityUser::getUpdateTime, LocalDateTime.now()));
+				.set(ActivityUser::getCheckinTime, LocalDateTime.now()));
 
 		if (!success) {
 			return R.fail(ApiResponse.CKECK_FAILED.getCode(), ApiResponse.CKECK_FAILED.getMsg());
@@ -137,10 +137,16 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 		// 1. 查询用户活动记录
 		ActivityUser record = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
-				.eq(ActivityUser::getUserId, userId));
+				.eq(ActivityUser::getUserId, userId)
+				.eq(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN.getValue()));
 		// 2. 校验记录是否存在
 		if (record == null) {
 			return R.fail(ApiResponse.NO_REGISTERATION.getCode(), ApiResponse.NO_REGISTERATION.getMsg());
+		}
+		// 新增活动状态校验（需根据实际枚举值调整）
+		String activityStatus = activityMapper.selectById(activityId).getStatus();
+		if (!ActivityStatusEnum.ENDED.getValue().equals(activityStatus)) {
+			return R.fail(ApiResponse.ACTIVITY_STATUS_INCORRECT.getCode(), ApiResponse.ACTIVITY_STATUS_INCORRECT.getMsg());
 		}
 		boolean success = update(Wrappers.<ActivityUser>lambdaUpdate()
 				.eq(ActivityUser::getId, record.getId())
@@ -158,9 +164,15 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 		//1查询是否已提交过建议
 		ActivityUser activityUser = baseMapper.selectOne(Wrappers.<ActivityUser>lambdaQuery()
 				.eq(ActivityUser::getActivityId, activityId)
-				.eq(ActivityUser::getUserId, userId));
+				.eq(ActivityUser::getUserId, userId)
+				.eq(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN.getValue()));
 		if (activityUser != null && activityUser.getSuggestion() != null) {
 			return R.fail(ApiResponse.DUPLICATE_SUGGESTION.getCode(), ApiResponse.DUPLICATE_SUGGESTION.getMsg());
+		}
+		// 新增活动状态校验（需根据实际枚举值调整）
+		String activityStatus = activityMapper.selectById(activityId).getStatus();
+		if (!ActivityStatusEnum.ENDED.getValue().equals(activityStatus)) { // 假设 ENDED 是结束状态
+			return R.fail(ApiResponse.ACTIVITY_STATUS_INCORRECT.getCode(), ApiResponse.ACTIVITY_STATUS_INCORRECT.getMsg());
 		}
 		boolean success = update(Wrappers.<ActivityUser>lambdaUpdate()
 				.set(ActivityUser::getSuggestion, suggestion)

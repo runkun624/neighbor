@@ -52,7 +52,7 @@ public interface IActivityUserController {
 	 * @param comment
 	 * @return
 	 */
-	@PutMapping(value = "/comment" ,consumes = MediaType.MULTIPART_FORM_DATA_VALUE )
+	@PutMapping(value = "/comment" )
 	R<Void> commentActivity(
 			@RequestParam("activityId") Long activityId,
 			@RequestParam("comment") String comment
@@ -63,7 +63,7 @@ public interface IActivityUserController {
 	 * @param suggestion 建议内容（Form参数）
 	 * @return 操作结果
 	 */
-	@PutMapping(value = "/suggest", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	@PutMapping(value = "/suggest")
 	R<Void> submitSuggestion(
 			@RequestParam("activityId") Long activityId,
 			@RequestParam("suggestion") String suggestion
