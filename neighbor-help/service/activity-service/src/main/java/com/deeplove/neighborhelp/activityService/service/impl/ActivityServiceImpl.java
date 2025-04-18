@@ -51,6 +51,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.Duration;
@@ -102,21 +103,22 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         //将activity 赋值给activityDetailVo（无已报名字段）
         BeanUtils.copyProperties(activity, activityDetailVo);
         //R<User> userResult = userFeignService.getUserSelfProfile();
-        //获取活动发布者的id，并根据id获取活动发布者的手机号，并根据图片名得到图片url地址
+        //获取活动发布者的id，并根据图片名得到图片url地址
         long createUserId = activity.getCreatedUserid();
-        R<LoginUser> userResult = remoteUserService.infoByUserId(createUserId);
-        if (userResult == null || !Objects.equals(userResult.getCode(), "200") || userResult.getData() == null) {
-            log.error("查看活动详情时，调用ruoyi用户模块失败");
-            return R.fail(ApiResponse.SYSTEM_ERROR.getCode(), ApiResponse.SYSTEM_ERROR.getMsg());
-        }
-        SysUser user = userResult.getData().getSysUser();
-        String phone = user.getPhonenumber();
-        if (StringUtils.isBlank(phone)) {
-            log.error("查看活动详情时，调用ruoyi用户模块取的数据中手机号为空");
-            return R.fail(ApiResponse.SYSTEM_ERROR.getCode(), ApiResponse.SYSTEM_ERROR.getMsg());
-        }
+//        R<LoginUser> userResult = remoteUserService.infoByUserId(createUserId);
+//        if (userResult == null || !Objects.equals(userResult.getCode(), "200") || userResult.getData() == null) {
+//            log.error("查看活动详情时，调用ruoyi用户模块失败");
+//            return R.fail(ApiResponse.SYSTEM_ERROR.getCode(), ApiResponse.SYSTEM_ERROR.getMsg());
+//        }
+//        SysUser user = userResult.getData().getSysUser();
+//        String phone = user.getPhonenumber();
+//        if (StringUtils.isBlank(phone)) {
+//            log.error("查看活动详情时，调用ruoyi用户模块取的数据中手机号为空");
+//            return R.fail(ApiResponse.SYSTEM_ERROR.getCode(), ApiResponse.SYSTEM_ERROR.getMsg());
+//        }
         //根据图片名，调用文件服务查询图片url
-        activityDetailVo.setPicture(fileFeignService.getPhotoUrl(activity.getPicture(), phone).getData());
+        activityDetailVo.setPicture(
+                fileFeignService.getPhotoUrl(activity.getPicture(), String.valueOf(createUserId)).getData());
         //处理时间复制问题
         activityDetailVo.setStartTime(activity.getStartTime().toString());
         //不处于已结束状态的活动其endtime字段为null，转换为空字符串
@@ -147,18 +149,19 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         Activity activity = baseMapper.selectById(activityId);
         BeanUtils.copyProperties(activity, activityReportVo);
         long createUserId = activity.getCreatedUserid();
-        R<LoginUser> userResult = remoteUserService.infoByUserId(createUserId);
-        if (userResult == null || !Objects.equals(userResult.getCode(), "200") || userResult.getData() == null) {
-            log.error("查看活动简报时，调用ruoyi用户模块失败");
-            return R.fail(ApiResponse.SYSTEM_ERROR.getCode(), ApiResponse.SYSTEM_ERROR.getMsg());
-        }
-        SysUser user = userResult.getData().getSysUser();
-        String phone = user.getPhonenumber();
-        if (StringUtils.isBlank(phone)) {
-            log.error("查看活动简报时，调用ruoyi用户模块取的数据中手机号为空");
-            return R.fail(ApiResponse.SYSTEM_ERROR.getCode(), ApiResponse.SYSTEM_ERROR.getMsg());
-        }
-        activityReportVo.setPicture(fileFeignService.getPhotoUrl(activity.getPicture(), phone).getData());
+//        R<LoginUser> userResult = remoteUserService.infoByUserId(createUserId);
+//        if (userResult == null || !Objects.equals(userResult.getCode(), "200") || userResult.getData() == null) {
+//            log.error("查看活动简报时，调用ruoyi用户模块失败");
+//            return R.fail(ApiResponse.SYSTEM_ERROR.getCode(), ApiResponse.SYSTEM_ERROR.getMsg());
+//        }
+//        SysUser user = userResult.getData().getSysUser();
+//        String phone = user.getPhonenumber();
+//        if (StringUtils.isBlank(phone)) {
+//            log.error("查看活动简报时，调用ruoyi用户模块取的数据中手机号为空");
+//            return R.fail(ApiResponse.SYSTEM_ERROR.getCode(), ApiResponse.SYSTEM_ERROR.getMsg());
+//        }
+        activityReportVo.setPicture(fileFeignService.getPhotoUrl(activity.getPicture(), String.valueOf(createUserId))
+                .getData());
         activityReportVo.setActivityId(activity.getId());
         activityReportVo.setStartTime(activity.getStartTime().toString());
         activityReportVo.setEndTime(ConvertUtils.safeToString(activity.getEndTime()));
@@ -188,7 +191,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         activityReportVo.setActivityDetailCount(activityDetailCount);
         activityReportVo.setActivityActivistCount(activityActivistCount);
         List<ReportItem> items = reports.stream()
-                .map(report -> convertToReportItem(report, phone))
+                .map(report -> convertToReportItem(report, String.valueOf(createUserId)))
                 .toList();
         activityReportVo.setReportItems(items);
         return R.ok(activityReportVo);
@@ -207,19 +210,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         if (baseMapper.insert(activity) <= 0) {
             return R.fail(ApiResponse.PUBLISH_ACTIVITY_FAILED.getCode(), ApiResponse.PUBLISH_ACTIVITY_FAILED.getMsg());
         }
-        String phone = null;
         try {
-            R<LoginUser> userResult = remoteUserService.infoByUserId(userId);
-            if (userResult == null || !Objects.equals(userResult.getCode(), "200") || userResult.getData() == null) {
-                log.error("发布活动时，调用ruoyi用户模块失败");
-                return R.fail(ApiResponse.SYSTEM_ERROR.getCode(), ApiResponse.SYSTEM_ERROR.getMsg());
-            }
-            SysUser user = userResult.getData().getSysUser();
-            phone = user.getPhonenumber();
-            if (StringUtils.isBlank(phone)) {
-                log.error("发布活动时，调用ruoyi用户模块取得数据中手机号为空");
-                return R.fail(ApiResponse.SYSTEM_ERROR.getCode(), ApiResponse.SYSTEM_ERROR.getMsg());
-            }
             String qrContent = String.valueOf(activity.getId());
             byte[] qrCodeBytes = generateQrCode(qrContent);
             // 转换为MultipartFile
@@ -229,8 +220,8 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
                     "image/png",
                     qrCodeBytes
             );
-            R<String> uploadResult = fileFeignService.uploadFile(qrCodeFile, phone);
-            if (uploadResult == null || !Objects.equals(uploadResult.getCode(), "200") || userResult.getData() == null) {
+            R<String> uploadResult = fileFeignService.uploadFile(qrCodeFile, String.valueOf(userId));
+            if (uploadResult == null || !Objects.equals(uploadResult.getCode(), "200") || uploadResult.getData() == null) {
                 log.error("发布活动时，调用文件服务返回数据中文件名为空");
                 return R.fail(ApiResponse.SYSTEM_ERROR.getCode(), ApiResponse.SYSTEM_ERROR.getMsg());
             }
@@ -238,7 +229,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
             activity.setQrcode(fileName);
             if (baseMapper.updateById(activity) <= 0) {
                 log.error("更新qrcode失败");
-                R<Object> response = fileFeignService.deleteFile(fileName, phone);
+                R<Object> response = fileFeignService.deleteFile(fileName, String.valueOf(userId));
                 if (!Objects.equals(response.getCode(), "200")) {
                     log.error("OSS删除失败 | 路径:{} | 原因:{}", fileName, response.getMsg());
                     return R.fail(ApiResponse.PUBLISH_ACTIVITY_FAILED.getCode(), ApiResponse.PUBLISH_ACTIVITY_FAILED.getMsg());
@@ -295,24 +286,13 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
                 BeanUtils.copyProperties(reportItem, reportVo);
                 return R.ok(reportVo);
             }
-        }catch(Exception e) {
+        } catch (Exception e) {
             if (attachments != null) {
                 //失败后清理OSS数据
                 long userId = StpUtil.getLoginIdAsLong();
-                R<LoginUser> userResult = remoteUserService.infoByUserId(userId);
-                if (userResult == null || !Objects.equals(userResult.getCode(), "200") || userResult.getData() == null) {
-                    log.error("发布简报时，调用ruoyi用户模块失败");
-                    return R.fail(ApiResponse.PUBLISH_REPORT_FAILED.getCode(), ApiResponse.PUBLISH_REPORT_FAILED.getMsg());
-                }
-                SysUser user = userResult.getData().getSysUser();
-                String phone = user.getPhonenumber();
-                if (StringUtils.isBlank(phone)) {
-                    log.error("发布简报时，调用ruoyi用户模块取得数据中手机号为空");
-                    return R.fail(ApiResponse.PUBLISH_REPORT_FAILED.getCode(), ApiResponse.PUBLISH_REPORT_FAILED.getMsg());
-                }
                 for (String attachment : attachments) {
                     try {
-                        R<Object> response = fileFeignService.deleteFile(attachment, phone);
+                        R<Object> response = fileFeignService.deleteFile(attachment, String.valueOf(userId));
                         if (!Objects.equals(response.getCode(), "200")) {
                             log.error("OSS删除失败 | 路径:{} | 原因:{}", attachment, response.getMsg());
                             return R.fail(ApiResponse.PUBLISH_REPORT_FAILED.getCode(), ApiResponse.PUBLISH_REPORT_FAILED.getMsg());

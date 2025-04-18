@@ -121,16 +121,8 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 		).getQrcode();
 		//2.得到登录用户的id
 		long userId = StpUtil.getLoginIdAsLong();
-		//3.调用用户模块，得到用户信息
-		R<LoginUser> userResult = remoteUserService.infoByUserId(userId);
-		if (!Objects.equals(userResult.getCode(), "200")) {
-			log.error("下载签到二维码时，调用用户模块失败");
-			return R.fail("下载签到二维码失败");
-		}
-		SysUser user = userResult.getData().getSysUser();
-		String phone = user.getPhonenumber();
 		//根据文件名调用文件模块的接口，得到url
-		R<String> url = fileFeignService.getPhotoUrl(qrCode, phone);
+		R<String> url = fileFeignService.getPhotoUrl(qrCode, String.valueOf(userId));
 		if (Objects.equals(url.getCode(), "200")) {
 			//4.调用文件模块，得到url
 			return R.ok(url.getData());

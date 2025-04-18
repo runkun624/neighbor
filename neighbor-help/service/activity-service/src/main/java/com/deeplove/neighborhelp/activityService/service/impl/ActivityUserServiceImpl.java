@@ -40,13 +40,7 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
 	public R<UserActivityVo> signUpActivity(Long activityId) {
 		ActivityUser activityUser = new ActivityUser();
 		long userId = StpUtil.getLoginIdAsLong();
-		// 获取用户身份
-//		LoginUser loginUser = remoteUserService.infoByUserId(userId).getData();
 		R<LoginUser> response = remoteUserService.infoByUserId(userId);
-		log.info("Response from remote service: {}", response);
-//		if (response == null || !response.isSuccess()) {
-//			return R.fail("获取用户信息失败");
-//		}
 		LoginUser loginUser = response.getData();
 		List<String> roles =  loginUser.getRoles().stream().toList();
 		String userRole = ConvertUtils.getCurrentUserRole(roles);
