@@ -16,17 +16,17 @@ import org.springframework.web.multipart.MultipartFile;
 @Component
 public class IFileContollerFallBack implements IFileClient {
     @Override
-    public R<String> uploadFile(MultipartFile file, String phone) {
+    public R<String> uploadFile(MultipartFile file, String userId) {
         return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
     }
 
     @Override
-    public R<Object> deleteFile(@RequestParam String fileName,@RequestParam String phone) {
+    public R<Object> deleteFile(@RequestParam String fileName,@RequestParam String userId) {
         return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
     }
 
     @Override
-    public R<String> getPhotoUrl(@RequestParam String fileName, @RequestParam String phone) {
+    public R<String> getPhotoUrl(@RequestParam String fileName, @RequestParam String userId) {
         return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
     }
 }

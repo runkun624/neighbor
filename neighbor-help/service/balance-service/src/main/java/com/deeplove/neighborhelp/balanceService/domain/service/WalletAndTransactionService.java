@@ -48,9 +48,9 @@ public class WalletAndTransactionService {
      * - 其它的收入流水（synced为false）则等待批处理进行刷入
      *
      * @param transactionRecords 流水记录列表
-     * @return
+     *
      */
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void processAndSaveBatch(List<TransactionRecord> transactionRecords) {
         // 缓存回滚
         List<Runnable> rollbackActions = new ArrayList<>();

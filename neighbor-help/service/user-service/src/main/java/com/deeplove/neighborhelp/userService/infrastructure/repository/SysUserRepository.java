@@ -71,7 +71,7 @@ public class SysUserRepository implements ISysUserRepository {
             }
             //获取用户在线头像地址
             if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){
-                String httpAvatar=remoteFileService.getPhotoUrl(user.getAvatar(),user.getPhonenumber()).getData();
+                String httpAvatar=remoteFileService.getPhotoUrl(user.getAvatar(),user.getUserId().toString()).getData();
                 user.setHttpavatar(httpAvatar);
             }
             //向redis缓存用户资料

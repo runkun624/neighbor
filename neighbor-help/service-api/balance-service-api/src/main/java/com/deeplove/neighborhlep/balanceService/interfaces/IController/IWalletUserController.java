@@ -4,22 +4,20 @@ import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
 import com.deeplove.neighborhlep.balanceService.domain.entity.WithdrawOrder;
 import com.deeplove.neighborhlep.balanceService.interfaces.vo.BalanceVo;
 import com.ruoyi.common.core.domain.R;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RestController
+@RequestMapping("/wallet/user")
 public interface IWalletUserController {
-    String PREFIX = "/wallet/user";
 
     /**
      * 获取用户总余额信息
      *
      * @return 用户总余额信息
      */
-    @GetMapping(PREFIX)
+    @GetMapping("")
     R<BalanceVo> getUserBalance();
 
     /**
@@ -27,7 +25,7 @@ public interface IWalletUserController {
      *
      * @return 用户收支明细列表
      */
-    @GetMapping(PREFIX + "/{walletId}/details")
+    @GetMapping("/{walletId}/details")
     R<List<TransactionRecord>> getUserBalanceDetails(@PathVariable Long walletId);
 
     /**
@@ -36,6 +34,6 @@ public interface IWalletUserController {
      *
      * @return 提现结果
      */
-    @PostMapping(PREFIX + "/{walletId}/withdraw")
+    @PostMapping("/withdraw")
     R<Object> withdrawBalance(@RequestBody WithdrawOrder withdrawOrder);
 }

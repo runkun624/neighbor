@@ -2,9 +2,9 @@ package com.deeplove.neighborhelp.balanceService.application;
 
 import com.deeplove.community.common.core.type.TransactionType;
 import com.deeplove.neighborhelp.balanceService.domain.IRepository.IUserWalletRepository;
+import com.deeplove.neighborhelp.balanceService.domain.service.WalletAndTransactionService;
 import com.deeplove.neighborhlep.balanceService.domain.aggregate.UserWallet;
 import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
-import com.deeplove.neighborhelp.balanceService.domain.service.WalletAndTransactionService;
 import com.deeplove.neighborhlep.balanceService.domain.entity.WithdrawOrder;
 import com.deeplove.neighborhlep.balanceService.interfaces.dto.ChargeDto;
 import com.deeplove.neighborhlep.balanceService.interfaces.dto.DetailsQueryDto;
@@ -14,7 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class SysWalletApplication {
@@ -32,7 +33,7 @@ public class SysWalletApplication {
      */
     public boolean createTransaction(List<TransactionDto> transactionDto) {
         // 转换 dto --> entity
-        List<TransactionRecord> transactionRecords = TransactionRecord.from(transactionDto);
+        List<TransactionRecord> transactionRecords = buildRecord(transactionDto);
 
         // 复杂的业务使用service去处理。检查流水记录是否合法。
         if (!walletAndTransactionService.verifyTransaction(transactionRecords)) {
@@ -46,6 +47,36 @@ public class SysWalletApplication {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    private List<TransactionRecord> buildRecord(List<TransactionDto> transactionDtos) {
+        List<TransactionRecord> result = new ArrayList<>();
+        for (TransactionDto transactionDto : transactionDtos) {
+            String description = transactionDto.getDescription() == null
+                    ? transactionDto.getType().getDescription()
+                    : transactionDto.getDescription();
+            Long id = transactionDto.getId() == null
+                    ? IdUtils.snowflakeId()
+                    : transactionDto.getId();
+            TransactionRecord transactionRecord = getTransactionRecord(transactionDto, id, description);
+
+            result.add(transactionRecord);
+        }
+
+        return result;
+    }
+
+    private static TransactionRecord getTransactionRecord(TransactionDto transactionDto, Long id, String description) {
+        TransactionRecord transactionRecord = new TransactionRecord();
+        transactionRecord.setId(id);
+        transactionRecord.setWalletId(transactionDto.getWalletId());
+        transactionRecord.setMoney(transactionDto.getMoney());
+        transactionRecord.setType(transactionDto.getType());
+        transactionRecord.setDescription(description);
+        transactionRecord.setRelatedUserId(transactionDto.getRelatedUserId());
+        transactionRecord.setOrderId(transactionDto.getBusinessId());
+        transactionRecord.setSynced(false);
+        return transactionRecord;
     }
 
     /**
@@ -82,16 +113,15 @@ public class SysWalletApplication {
         }
 
         // 创建充值记录
-        TransactionRecord transactionRecord = TransactionRecord.builder()
-                .id(IdUtils.snowflakeId())
-                .walletId(walletId)
-                .money(chargeDto.getMoney())
-                .type(TransactionType.CHARGE_INCOME)
-                .description(TransactionType.CHARGE_INCOME.getDescription())
-                .orderId(chargeDto.getPayId())
-                .relatedUserId(userWallet.getUserId())
-                .synced(true)
-                .build();
+        TransactionRecord transactionRecord = new TransactionRecord();
+        transactionRecord.setId(IdUtils.snowflakeId());
+        transactionRecord.setWalletId(walletId);
+        transactionRecord.setMoney(chargeDto.getMoney());
+        transactionRecord.setType(TransactionType.CHARGE_INCOME);
+        transactionRecord.setDescription(TransactionType.CHARGE_INCOME.getDescription());
+        transactionRecord.setRelatedUserId(chargeDto.getPayId());
+        transactionRecord.setOrderId(userWallet.getUserId());
+        transactionRecord.setSynced(true);
 
         try {
             // 保存充值记录（从缓存处理）
@@ -112,16 +142,15 @@ public class SysWalletApplication {
         }
 
         // 创建提现记录
-        WithdrawOrder withdrawOrderRecord = WithdrawOrder.userWithdraw(userWallet.getUserId(), withdrawalAmount);
-        TransactionRecord transactionRecord = TransactionRecord.builder()
-                .id(IdUtils.snowflakeId())
-                .walletId(withdrawOrderRecord.getWalletId())
-                .money(withdrawOrderRecord.getMoney())
-                .type(TransactionType.WITHDRAW_COST)
-                .description(TransactionType.WITHDRAW_COST.getDescription())
-                .relatedUserId(userId)
-                .orderId(withdrawOrderRecord.getId())
-                .build();
+        WithdrawOrder withdrawOrderRecord = WithdrawOrder.userWithdraw(userWallet.getId(), withdrawalAmount);
+        TransactionRecord transactionRecord = new TransactionRecord();
+        transactionRecord.setId(IdUtils.snowflakeId());
+        transactionRecord.setWalletId(withdrawOrderRecord.getWalletId());
+        transactionRecord.setMoney(withdrawOrderRecord.getMoney());
+        transactionRecord.setType(TransactionType.WITHDRAW_COST);
+        transactionRecord.setDescription(TransactionType.WITHDRAW_COST.getDescription());
+        transactionRecord.setRelatedUserId(userId);
+        transactionRecord.setOrderId(withdrawOrderRecord.getId());
 
         try {
             // 同步缓存，扣除余额

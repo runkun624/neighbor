@@ -93,7 +93,7 @@ public class UserController implements IUserController {
     @Override
     public R<UserAddress> searchAddress(Long addressId) {
         UserAddress userAddress=userApplication.searchAddress(addressId);
-        if(userApplication.searchAddress(addressId)==null){
+        if(userAddress==null){
             return R.fail(ApiResponse.NOT_FOUND_ADDRESS.getCode(),ApiResponse.NOT_FOUND_ADDRESS.getMsg());
         }
         return R.ok(userAddress);

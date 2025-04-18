@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -42,13 +43,23 @@ public class WalletRedis {
         if (hashMap.isEmpty()) {
             return null;
         }
-        // 将hashMap转换为UserWallet对象
-        return UserWallet.builder()
-                .id(walletId)
-                .userId((Long) hashMap.get("userId"))
-                .balance((Long) hashMap.get("balance"))
-                .lastWithdrawTime((Long) hashMap.get("lastWithdrawTime"))
-                .build();
+        Date lastWithdrawTime = (Date) hashMap.get("lastWithdrawTime");
+        if (lastWithdrawTime == null) {
+            // 将hashMap转换为UserWallet对象
+            return UserWallet.builder()
+                    .id(walletId)
+                    .userId((Long) hashMap.get("userId"))
+                    .balance((Long) hashMap.get("balance"))
+                    .build();
+        } else {
+            return UserWallet.builder()
+                    .id(walletId)
+                    .userId((Long) hashMap.get("userId"))
+                    .balance((Long) hashMap.get("balance"))
+                    .lastWithdrawTime(lastWithdrawTime)
+                    .build();
+        }
+
     }
 
     /**
