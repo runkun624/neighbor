@@ -101,6 +101,10 @@ public class UserAddressRepository implements IUserAddressRepository {
 
     @Override
     public UserAddress searchAddresses(Long addressId) {
+        //没有传入addressId的前提下，返回默认地址
+        if(addressId==null){
+            return getUserAddressesByDeauft(StpUtil.getLoginIdAsLong());
+        }
         return userAddressMapper.selectById(addressId);
     }
 

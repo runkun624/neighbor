@@ -433,7 +433,7 @@ public class UserApplication {
     }
 
     /**
-     * 根据地址id查询地址
+     * 根据地址id查询地址，没有传入条件下返回默认地址
      * @param addressId
      * @return
      */
