@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
 import com.deeplove.neighborhlep.balanceService.domain.entity.WithdrawOrder;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 
 import java.util.ArrayList;
@@ -24,6 +25,7 @@ public class UserWallet {
     private Long userId;
     private Long balance;
 
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date lastWithdrawTime;
 
     @TableField(exist = false)
