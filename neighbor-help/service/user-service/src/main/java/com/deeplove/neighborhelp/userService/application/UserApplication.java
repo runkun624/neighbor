@@ -98,7 +98,7 @@ public class UserApplication {
         }
         //获取在线头像
         if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){
-            String httpAvatar=remoteFileService.getPhotoUrl(user.getAvatar(),user.getPhonenumber()).getData();
+            String httpAvatar=remoteFileService.getPhotoUrl(user.getAvatar(),user.getUserId().toString()).getData();
             user.setHttpavatar(httpAvatar);
         }
         // 登录并保存该用户
@@ -193,9 +193,9 @@ public class UserApplication {
         for (MultipartFile file : pictures) {
             if (!file.isEmpty()) {
                 // 保存文件
-                String fileName = remoteFileService.uploadFile(file,user.getPhonenumber()).getData();
+                String fileName = remoteFileService.uploadFile(file,userId.toString()).getData();
                 //获取在线url
-                String url = remoteFileService.getPhotoUrl(fileName,user.getPhonenumber()).getData();
+                String url = remoteFileService.getPhotoUrl(fileName,userId.toString()).getData();
                 //数据库存储的是文件名，返回的是在线链接
                 volunteer+=fileName;
                 photos.add(url);
@@ -243,7 +243,7 @@ public class UserApplication {
         }
         //获取在线头像
         if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){
-            String httpAvatar=remoteFileService.getPhotoUrl(user.getAvatar(),user.getPhonenumber()).getData();
+            String httpAvatar=remoteFileService.getPhotoUrl(user.getAvatar(),user.getUserId().toString()).getData();
             user.setHttpavatar(httpAvatar);
         }
         // 登录并保存该用户
@@ -276,15 +276,15 @@ public class UserApplication {
         User user=sysUserRepository.getSysUserById(userId);
         //删除旧的头像
         if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){
-            remoteFileService.deleteFile(user.getAvatar(),user.getPhonenumber());
+            remoteFileService.deleteFile(user.getAvatar(),userId.toString());
         }
         //上传新的头像
-        String fileName=remoteFileService.uploadFile(file,user.getPhonenumber()).getData();
+        String fileName=remoteFileService.uploadFile(file,userId.toString()).getData();
         if(fileName==null||fileName.isEmpty()){
             return null;
         }
         //获取头像连接
-        String httpAvatar=remoteFileService.getPhotoUrl(fileName,user.getPhonenumber()).getData();
+        String httpAvatar=remoteFileService.getPhotoUrl(fileName,userId.toString()).getData();
         //更新redis缓存
         user.setAvatar(fileName);
         user.setHttpavatar(httpAvatar);
@@ -433,7 +433,7 @@ public class UserApplication {
     }
 
     /**
-     * 根据地址id查询地址
+     * 根据地址id查询地址，传入0的情况下下返回默认地址
      * @param addressId
      * @return
      */

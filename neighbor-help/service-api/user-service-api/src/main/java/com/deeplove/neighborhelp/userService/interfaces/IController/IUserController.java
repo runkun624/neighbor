@@ -137,7 +137,7 @@ public interface IUserController {
     public R<Object> updateAddress(@RequestBody UserAddress userAddress);
 
     /**
-     * 查询地址
+     * 查询地址，传值为0的条件下传入默认地址
      * @param addressId
      * @return
      */
