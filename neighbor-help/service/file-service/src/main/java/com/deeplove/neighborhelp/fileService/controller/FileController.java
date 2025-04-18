@@ -17,23 +17,23 @@ public class FileController implements IFileController {
     @Autowired
     CosService cosService;
 
-    public R<String> uploadFile (MultipartFile file,String phone){
-        String fileName=cosService.uploadPhoto(file,phone);
+    public R<String> uploadFile (MultipartFile file,String userId){
+        String fileName=cosService.uploadPhoto(file,userId);
         if(fileName==null||fileName.isEmpty()){
             return R.fail(ApiResponse.FILE_UPLOAD_FAILED.getCode(),ApiResponse.FILE_UPLOAD_FAILED.getMsg());
         }
         return R.ok(fileName);
     }
 
-    public R<Object> deleteFile (String fileName,String phone){
-        if(!cosService.deletePhoto(fileName, phone)){
+    public R<Object> deleteFile (String fileName,String userId){
+        if(!cosService.deletePhoto(fileName, userId)){
             return R.fail(ApiResponse.FILE_DELETE_FAILED.getCode(),ApiResponse.FILE_DELETE_FAILED.getMsg());
         }
         return R.ok();
     }
 
-    public R<String> getPhotoUrl (String fileName, String phone){
-        String url=cosService.getPhotoUrl(fileName,phone);
+    public R<String> getPhotoUrl (String fileName, String userId){
+        String url=cosService.getPhotoUrl(fileName,userId);
         if(url==null||url.isEmpty()){
             return R.fail(ApiResponse.FILE_GET_FAILED.getCode(),ApiResponse.FILE_GET_FAILED.getMsg());
         }

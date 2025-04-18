@@ -11,7 +11,6 @@ import jakarta.annotation.PreDestroy;
 import net.coobird.thumbnailator.Thumbnails;
 import org.apache.commons.io.output.ByteArrayOutputStream;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -49,10 +48,10 @@ public class CosService {
      * 上传用户照片(带压缩和安全检测)
      */
     @Transactional
-    public String uploadPhoto(MultipartFile file,String phone) {
+    public String uploadPhoto(MultipartFile file,String userId) {
         // 生成唯一文件名
         String fileName = getNewFileName(file);
-        String filePath = phone + "/" + fileName;
+        String filePath = userId + "/" + fileName;
         // 压缩图片
         try (InputStream inputStream = compressImage(file)) {
             ObjectMetadata metadata = new ObjectMetadata();
@@ -68,23 +67,16 @@ public class CosService {
             //图片过大，上传失败
             return null;
         }
-
-        // 安全检测
-        boolean isSafe = checkImageSafety(fileName,phone);
-        if (!isSafe) {
-            deletePhoto(fileName, phone);
-            return null;
-        }
         return fileName;
     }
 
     /**
      * 获取照片URL(7天有效期)
      */
-    public String getPhotoUrl(String fileName, String phone) {
+    public String getPhotoUrl(String fileName, String userId) {
 
         // 获取存储路径
-        String filePath = phone+ "/" + fileName;
+        String filePath = userId+ "/" + fileName;
 
         // 生成预签名URL
         GeneratePresignedUrlRequest request = new GeneratePresignedUrlRequest(
@@ -103,8 +95,8 @@ public class CosService {
          * 删除指定照片
          */
     @Transactional
-    public boolean deletePhoto(String fileName,String phone) {
-        String filePath = phone + "/" + fileName;
+    public boolean deletePhoto(String fileName,String userId) {
+        String filePath = userId + "/" + fileName;
         try {
             cosClient.deleteObject(cosConfig.getBucketName(), filePath);
         } catch (Exception e) {
@@ -117,8 +109,8 @@ public class CosService {
      * 删除整个用户文件夹(按手机号)
      */
     @Transactional
-    public boolean deleteUserFolder(String telephone) {
-        String folderPath = telephone + "/";
+    public boolean deleteUserFolder(String teleuserId) {
+        String folderPath = teleuserId + "/";
 
         try {
             // 列出文件夹下所有对象
@@ -190,8 +182,8 @@ public class CosService {
     /**
      * 腾讯云内容安全检测
      */
-    private boolean checkImageSafety(String fileName, String phone)  {
-//        String tempUrl = getPhotoUrl(fileName, phone);
+    private boolean checkImageSafety(String fileName, Long userId)  {
+//        String tempUrl = getPhotoUrl(fileName, userId);
 //
 //        // 构造内容安全检测请求
 //        ImageModerationRequest req = new ImageModerationRequest();
