@@ -19,16 +19,16 @@ import java.time.LocalDateTime;
 public class CommunityOrder {
 
     @TableId(value = "id", type = IdType.ASSIGN_ID)
-    private Long id;
+    protected Long id;
 
     @TableField("order_sn")
-    private String orderSn;
+    protected String orderSn;
 
     @TableField("user_id")
-    private Long userId;
+    protected Long userId;
 
     @TableField("worker_id")
-    private Long workerId;
+    protected Long workerId;
 
     /**
      * 1 published 已发布
@@ -39,89 +39,89 @@ public class CommunityOrder {
      * 6 finished 已完成
      */
     @TableField("order_status")
-    private Integer orderStatus;
+    protected Integer orderStatus;
 
-    private String title;
+    protected String title;
 
-    private String description;
+    protected String description;
 
     @TableField("user_address")
-    private String userAddress;
+    protected String userAddress;
 
     @TableField("address_name")
-    private String addressName;
+    protected String addressName;
 
-    private String address;
+    protected String address;
 
     @TableField("province_code")
-    private String provinceCode;
+    protected String provinceCode;
 
     @TableField("city_code")
-    private String cityCode;
+    protected String cityCode;
 
     @TableField("district_code")
-    private String districtCode;
+    protected String districtCode;
 
     @TableField("street_code")
-    private String streetCode;
+    protected String streetCode;
 
     @TableField("village_code")
-    private String villageCode;
+    protected String villageCode;
 
     @TableField("lat_lon")
-    private String latLon;
+    protected String latLon;
 
     @TableField("prefer_gender")
-    private Gender preferGender;
+    protected Gender preferGender;
 
     @TableField("prefer_min_age")
-    private Integer preferMinAge;
+    protected Integer preferMinAge;
 
     @TableField("prefer_max_age")
-    private Integer preferMaxAge;
+    protected Integer preferMaxAge;
 
     @TableField("prefer_max_dist")
-    private Integer preferMaxDist;
+    protected Integer preferMaxDist;
 
     @TableField("prefer_min_rate")
-    private Integer preferMinRate;
+    protected Integer preferMinRate;
 
     @TableField("expect_start_time")
-    private LocalDateTime expectStartTime;
+    protected LocalDateTime expectStartTime;
 
     @TableField("expect_duration")
-    private Integer expectDuration;
+    protected Integer expectDuration;
 
-    private Integer price;
+    protected Integer price;
 
-    private Boolean commented;
+    protected Boolean commented;
 
-    private Boolean voluntary;
+    protected Boolean voluntary;
 
-    private Boolean penalty;
+    protected Boolean penalty;
 
-    private Boolean broadcast;
+    protected Boolean broadcast;
 
     @TableField("start_time")
-    private LocalDateTime startTime;
+    protected LocalDateTime startTime;
 
     @TableField("end_time")
-    private LocalDateTime endTime;
+    protected LocalDateTime endTime;
 
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createTime;
+    protected LocalDateTime createTime;
 
     @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updateTime;
+    protected LocalDateTime updateTime;
 
     @TableField("canceled_time")
-    private LocalDateTime canceledTime;
+    protected LocalDateTime canceledTime;
 
     @TableField("finished_time")
-    private LocalDateTime finishedTime;
+    protected LocalDateTime finishedTime;
 
     @TableField("accepted_time")
-    private LocalDateTime acceptedTime;
+    protected LocalDateTime acceptedTime;
 
-    private Boolean editing;
+    protected Boolean editing;
 }
