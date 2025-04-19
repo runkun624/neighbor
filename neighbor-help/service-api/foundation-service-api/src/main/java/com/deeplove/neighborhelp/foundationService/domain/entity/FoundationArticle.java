@@ -35,11 +35,13 @@ public class FoundationArticle implements Serializable {
     /**
      * 文章标题
      */
+    @TableField("title")
     private String title;
 
     /**
      * 文章内容(HTML格式)
      */
+    @TableField("content")
     private String content;
 
     /**
@@ -63,15 +65,18 @@ public class FoundationArticle implements Serializable {
     /**
      * 浏览次数
      */
+    @TableField("view_count")
     private Long viewCount;
 
     /**
      * 创建时间
      */
+    @TableField("create_time")
     private Date createTime;
 
     /**
      * 更新时间
      */
+    @TableField("update_time")
     private Date updateTime;
 }
