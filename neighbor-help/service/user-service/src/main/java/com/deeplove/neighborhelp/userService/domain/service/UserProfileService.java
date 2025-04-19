@@ -24,12 +24,21 @@ public class UserProfileService {
     @Autowired
     private IUserContactsRepository userContactsRepository;
 
+    /**
+     * 更新用户资料
+     * @param user
+     * @return
+     */
     public boolean updateUserProfile(User user) {
         // 更新用户基本资料
         return sysUserRepository.updateOnly(user);
     }
 
-    //保证多源数据可以执行transaction操作
+    /**
+     * 更新用户地址
+     * 保证多源数据可以执行transaction操作
+     * @param user
+     */
     @DS("neighbor")
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
     public void updateUserAddress(User user) {
@@ -44,7 +53,11 @@ public class UserProfileService {
         userAddressRepository.deleteUserAddresses(user.getDeletedAddresses());
     }
 
-    // 操作 ruoyi 数据源的子方法
+    /**
+     * 更新用户联系人信息
+     * 操作 ruoyi 数据源的子方法
+     * @param user
+     */
     @DS("neighbor")
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
     public void updateUserContact(User user) {

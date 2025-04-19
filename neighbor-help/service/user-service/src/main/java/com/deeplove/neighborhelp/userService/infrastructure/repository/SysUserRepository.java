@@ -41,6 +41,7 @@ public class SysUserRepository implements ISysUserRepository {
                 .eq(User::getPhonenumber, phone)
                 .eq(User::getStatus, UserStatus.OK.getCode()));
         if(user==null){
+            log.info("手机号为{}的用户不存在",phone);
             return null;
         }
         user.setRoleKeys(roleService.getUserRoleByUserId(user.getUserId()));
@@ -63,10 +64,11 @@ public class SysUserRepository implements ISysUserRepository {
     @Override
     public User getSysUserById(Long userId) {
         Map<Object,Object> profileMap = userRedis.getUserProfile(userId);
-        User user = new User();
+        User user ;
         if(profileMap==null|| profileMap.isEmpty()){
             user = sysUserMapper.selectById(userId);
             if(user==null){
+                log.info("用户id为{}的用户不存在",userId);
                 return null;
             }
             //获取用户在线头像地址
@@ -78,6 +80,7 @@ public class SysUserRepository implements ISysUserRepository {
             userRedis.updateUserProfile(user);
             return  user;
         }
+        user = new User();
         user.setUserId((Long)profileMap.get("userId"));
         user.setPhonenumber((String)profileMap.get("phone"));
         user.setSex((String)profileMap.get("sex"));

@@ -23,7 +23,6 @@ public interface IPhoneController {
 
     /**
      * 检查手机验证码和手机号
-     *
      * @param phoneVerifyDto 手机号和验证码
      * @return accessToken
      */

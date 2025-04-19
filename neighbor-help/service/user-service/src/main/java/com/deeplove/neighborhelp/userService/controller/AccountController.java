@@ -22,6 +22,12 @@ public class AccountController implements IAccountController {
     @Autowired
     UserApplication userApplication;
 
+    /**
+     * 手机号登录注册接口
+     *
+     * @param loginDto phone, verifyResult
+     * @return accessToken
+     **/
     @Override
     public R<UserSysInfoVo> login(LoginDto loginDto) {
         Long userId = userApplication.login(
@@ -39,6 +45,11 @@ public class AccountController implements IAccountController {
         return R.ok(userSysInfoVo);
     }
 
+    /**
+     * 微信登陆
+     *
+     * @return verifyResult
+     */
     @Override
     public R<UserSysInfoVo> loginByWx(LoginByWXDto loginByWXDto) {
         Long userId=userApplication.loginByWxCode(loginByWXDto.getCode());
@@ -52,6 +63,11 @@ public class AccountController implements IAccountController {
         return R.ok(userSysInfoVo);
     }
 
+    /**
+     * 退出登陆
+     *
+     * @return message
+     */
     @Override
     @SaCheckLogin
     public R<Object> logout() {

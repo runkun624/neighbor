@@ -25,8 +25,6 @@ public class UserRedis {
     RedisTemplate<String,Object> redisTemplate;
 
 
-
-
     /**
      * 保存用户登录的信息
      * @param user
@@ -49,6 +47,11 @@ public class UserRedis {
         return false;
     }
 
+    /**
+     * 更新redis里面的用户信息，包括系统信息和用户信息
+     * @param user
+     * @return
+     */
     private boolean updateUserProfile0(User user) {
         try{
             // 缓存用户系统信息
@@ -100,6 +103,11 @@ public class UserRedis {
         return false;
     }
 
+    /**
+     * 更新redis用户信息
+     * @param user
+     * @return
+     */
     private boolean updateUserInfo0(User user) {
         try{
             String profileKey = RedisKeyConstants.USER_PROFILE + user.getUserId();
@@ -121,7 +129,6 @@ public class UserRedis {
 
     /**
      * 根据用户id获取redis中的用户信息
-     *
      * @param
      * @return
      */
@@ -130,6 +137,12 @@ public class UserRedis {
         HashOperations<String, Object, Object> hashOps = redisTemplate.opsForHash();
         return hashOps.entries(profileKey);
     }
+
+    /**
+     * 更新用户角色缓存
+     * @param userId
+     * @param roleKey
+     */
     @DS("master")
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
     public void updateUserRole(Long userId,String roleKey){
@@ -140,6 +153,10 @@ public class UserRedis {
         hashOps.put(sysInfoKey, "roles", roleKeys);
     }
 
+    /**
+     * 更新头像缓存
+     * @param user
+     */
     public void updateUserAvatar(User user){
         String profileKey=RedisKeyConstants.USER_PROFILE + user.getUserId();
         HashOperations<String, Object, Object> hashOps = redisTemplate.opsForHash();
@@ -147,6 +164,11 @@ public class UserRedis {
         hashOps.put(profileKey,"avatar", user.getAvatar());
     }
 
+    /**
+     * 删除用户信息缓存
+     * @param userId
+     * @return
+     */
     public boolean deleteUserProfile(Long userId){
         try {
             // 构建系统信息和个人资料信息的键

@@ -94,6 +94,12 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
         foundationArticleMapper.updateById(foundationArticle);
         return foundationArticleMapper.updateById(foundationArticle)>0;
     }
+
+    /**
+     * 删除爱心基金公告
+     * @param articleId
+     * @return
+     */
     @Transactional
     @Override
     public boolean deleteFoundationArticle(Long articleId) {
@@ -115,6 +121,11 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
         return flag;
     }
 
+    /**
+     * 获取爱心基金公告
+     * @param articleId
+     * @return
+     */
     @Override
     public FoundationArticle getFoundationArticle(Long articleId) {
         FoundationArticle foundationArticle=foundationArticleMapper.selectById(articleId);
@@ -135,6 +146,11 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
         return foundationArticle;
     }
 
+    /**
+     * 分页查询爱心基金公告
+     * @param searchFoundationPageDTO
+     * @return
+     */
     @Override
     public SearchFoundationPageVO searchFoundationByPage(SearchFoundationPageDTO searchFoundationPageDTO) {
         Page<FoundationArticle> page = new Page<>(searchFoundationPageDTO.getPage(), searchFoundationPageDTO.getPageSize());
@@ -173,6 +189,11 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
         return null;
     }
 
+    /**
+     * 获取照片的在线链接
+     * @param fileName
+     * @return
+     */
     public String getArticleUrl(String fileName) {
         if(fileName==null||fileName.isEmpty()){
             return null;

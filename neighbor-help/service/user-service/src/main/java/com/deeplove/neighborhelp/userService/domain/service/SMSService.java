@@ -59,6 +59,12 @@ public class SMSService {
     @Autowired
     private RedisTemplate<String, String> redisTemplate;
 
+    /**
+     * tecent 发送验证码服务
+     * @param phone
+     * @param codeType
+     * @return
+     */
     public boolean captcha(String phone,String codeType) {
         // 实例化一个请求对象，根据调用的接口和实际情况，可以进一步设置请求参数
         SendSmsRequest req = new SendSmsRequest();
