@@ -23,7 +23,7 @@ public interface RemoteSkillService {
      * @param userId
      * @return
      */
-    @GetMapping("/skills/userid")
+    @GetMapping("/skill/userid")
     R<List<TagVo>> getSkillsByUserId(@RequestParam Long userId);
 
     /**
@@ -32,7 +32,7 @@ public interface RemoteSkillService {
      * @param tagIds
      * @return
      */
-    @PostMapping("/skills/append")
+    @PostMapping("/skill/append")
     R<Boolean> appendSkillById(@RequestParam Long userId, @RequestBody Set<Long> tagIds);
 
     /**
