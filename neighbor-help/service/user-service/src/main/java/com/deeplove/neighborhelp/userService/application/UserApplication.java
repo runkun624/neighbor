@@ -384,6 +384,7 @@ public class UserApplication {
         for(Long userId:userIds){
             User user = sysUserRepository.getSysUserById(userId);
             if (user == null) {
+                userList.add(null);
                 continue;
             }
             UserInfoByIdVo userInfoByIdVo=new UserInfoByIdVo().builder()
