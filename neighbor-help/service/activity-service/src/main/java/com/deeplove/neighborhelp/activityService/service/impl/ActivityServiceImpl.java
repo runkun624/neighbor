@@ -102,20 +102,8 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         Activity activity = baseMapper.selectById(activityId);
         //将activity 赋值给activityDetailVo（无已报名字段）
         BeanUtils.copyProperties(activity, activityDetailVo);
-        //R<User> userResult = userFeignService.getUserSelfProfile();
         //获取活动发布者的id，并根据图片名得到图片url地址
         long createUserId = activity.getCreatedUserid();
-//        R<LoginUser> userResult = remoteUserService.infoByUserId(createUserId);
-//        if (userResult == null || !Objects.equals(userResult.getCode(), "200") || userResult.getData() == null) {
-//            log.error("查看活动详情时，调用ruoyi用户模块失败");
-//            return R.fail(ApiResponse.SYSTEM_ERROR.getCode(), ApiResponse.SYSTEM_ERROR.getMsg());
-//        }
-//        SysUser user = userResult.getData().getSysUser();
-//        String phone = user.getPhonenumber();
-//        if (StringUtils.isBlank(phone)) {
-//            log.error("查看活动详情时，调用ruoyi用户模块取的数据中手机号为空");
-//            return R.fail(ApiResponse.SYSTEM_ERROR.getCode(), ApiResponse.SYSTEM_ERROR.getMsg());
-//        }
         //根据图片名，调用文件服务查询图片url
         activityDetailVo.setPicture(
                 fileFeignService.getPhotoUrl(activity.getPicture(), String.valueOf(createUserId)).getData());
@@ -149,17 +137,6 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         Activity activity = baseMapper.selectById(activityId);
         BeanUtils.copyProperties(activity, activityReportVo);
         long createUserId = activity.getCreatedUserid();
-//        R<LoginUser> userResult = remoteUserService.infoByUserId(createUserId);
-//        if (userResult == null || !Objects.equals(userResult.getCode(), "200") || userResult.getData() == null) {
-//            log.error("查看活动简报时，调用ruoyi用户模块失败");
-//            return R.fail(ApiResponse.SYSTEM_ERROR.getCode(), ApiResponse.SYSTEM_ERROR.getMsg());
-//        }
-//        SysUser user = userResult.getData().getSysUser();
-//        String phone = user.getPhonenumber();
-//        if (StringUtils.isBlank(phone)) {
-//            log.error("查看活动简报时，调用ruoyi用户模块取的数据中手机号为空");
-//            return R.fail(ApiResponse.SYSTEM_ERROR.getCode(), ApiResponse.SYSTEM_ERROR.getMsg());
-//        }
         activityReportVo.setPicture(fileFeignService.getPhotoUrl(activity.getPicture(), String.valueOf(createUserId))
                 .getData());
         activityReportVo.setActivityId(activity.getId());
@@ -469,20 +446,21 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
             log.error("调用用户模块接口抛出异常, activityId={}", activityId, e);
             return null;
         }
-        // 4. 构建用户信息缓存Map（ID -> 用户信息）
         Map<Long, UserInfoByIdVo> userInfoMap = userInfos.stream()
+                .filter(Objects::nonNull)
                 .collect(Collectors.toMap(UserInfoByIdVo::getUserId, Function.identity()));
-        // 5. 合并数据生成CommentItem列表
         return activityUsers.stream()
                 .map(activityUser -> {
+                    UserInfoByIdVo userInfo = userInfoMap.get(activityUser.getUserId());
+                    if (userInfo == null) {
+                        return null;
+                    }
                     CommentItem item = new CommentItem();
                     item.setUserId(activityUser.getUserId());
                     item.setSuggestion(activityUser.getSuggestion());
                     item.setCreateTime(activityUser.getCreateTime());
-                    // 获取用户名和头像，若用户信息不存在则设为默认值
-                    UserInfoByIdVo userInfo = userInfoMap.get(activityUser.getUserId());
-                    item.setUserName(userInfo != null ? userInfo.getUserName() : "未知用户");
-                    item.setAvatar(userInfo != null ? userInfo.getAvatar() : "");
+                    item.setUserName(userInfo.getUserName());
+                    item.setAvatar(userInfo.getAvatar());
                     return item;
                 })
                 .collect(Collectors.toList());
@@ -560,7 +538,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         return activityReportMapper.selectList(wrapper);
     }
 
-    private ReportItem convertToReportItem(ActivityReportItem report, String phone) {
+    private ReportItem convertToReportItem(ActivityReportItem report, String userIdStr) {
         ReportItem item = new ReportItem();
         BeanUtils.copyProperties(report, item);
         // 提取附件文件名
@@ -579,7 +557,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         List<String> urls = fileNames.stream()
                 .map(fileName -> {
                     try {
-                        return fileFeignService.getPhotoUrl(fileName, phone).getData();
+                        return fileFeignService.getPhotoUrl(fileName, userIdStr).getData();
                     } catch (Exception e) {
                         log.error("获取附件URL失败 fileName={}", fileName, e);
                         return null;
