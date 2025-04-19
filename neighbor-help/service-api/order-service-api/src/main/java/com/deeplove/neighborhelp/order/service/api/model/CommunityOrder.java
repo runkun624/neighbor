@@ -1,11 +1,8 @@
 package com.deeplove.neighborhelp.order.service.api.model;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 import com.deeplove.community.common.core.type.Gender;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -41,8 +38,10 @@ public class CommunityOrder {
     @TableField("order_status")
     protected Integer orderStatus;
 
+    @NotNull(message = "标题不能为空")
     protected String title;
 
+    @NotNull(message = "描述不能为空")
     protected String description;
 
     @TableField("user_address")
@@ -87,9 +86,11 @@ public class CommunityOrder {
     protected Integer preferMinRate;
 
     @TableField("expect_start_time")
+    @NotNull(message = "预计开始时间不能为空")
     protected LocalDateTime expectStartTime;
 
     @TableField("expect_duration")
+    @NotNull(message = "预计时长不能为空")
     protected Integer expectDuration;
 
     protected Integer price;
@@ -106,6 +107,7 @@ public class CommunityOrder {
     protected LocalDateTime startTime;
 
     @TableField("end_time")
+//    @JsonFormat(pattern = "yyyy-MM-ddTHH:mm:ss")
     protected LocalDateTime endTime;
 
     @TableField(fill = FieldFill.INSERT)

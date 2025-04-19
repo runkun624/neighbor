@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/wallet/user")
+@RequestMapping("/balance/wallet/user")
 public interface IWalletUserController {
 
     /**
