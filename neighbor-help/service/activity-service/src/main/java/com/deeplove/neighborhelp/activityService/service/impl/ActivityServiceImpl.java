@@ -459,7 +459,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
                     item.setUserId(activityUser.getUserId());
                     item.setSuggestion(activityUser.getSuggestion());
                     item.setCreateTime(activityUser.getCreateTime());
-                    item.setUserName(userInfo.getUserName());
+                    item.setUserName(userInfo.getRealName());//前端在图像旁展示真实姓名，故在这里保持一致
                     item.setAvatar(userInfo.getAvatar());
                     return item;
                 })

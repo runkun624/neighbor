@@ -1,6 +1,7 @@
 package com.deeplove.neighborhelp.activityService.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.deeplove.neighborhelp.activityService.domain.dto.AuthRequestDto;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
 import com.deeplove.neighborhelp.activityService.domain.vo.UserActivityVo;
 import com.ruoyi.common.core.domain.R;
@@ -52,4 +53,11 @@ public interface IActivityUserService extends IService<ActivityUser> {
 	 * @return
 	 */
 	R<Void> submitSuggestion(Long activityId, String suggestion);
+
+	/**
+	 * 账号认证社会组织（社区）和爱心组织（企业）
+	 * @param request
+	 * @return
+	 */
+    R<Void> submitAuthentication(AuthRequestDto request);
 }
