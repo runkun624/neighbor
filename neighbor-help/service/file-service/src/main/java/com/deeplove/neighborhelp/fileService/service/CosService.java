@@ -45,7 +45,7 @@ public class CosService {
     }
 
     /**
-     * 上传用户照片(带压缩和安全检测)
+     * 上传用户照片(带压缩)
      */
     @Transactional
     public String uploadPhoto(MultipartFile file,String userId) {
@@ -106,11 +106,11 @@ public class CosService {
     }
 
     /**
-     * 删除整个用户文件夹(按手机号)
+     * 删除整个用户文件夹(按用户id)
      */
     @Transactional
-    public boolean deleteUserFolder(String teleuserId) {
-        String folderPath = teleuserId + "/";
+    public boolean deleteUserFolder(String userId) {
+        String folderPath = userId + "/";
 
         try {
             // 列出文件夹下所有对象

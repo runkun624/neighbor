@@ -20,6 +20,11 @@ public class FacialRecognitionUtil {
     @Value("${tencent.sms.secret-key}")
     private String SECRET_KEY ;
 
+    /**
+     * tecent人联合省验证姓名和身份证
+     * @param userRealProfileEditDto
+     * @return
+     */
     public String checkIdentityInfo(UserRealProfileEditDto userRealProfileEditDto) {
         IdCardVerificationResponse resp = new IdCardVerificationResponse();
         try {

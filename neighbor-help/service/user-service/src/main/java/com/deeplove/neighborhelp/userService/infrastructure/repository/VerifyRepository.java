@@ -18,6 +18,14 @@ public class VerifyRepository implements IVerifyRepository {
     @Autowired
     SMSService smsService;
 
+    /**
+     * 根据手机号码获取存储在 Redis 中的验证码。
+     * 首先检查 Redis 中是否存在对应的验证码键，并且该键尚未过期。
+     * 如果存在且未过期，则返回存储的验证码；否则返回 null。
+     *
+     * @param phone 手机号码，用于生成 Redis 中的键
+     * @return 如果验证码存在且未过期，则返回验证码字符串；否则返回 null
+     */
     @Override
     public String getPhoneCode(String phone) {
         String phoneVerifyKey= RedisKeyConstants.PHONE_VERIFY + phone;

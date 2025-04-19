@@ -76,6 +76,12 @@ public class UserApplication {
     @Autowired(required = false)
     private KafkaProducerService producerService;
 
+    /**
+     * 用户手机号登录接口
+     * @param phone
+     * @param accessCode
+     * @return
+     */
     public Long login(String phone, String accessCode) {
         // 校验参数
         if (phone == null || accessCode == null) {
@@ -110,6 +116,10 @@ public class UserApplication {
         return user.getUserId();
     }
 
+    /**
+     * 用户登录发送kafak消息
+     * @param user
+     */
     private void sendLoginMsg(User user) {
         Map<String, Object> data = new HashMap<>();
         data.put("userId", user.getUserId());
@@ -130,7 +140,9 @@ public class UserApplication {
         if (user == null) {
             return null;
         }
+        //根据生日计算年龄
         Integer age=calculateAge(user.getBirthday());
+        //获取用户地址和联系人信息
         List<UserContact> userContacts = userContactsRepository.getUserContactsByUserId(userId);
         UserAddress userAddress = userAddressRepository.getUserAddressesByDeauft(userId);
         //处理用户敏感信息
@@ -182,6 +194,13 @@ public class UserApplication {
         user.delete();
         return sysUserRepository.updateOnly(user);
     }
+
+    /**
+     * 社工认证接口
+     * @param userId
+     * @param pictures
+     * @return
+     */
     public VerifyVolunteerVo VerifyVolunteer(Long userId,List<MultipartFile> pictures){
         User user=sysUserRepository.getSysUserById(userId);
         VerifyVolunteerVo verifyVolunteerVo=new VerifyVolunteerVo();
@@ -217,7 +236,11 @@ public class UserApplication {
         return verifyVolunteerVo;
     }
 
-
+    /**
+     * 微信登录接口
+     * @param code
+     * @return
+     */
     public Long loginByWxCode(String code) {
         // 1.接收小程序发送的code
         // 2.开发者服务器 登录凭证校验接口 appi + appsecret + code
@@ -271,6 +294,13 @@ public class UserApplication {
         userProfileService.updateUserContact(user);
         return user;
     }
+
+    /**
+     * 更新用户头像
+     * @param file
+     * @param userId
+     * @return
+     */
     @Transactional
     public User updateAvator(MultipartFile file,Long userId) {
         User user=sysUserRepository.getSysUserById(userId);
@@ -294,8 +324,6 @@ public class UserApplication {
 
     }
 
-
-
     /**
      * 更新用户表信息
      * @param dto
@@ -307,6 +335,11 @@ public class UserApplication {
         return sysUserRepository.updateOnly(user) ? user : null;
     }
 
+    /**
+     * 根据用户id获取用户系统信息
+     * @param userId
+     * @return
+     */
     public UserSysInfoVo getUserSysInfo(Long userId) {
         User user = sysUserRepository.getUserSysInfo(userId);
         return UserSysInfoVo.builder()
@@ -330,6 +363,7 @@ public class UserApplication {
         LocalDate currentDate = LocalDate.now();
         return Period.between(birthDate, currentDate).getYears();
     }
+
     /**
      * 修改手机号
      */
@@ -493,6 +527,13 @@ public class UserApplication {
     private UserProfileVo getUserProfile(UserAddress userAddress) {
         return getUserPublicProfile(userAddress.getUserId());
     }
+
+    /**
+     * geohash匹配函数
+     * @param geoHash
+     * @param centGeohash
+     * @return
+     */
     private int getMatchLength(String geoHash, String centGeohash) {
         if (StringUtils.isEmpty(geoHash) || StringUtils.isEmpty(centGeohash)) {
             return 0;
@@ -505,6 +546,11 @@ public class UserApplication {
         }
         return minLength;
     }
+
+    /**
+     * 用户登出
+     * @return
+     */
     public boolean logout(){
         Long userId=StpUtil.getLoginIdAsLong();
         return userRedis.deleteUserProfile(userId);

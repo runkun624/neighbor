@@ -31,6 +31,11 @@ public class UserController implements IUserController {
     @Autowired
     private CheckVerifyService checkVerifyService;
 
+    /**
+     * 不同用户之间获取用户信息
+     * @param userId Long
+     * @return
+     */
     @Override
     public R<UserProfileVo> getUserPublicProfile(long userId) {
         UserProfileVo userProfileVo = userApplication.getUserPublicProfile(userId);
@@ -40,12 +45,16 @@ public class UserController implements IUserController {
         return R.ok(userProfileVo);
     }
 
+    /**
+     * 用户获取自己的信息
+     * @return
+     */
     @Override
     public R<User> getUserSelfProfile() {
         //用户未登录或者token过期都会报错
-        /*if(!StpUtil.isLogin()){
+        if(!StpUtil.isLogin()){
             return R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
-        }*/
+        }
         User user = userApplication.getUserEditableProfile((Long) StpUtil.getLoginIdAsLong());
         if (user == null) {
             return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
@@ -53,11 +62,21 @@ public class UserController implements IUserController {
         return R.ok(user);
     }
 
+    /**
+     * 更新用户资料
+     * @param userProfileEditDto UserBasicVo
+     * @return
+     */
     @Override
     public R<Object> updateUserInfo(UserProfileEditDto userProfileEditDto) {
         return handleUpdate(userApplication::updateUserCompleteProfile, userProfileEditDto);
     }
 
+    /**
+     * 更新默认地址
+     * @param addressId
+     * @return
+     */
     @Override
     public R<Object> updateDefaultAddress(Long addressId) {
         if(!userApplication.updateDefaultAddress(addressId)){
@@ -66,6 +85,11 @@ public class UserController implements IUserController {
         return R.ok();
     }
 
+    /**
+     * 根据地址id删除地址
+     * @param addressId
+     * @return
+     */
     @Override
     public R<Object> deleteAddress(Long addressId) {
         if(!userApplication.deleteAddress(addressId)){
@@ -74,6 +98,11 @@ public class UserController implements IUserController {
         return R.ok();
     }
 
+    /**
+     * 新增用户地址
+     * @param userAddress
+     * @return
+     */
     @Override
     public R<Object> saveAddress(UserAddress userAddress) {
         if(!userApplication.saveAddress(userAddress)){
@@ -82,6 +111,11 @@ public class UserController implements IUserController {
         return R.ok();
     }
 
+    /**
+     * 更新用户地址
+     * @param userAddress
+     * @return
+     */
     @Override
     public R<Object> updateAddress(UserAddress userAddress) {
         if(!userApplication.saveAddress(userAddress)){
@@ -90,6 +124,11 @@ public class UserController implements IUserController {
         return R.ok();
     }
 
+    /**
+     * 查找用户地址
+     * @param addressId
+     * @return
+     */
     @Override
     public R<UserAddress> searchAddress(Long addressId) {
         UserAddress userAddress=userApplication.searchAddress(addressId);
@@ -99,6 +138,11 @@ public class UserController implements IUserController {
         return R.ok(userAddress);
     }
 
+    /**
+     * 更新用户手机号
+     * @param userPhoneEditDto 用户新手机号
+     * @return
+     */
     @Override
     public R<Object> updatePhone(UserPhoneEditDto userPhoneEditDto) {
         if(!userApplication.updatePhone(userPhoneEditDto)){
@@ -120,6 +164,11 @@ public class UserController implements IUserController {
         return R.ok();
     }
 
+    /**
+     * 社工认证
+     * @param pictures
+     * @return
+     */
     @Override
     public R<VerifyVolunteerVo> verifyVolunteer(List<MultipartFile> pictures) {
         //用户未登录或者token无效
@@ -131,6 +180,11 @@ public class UserController implements IUserController {
         return R.ok(verifyVolunteerVo);
     }
 
+    /**
+     * 更新用户头像
+     * @param file
+     * @return
+     */
     @Override
     public R<Object> updateAvatar(MultipartFile file) {
         //用户未登录或者token无效
@@ -145,6 +199,11 @@ public class UserController implements IUserController {
         return R.ok();
     }
 
+    /**
+     * 内部接口  根据用户id组获取用户信息
+     * @param userIds
+     * @return
+     */
     @Override
     public R<List<UserInfoByIdVo>> getUserListByIds(List<Long> userIds) {
         List<UserInfoByIdVo> userInfoByIdVos=userApplication.getUserInfoByIds(userIds);
@@ -154,7 +213,10 @@ public class UserController implements IUserController {
         return R.ok(userInfoByIdVos);
     }
 
-
+    /**
+     * 注销用户，逻辑删除
+     * @return
+     */
     @Override
     public R<Object> deleteUser() {
         //用户未登录或者token无效
@@ -172,6 +234,10 @@ public class UserController implements IUserController {
         return null;
     }
 
+    /**
+     * 社工认证校验
+     * @return
+     */
     @Override
     public R<String> checkVerified() {
         if(!StpUtil.isLogin()){
@@ -188,6 +254,12 @@ public class UserController implements IUserController {
         return R.ok("true");
     }
 
+    /**
+     * 内部接口 获取范围级别内的社工组
+     * @param level 范围级别
+     * @param centGeoHash geohash
+     * @return
+     */
     @Override
     public R<Map<String, List<UserProfileVo>>> getNearbyUser(Integer level, String centGeoHash) {
         Map<String, List<UserProfileVo>> userProfileVoMap=userApplication.getNearbyUser(level,centGeoHash);

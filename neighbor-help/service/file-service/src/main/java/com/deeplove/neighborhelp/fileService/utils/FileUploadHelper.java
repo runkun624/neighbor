@@ -14,6 +14,13 @@ import java.nio.file.Path;
  */
 public class FileUploadHelper {
 
+    /**
+     * 修改文件后缀
+     * @param originalFile
+     * @param newExtension
+     * @return
+     * @throws IOException
+     */
     public static MultipartFile changeFileExtension(MultipartFile originalFile, String newExtension) throws IOException {
         // 读取原始文件内容
         byte[] content = originalFile.getBytes();

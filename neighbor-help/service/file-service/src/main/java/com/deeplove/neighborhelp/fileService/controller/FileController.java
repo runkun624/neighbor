@@ -17,6 +17,12 @@ public class FileController implements IFileController {
     @Autowired
     CosService cosService;
 
+    /**
+     * 上传照片到腾讯云,为了满足兼容性请将userId转成String传入函数
+     * @param file
+     * @param userId
+     * @return
+     */
     public R<String> uploadFile (MultipartFile file,String userId){
         String fileName=cosService.uploadPhoto(file,userId);
         if(fileName==null||fileName.isEmpty()){
@@ -25,6 +31,12 @@ public class FileController implements IFileController {
         return R.ok(fileName);
     }
 
+    /**
+     * 删除腾讯云照片，为了满足兼容性请将userId转成String传入函数
+     * @param fileName
+     * @param userId
+     * @return
+     */
     public R<Object> deleteFile (String fileName,String userId){
         if(!cosService.deletePhoto(fileName, userId)){
             return R.fail(ApiResponse.FILE_DELETE_FAILED.getCode(),ApiResponse.FILE_DELETE_FAILED.getMsg());
@@ -32,6 +44,12 @@ public class FileController implements IFileController {
         return R.ok();
     }
 
+    /**
+     * 从腾讯云获取照片url，为了满足兼容性请将userId转成String传入函数
+     * @param fileName
+     * @param userId
+     * @return
+     */
     public R<String> getPhotoUrl (String fileName, String userId){
         String url=cosService.getPhotoUrl(fileName,userId);
         if(url==null||url.isEmpty()){

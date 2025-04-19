@@ -17,6 +17,12 @@ public class CharityScoreServiceImpl implements CharityScoreService {
     private CharityScoreMapper charityScoreMapper;
     @Autowired
     private CharityScoreTransactionMapper charityScoreTransactionMapper;
+
+    /**
+     * 更新积分
+     * @param updateCharityScoreDTO
+     * @return
+     */
     @Override
     @Transactional
     public boolean updateCharityScore(UpdateCharityScoreDTO updateCharityScoreDTO) {

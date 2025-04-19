@@ -35,7 +35,6 @@ public class UserAddressRepository implements IUserAddressRepository {
         }
         // 更新数据库
         userAddressMapper.insertOrUpdate(editAddressList);
-        // 更新缓存
     }
 
     @Override
@@ -80,6 +79,12 @@ public class UserAddressRepository implements IUserAddressRepository {
         return userAddressMapper.selectById(addressId);
     }
 
+    /**
+     * 保存用户地址信息。如果传入的地址为默认地址，且用户已有默认地址，则将原默认地址改为非默认地址。
+     *
+     * @param userAddress 要保存的用户地址信息
+     * @return 如果地址保存成功返回 true，否则返回 false
+     */
     @Override
     @DS("neighbor")
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
@@ -87,9 +92,9 @@ public class UserAddressRepository implements IUserAddressRepository {
         Long userId=StpUtil.getLoginIdAsLong();
         if(userAddress.getIsDefault()==AddressStateConstants.DEFAULT_ADDRESS&&getUserAddressesByDeauft(userId)!=null){
             //将原来的默认地址改为非默认地址
-            UserAddress userAddressesDeauft=getUserAddressesByDeauft(userId);
-            userAddressesDeauft.setIsDefault(AddressStateConstants.NOT_DEFAULT_ADDRESS);
-            if(updateUserAddress(userAddress)==false)
+            UserAddress userAddressesDefault=getUserAddressesByDeauft(userId);
+            userAddressesDefault.setIsDefault(AddressStateConstants.NOT_DEFAULT_ADDRESS);
+            if(updateUserAddress(userAddressesDefault)==false)
             {
                 return false;
             }
