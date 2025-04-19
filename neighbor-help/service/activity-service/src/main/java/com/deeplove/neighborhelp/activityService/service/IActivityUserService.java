@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.activityService.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
+import com.deeplove.neighborhelp.activityService.domain.vo.UserActivityVo;
 import com.ruoyi.common.core.domain.R;
 
 /**
@@ -17,7 +18,7 @@ public interface IActivityUserService extends IService<ActivityUser> {
 	 * @param activityId
 	 * @return
 	 */
-	R<Boolean> signUpActivity(Long activityId);
+	R<UserActivityVo> signUpActivity(Long activityId);
 
 	/**
 	 * 用户取消报名活动

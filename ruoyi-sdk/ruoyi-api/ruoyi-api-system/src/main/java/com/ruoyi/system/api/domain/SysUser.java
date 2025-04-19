@@ -4,10 +4,12 @@ import java.io.Serial;
 import java.util.Date;
 import java.util.List;
 
+import com.alibaba.fastjson2.annotation.JSONField;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.ruoyi.common.core.utils.ip.IpUtils;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -92,10 +94,12 @@ public class SysUser extends BaseEntity {
         this.userId = userId;
     }
 
+    @JsonIgnore
     public boolean isAdmin() {
         return isAdmin(this.userId);
     }
 
+    @JsonIgnore
     public static boolean isAdmin(Long userId) {
         return userId != null && 1L == userId;
     }
