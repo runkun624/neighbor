@@ -267,6 +267,19 @@ public class UserController implements IUserController {
     }
 
     /**
+     * 添加角色,成功返回200
+     * @param addRoleDto
+     * @return
+     */
+    @Override
+    public R<Object> addUserRole(AddRoleDto addRoleDto) {
+        if(userApplication.saveUserRole(addRoleDto)==false){
+            return R.fail(ApiResponse.SAVE_USER_ROLE_FAILED.getCode(),ApiResponse.SAVE_USER_ROLE_FAILED.getMsg());
+        }
+        return R.ok();
+    }
+
+    /**
      * 泛型的更新用户数据的操作，接受不同的dto和函数调用类型
      * @param updateFunc
      * @param dto
