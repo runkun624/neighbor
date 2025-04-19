@@ -10,6 +10,10 @@ public class CaptchaUtil {
     private static final int CODE_LENGTH = 6;
     private static final SecureRandom random = new SecureRandom();
 
+    /**
+     * 生成一个6位的随机验证码
+     * @return
+     */
     public String[] generateCaptcha() {
         StringBuilder captcha = new StringBuilder(CODE_LENGTH);
         for (int i = 0; i < CODE_LENGTH; i++) {

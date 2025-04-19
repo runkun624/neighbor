@@ -19,6 +19,11 @@ public class WXPhoneUtil {
     @Value("${wechat.secret}")
     private String SECRET ;
 
+    /**
+     * 根据code从微信服务获取电话号码
+     * @param code
+     * @return
+     */
     public  String getPhoneNumber(String code) {
         JSONObject phone;
         // 获取token
