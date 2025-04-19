@@ -73,13 +73,12 @@ public class User extends SysUser {
      * 3. 密码，隐藏
      */
     public void desensitize() {
-        this.phonenumber = (this.phonenumber != null && this.phonenumber.length() > 5)
+        /*this.phonenumber = (this.phonenumber != null && this.phonenumber.length() > 5)
                 ? this.phonenumber.substring(phonenumber.length() - 5)
                 : "****";
         this.realName = (this.realName != null && this.realName.length() > 1)
                 ? this.realName.charAt(0) + "**"
-                : "***";
+                : "***";*/
         this.idNumber = "***************";
-        this.password = "***************";
     }
 }
