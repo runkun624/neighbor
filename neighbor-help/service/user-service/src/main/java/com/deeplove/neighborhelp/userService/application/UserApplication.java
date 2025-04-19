@@ -392,6 +392,7 @@ public class UserApplication {
                     .realName(user.getRealName())
                     .userName(user.getUserName())
                     .nickName(user.getNickName())
+                    .phoneNumber(user.getPhonenumber())
                     .build();
             userList.add(userInfoByIdVo);
         }
