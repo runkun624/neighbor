@@ -558,4 +558,8 @@ public class UserApplication {
         return userRedis.deleteUserProfile(userId);
     }
 
+    public boolean saveUserRole(AddRoleDto addRoleDto){
+        return roleService.saveVolunteerRole(addRoleDto.getUserId(),addRoleDto.getRoleKey());
+    }
+
 }

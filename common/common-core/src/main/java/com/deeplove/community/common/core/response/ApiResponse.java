@@ -26,6 +26,7 @@ public enum ApiResponse {
     UPDATE_ADDRESS_FALED(HttpStatus.OK,"020007","更新地址失败"),
     SAVE_ADDRESS_FALED(HttpStatus.OK,"020008","新增地址失败"),
     NOT_FOUND_ADDRESS(HttpStatus.OK,"020009","该地址不存在"),
+    SAVE_USER_ROLE_FAILED(HttpStatus.OK,"02000A","插入角色失败"),
     /**
      * Order Service
      */

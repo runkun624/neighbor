@@ -5,7 +5,10 @@ import lombok.Getter;
 @Getter
 public enum UserRole {
     USER("普通用户", "user"),
-    WORKER("社工", "worker");
+    WORKER("社工", "worker"),
+    VILLAGE("社区", "worker"),
+    ORGANIZATION("组织","oranization");
+
 
     private final String roleName;
     private final String roleKey;
