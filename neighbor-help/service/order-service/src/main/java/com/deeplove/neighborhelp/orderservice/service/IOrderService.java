@@ -1,15 +1,7 @@
 package com.deeplove.neighborhelp.orderservice.service;
 
-import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
-import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
-import com.deeplove.neighborhelp.order.service.api.model.DelayOrderDetail;
-import com.deeplove.neighborhelp.order.service.api.model.OrderCommentVo;
-import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
-import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
-import com.deeplove.neighborhelp.order.service.api.model.WorkerFinishInfo;
-import com.deeplove.neighborhelp.order.service.api.model.WorkerStartInfo;
+import com.deeplove.neighborhelp.order.service.api.model.*;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
-import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 
 import java.util.List;
 
@@ -122,4 +114,9 @@ public interface IOrderService {
     Long getOrderCount(Integer status);
 
     List<OrderCommentVo> getOrderComment(Boolean comment);
+
+    Long getUnReceiveOrderCountByWorkerId();
+
+    List<CommunityOrder> getUnReceiveOrderListByWorkerId();
+
 }

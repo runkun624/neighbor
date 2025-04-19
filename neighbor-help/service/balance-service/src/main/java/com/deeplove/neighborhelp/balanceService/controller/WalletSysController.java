@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * todo: 内部接口，需要鉴权
+ *
  */
 @RestController
 public class WalletSysController implements IWalletSysController {

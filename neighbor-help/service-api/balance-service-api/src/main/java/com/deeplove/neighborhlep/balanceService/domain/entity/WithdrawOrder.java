@@ -5,6 +5,8 @@ import com.deeplove.community.common.core.type.BatchStatus;
 import com.deeplove.community.common.core.type.WithdrawPlatform;
 import com.deeplove.neighborhlep.balanceService.domain.vao.BatchId;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import com.ruoyi.common.core.utils.uuid.IdUtils;
 import lombok.*;
 
@@ -17,6 +19,7 @@ import java.util.Date;
 @NoArgsConstructor
 @TableName(value = "user_wallet_withdraw")
 public class WithdrawOrder {
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;        // 提现ID（主键）
     private Long walletId;             // 用户ID
     private Long money;               // 提现金额（分）

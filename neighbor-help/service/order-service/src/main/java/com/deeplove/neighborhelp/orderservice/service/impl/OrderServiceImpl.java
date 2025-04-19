@@ -1,36 +1,24 @@
 package com.deeplove.neighborhelp.orderservice.service.impl;
 
+import ch.hsr.geohash.GeoHash;
 import cn.dev33.satoken.stp.StpUtil;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.deeplove.community.common.core.constant.RedisKeyConstants;
+import com.deeplove.community.common.core.exceptionhandle.exceptions.OrderOperateFailException;
 import com.deeplove.community.common.core.response.ApiResponse;
+import com.deeplove.community.common.core.service.KafkaProducerService;
 import com.deeplove.community.common.core.type.Gender;
+import com.deeplove.community.common.core.type.OrderStatus;
 import com.deeplove.community.common.core.type.UserCreditNotifyEvent;
 import com.deeplove.community.common.core.type.UserOrderNotifyEvent;
-import com.deeplove.community.common.core.service.KafkaProducerService;
 import com.deeplove.community.common.core.utils.NumberParseUtils;
 import com.deeplove.neighborhelp.comment.service.api.RemoteCommentService;
 import com.deeplove.neighborhelp.comment.service.api.domain.Comment;
-import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
-import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
-import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderOld;
-import com.deeplove.neighborhelp.order.service.api.model.DelayOrderDetail;
-import com.deeplove.neighborhelp.order.service.api.model.OrderCommentVo;
-import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
-import com.deeplove.neighborhelp.order.service.api.model.OrderSelect;
-import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
-import com.deeplove.neighborhelp.order.service.api.model.WorkerFinishInfo;
-import com.deeplove.neighborhelp.order.service.api.model.WorkerServiceEvidence;
-import com.deeplove.neighborhelp.order.service.api.model.WorkerStartInfo;
-import com.deeplove.community.common.core.exceptionhandle.exceptions.OrderOperateFailException;
+import com.deeplove.neighborhelp.order.service.api.model.*;
 import com.deeplove.neighborhelp.ordermatch.service.api.constant.OrderMatchConstant;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
-import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
-import com.deeplove.neighborhelp.orderservice.mapper.OrderMapper;
-import com.deeplove.neighborhelp.orderservice.mapper.OrderOldMapper;
-import com.deeplove.neighborhelp.orderservice.mapper.OrderSelectMapper;
-import com.deeplove.neighborhelp.orderservice.mapper.OrderTagMapper;
-import com.deeplove.neighborhelp.orderservice.mapper.WorkerServiceEvidenceMapper;
+import com.deeplove.neighborhelp.orderservice.mapper.*;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
 import com.deeplove.neighborhelp.orderservice.util.OrderSnUtil;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
@@ -49,44 +37,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.deeplove.community.common.core.constant.RedisKeyConstants;
-import com.deeplove.community.common.core.type.OrderStatus;
 import org.springframework.util.CollectionUtils;
 
-
-import ch.hsr.geohash.GeoHash;
-
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.ConcurrentModificationException;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
-import static com.deeplove.community.common.core.constant.KafkaTopicConstant.ORDER_NOTIFY_TOPIC;
-import static com.deeplove.community.common.core.constant.KafkaTopicConstant.USER_CHARITY_SCORE_NOTIFY_TOPIC;
-import static com.deeplove.community.common.core.constant.KafkaTopicConstant.USER_CREDIT_NOTIFY_TOPIC;
-import static com.deeplove.community.common.core.constant.RedisKeyConstants.WORKER_ORDER_CHECK;
-import static com.deeplove.community.common.core.constant.RedisKeyConstants.ORDER_DETAIL_KEY;
-import static com.deeplove.community.common.core.constant.RedisKeyConstants.WORKER_ORDER_KEY;
-import static com.deeplove.community.common.core.response.ApiResponse.CREATE_SKILL_FAILED;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_ACCEPTED;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_ACCEPT_GENDER_ERROR;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_ACCEPT_TIME_ERROR;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_DIRECT_OPERATE_ERROR;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_DIRECT_WORKER_ERROR;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_NOTFOUND;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_OPERATE_ERROR;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_OWNERROR;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_STATUS_ERROR;
-import static com.deeplove.community.common.core.response.ApiResponse.USER_NOT_FOUND;
+import static com.deeplove.community.common.core.constant.KafkaTopicConstant.*;
+import static com.deeplove.community.common.core.constant.RedisKeyConstants.*;
+import static com.deeplove.community.common.core.response.ApiResponse.*;
 import static com.deeplove.community.common.core.type.OrderStatus.isInCountState;
 import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.GEO_HASH_LENGTH;
 import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.ORDER_REDIS_LOCK;
@@ -734,6 +694,27 @@ public class OrderServiceImpl implements IOrderService {
 
         return finishedOrders.stream().map(communityOrder -> createOrderComment(communityOrder))
                 .toList();
+    }
+
+    @Override
+    public Long getUnReceiveOrderCountByWorkerId() {
+        LambdaQueryWrapper<OrderSelect> queryOrderCount = new LambdaQueryWrapper<>();
+        queryOrderCount.eq(OrderSelect::getWorkerId, StpUtil.getLoginIdAsLong()).isNull(OrderSelect::getAccepted);
+        return orderSelectMapper.selectCount(queryOrderCount);
+    }
+
+    @Override
+    public List<CommunityOrder> getUnReceiveOrderListByWorkerId() {
+        LambdaQueryWrapper<OrderSelect> orderSelectWrapper = new LambdaQueryWrapper<>();
+        orderSelectWrapper.select(OrderSelect::getOrderId).eq(OrderSelect::getWorkerId, StpUtil.getLoginIdAsLong()).isNull(OrderSelect::getAccepted);
+        List<Long> orderIdList = orderSelectMapper.selectObjs(orderSelectWrapper);
+        if(orderIdList.isEmpty()){
+            return Collections.emptyList();
+        }
+        LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.in(CommunityOrder::getId, orderIdList).eq(CommunityOrder::getOrderStatus, OrderStatus.PUBLISHED.getStatus());
+        queryWrapper.orderByDesc(CommunityOrder::getUpdateTime);
+        return orderMapper.selectList(queryWrapper);
     }
 
     private OrderCommentVo createOrderComment(CommunityOrder communityOrder) {
