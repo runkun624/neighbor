@@ -51,11 +51,17 @@ public class RoleService {
      */
     @DS("master")
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "transactionManager")
-    public void saveVolunteerRole(Long userId,String roleKey){
-        SysRole sysRole =sysRoleRepository.getSysRoleByRoleKey(roleKey);
-        SysUserRole sysUserRole=new SysUserRole();
-        sysUserRole.setRoleId(sysRole.getRoleId());
-        sysUserRole.setUserId(userId);
-        sysUserRoleRepository.save(sysUserRole);
+    public boolean saveVolunteerRole(Long userId,String roleKey){
+        try {
+            SysRole sysRole =sysRoleRepository.getSysRoleByRoleKey(roleKey);
+            SysUserRole sysUserRole=new SysUserRole();
+            sysUserRole.setRoleId(sysRole.getRoleId());
+            sysUserRole.setUserId(userId);
+            sysUserRoleRepository.save(sysUserRole);
+            return true;
+        }catch (Exception e){
+            log.error("user-role-error","保存用户角色失败！");
+            return false;
+        }
     }
 }
