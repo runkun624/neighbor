@@ -8,6 +8,9 @@ import com.deeplove.neighborhelp.recommendService.interfaces.dto.response.WorkRe
 import com.deeplove.neighborhelp.recommendService.mapper.RecommendMapper;
 import com.deeplove.neighborhelp.recommendService.service.RecommendService;
 import com.deeplove.neighborhelp.recommendService.util.RecommentUtil;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagListVo;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
+import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 
 @Service
@@ -25,6 +29,9 @@ public class RecommendServiceImpl extends ServiceImpl<RecommendMapper, Recommend
 
     @Autowired
     private IUserClient iUserClient;
+
+    @Autowired
+    private RemoteSkillService remoteSkillService;
 
     /**
      * 根据用户id和邻工id查看是否存在记录
@@ -43,44 +50,41 @@ public class RecommendServiceImpl extends ServiceImpl<RecommendMapper, Recommend
 
     @Override
     public Page<WorkRecommend> bindWorkerIdAndSkill(int current, int size) {
+
         long userId = RecommentUtil.getUserId();
         Page<Recommend> recommendPageQuery = new Page<>(current, size);
         LambdaQueryWrapper<Recommend> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Recommend::getUserId, userId);
-        Page<Recommend> recoomendPage = recommendMapper.selectPage(recommendPageQuery, wrapper);
+        Page<Recommend> recommendPage = recommendMapper.selectPage(recommendPageQuery, wrapper);
 
+        //获取用户推荐的邻工列表
+        List<Recommend> recommendList = recommendPage.getRecords();
+        //获取邻工列表
+        List<Long> worderIdList = recommendList.stream().map(Recommend::getWorkerId).toList();
+        //获取邻工的信息，比如名字，电话号码等
+        List<UserInfoByIdVo> nameList = iUserClient.getUserListByIds(worderIdList).getData();
+
+        //获取邻工的技能列表撒
+        List<TagListVo> skillList = remoteSkillService.getSkillTagsByIdList(worderIdList).getData();
+        //定义返回的推荐邻工信息的列表
         List<WorkRecommend> list = new ArrayList<>();
-        List<Long> workidList = new ArrayList<>();
-        for (Recommend recommend : recoomendPage.getRecords()) {
-            long wordId = recommend.getId();
-            workidList.add(wordId);
-
+        IntStream.range(0, worderIdList.size()).forEach(index -> {
+            UserInfoByIdVo user = nameList.get(index);
+            TagListVo tagList = skillList.get(index);
+            List<String> skillName = tagList.getTags().stream().map(TagVo::getTagName).toList();
             WorkRecommend workRecommend = new WorkRecommend();
-            workRecommend.setWorkerId(wordId);
-
-            List<String> skillList = new ArrayList<>();
-            for (int i = 0; i < 5; i++) {
-                skillList.add("skill" + i);
-            }
-            workRecommend.setSkillNameList(skillList);
+            workRecommend.setWorkerId(recommendList.get(index).getWorkerId());
+            workRecommend.setWorkerName(user != null ? user.getRealName() : "");
+            workRecommend.setPhoneNumber(user != null ? user.getPhoneNumber() : "");
+            workRecommend.setSkillNameList(skillName);
             list.add(workRecommend);
-        }
-
-        //绑定零工id和真实姓名
-        List<UserInfoByIdVo> nameList = iUserClient.getUserListByIds(workidList).getData();
-        for (int i = 0; i < list.size(); i++) {
-            if (nameList != null && !nameList.isEmpty()) {
-                list.get(i).setWorkerName(nameList.get(i).getRealName());
-            } else {
-                list.get(i).setWorkerName("");
-            }
-        }
+        });
 
         Page<WorkRecommend> workerIdDetailPage = new Page<>();
-        workerIdDetailPage.setCurrent(recoomendPage.getCurrent());
-        workerIdDetailPage.setSize(recoomendPage.getSize());
+        workerIdDetailPage.setCurrent(recommendPage.getCurrent());
+        workerIdDetailPage.setSize(recommendPage.getSize());
         workerIdDetailPage.setRecords(list);
-        workerIdDetailPage.setTotal(recoomendPage.getTotal());
+        workerIdDetailPage.setTotal(recommendPage.getTotal());
         return workerIdDetailPage;
     }
 
@@ -112,5 +116,12 @@ public class RecommendServiceImpl extends ServiceImpl<RecommendMapper, Recommend
         recommend.setUserId(userId);
         recommend.setWorkerId(worderId);
         return recommendMapper.insert(recommend) == 1;
+    }
+
+    @Override
+    public long getRecommendCounts(long workerId) {
+        LambdaQueryWrapper<Recommend> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Recommend::getWorkerId, workerId);
+        return recommendMapper.selectCount(queryWrapper);
     }
 }

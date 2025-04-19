@@ -41,4 +41,6 @@ public interface CollectionService extends IService<Collection> {
      * @return
      */
     boolean cancelCollection(long worderId);
+
+    long getCollectionCount(long workerId);
 }
