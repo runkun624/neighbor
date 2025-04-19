@@ -28,4 +28,5 @@ public class WorkerVo {
     // 经纬度
     private Double[] distance;
     private String geoHash;
+    private String phone;
 }

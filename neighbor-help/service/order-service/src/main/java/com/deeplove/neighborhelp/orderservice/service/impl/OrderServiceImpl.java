@@ -335,10 +335,19 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     private static long getUserId() {
-        return StpUtil.getLoginIdAsLong();
+        long userId = isDev() ? 1908465692433281025L : StpUtil.getLoginIdAsLong();
+        if (userId <= 0) {
+            throw new OrderOperateFailException(USER_NOT_FOUND);
+        }
+        return userId;
     }
 
     private UserProfileVo getUserProfile() {
+        if (isDev()) {
+            UserProfileVo  userProfileVo = new UserProfileVo();
+            userProfileVo.setUserId(getUserId());
+            return userProfileVo;
+        }
         UserProfileVo  userProfileVo = userClient.getUserPublicProfile(StpUtil.getLoginIdAsLong()).getData();
         if (userProfileVo == null) {
             throw new OrderOperateFailException(USER_NOT_FOUND);
@@ -416,7 +425,7 @@ public class OrderServiceImpl implements IOrderService {
         if (orderDetail != null) {
             return orderDetail;
         }
-        CommunityOrder order = getAllCommunityOrder(orderId);
+        BaseCommunityOrder order = getAllCommunityOrder(orderId);
         OrderDetail orderDetail1 =  getOrderDetail(order);
         // 只有publish的加入缓存
         if (order.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
@@ -425,12 +434,12 @@ public class OrderServiceImpl implements IOrderService {
         return orderDetail1;
     }
 
-    private OrderDetail getOrderDetail(CommunityOrder order) {
+    private OrderDetail getOrderDetail(BaseCommunityOrder order) {
         UserProfileVo user = getUserProfile();
         LambdaQueryWrapper<OrderTag> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(OrderTag::getOrderId, order.getId());
         List<OrderTag> tagList = orderTagMapper.selectList(wrapper);
-        return new OrderDetail(order, user.getRealName(),
+        return new OrderDetail(order, user,
                 tagList.stream().map(OrderTag::getTagName).toList());
     }
 
@@ -440,10 +449,19 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     public OrderStatusStats getOrderStatusStats() {
-        if(!(StpUtil.getLoginId() instanceof Long userId)){
+        long userId = getUserId();
+        OrderStatusStats stats = orderMapper.selectOrderStatusStats(userId);
+        if (stats == null) {
             return new OrderStatusStats();
         }
-        OrderStatusStats stats = orderMapper.selectOrderStatusStats(userId);
+        return stats;
+    }
+
+
+    @Override
+    public OrderStatusStats getOrderStatusStatsWorker() {
+        long userId = getUserId();
+        OrderStatusStats stats = orderMapper.selectOrderStatusStatsForWorker(userId);
         if (stats == null) {
             return new OrderStatusStats();
         }
@@ -473,7 +491,7 @@ public class OrderServiceImpl implements IOrderService {
         return true;
     }
 
-    private void checkUpdateOrder(CommunityOrder communityOrder) {
+    private void checkUpdateOrder(BaseCommunityOrder communityOrder) {
         if (communityOrder == null) {
             throw new OrderOperateFailException(ORDER_NOTFOUND);
         }
@@ -644,7 +662,7 @@ public class OrderServiceImpl implements IOrderService {
         if (id <= 0) {
             throw new OrderOperateFailException(ORDER_NOTFOUND);
         }
-        CommunityOrder communityOrder = getAllCommunityOrder(id);
+        BaseCommunityOrder communityOrder = getAllCommunityOrder(id);
         checkUpdateOrder(communityOrder);
         // 仅处于完成状态的订单可以删除
         if (communityOrder.getOrderStatus() != OrderStatus.ENDED.getStatus()) {
@@ -658,7 +676,7 @@ public class OrderServiceImpl implements IOrderService {
         return true;
     }
 
-    private CommunityOrder getAllCommunityOrder(Long id) {
+    private BaseCommunityOrder getAllCommunityOrder(Long id) {
         CommunityOrder communityOrder = orderMapper.selectById(id);
         if (communityOrder == null) {
             return orderOldMapper.selectById(id);
@@ -687,7 +705,7 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     public List<OrderCommentVo> getOrderComment(Boolean comment) {
-        List<CommunityOrder> finishedOrders = getFinishedOrder(comment);
+        List<BaseCommunityOrder> finishedOrders = getFinishedOrder(comment);
         if (CollectionUtils.isEmpty(finishedOrders)) {
             return Collections.emptyList();
         }
@@ -717,7 +735,8 @@ public class OrderServiceImpl implements IOrderService {
         return orderMapper.selectList(queryWrapper);
     }
 
-    private OrderCommentVo createOrderComment(CommunityOrder communityOrder) {
+
+    private OrderCommentVo createOrderComment(BaseCommunityOrder communityOrder) {
         long workerId = communityOrder.getWorkerId();
         UserProfileVo userProfileVo = userClient.getUserPublicProfile(workerId).getData();
         if (userProfileVo == null) {
@@ -754,22 +773,22 @@ public class OrderServiceImpl implements IOrderService {
         return tagVos.stream().map(TagVo::getTagName).collect(Collectors.toList());
     }
 
-    private List<CommunityOrder> getFinishedOrder(Boolean comment) {
+    private List<BaseCommunityOrder> getFinishedOrder(Boolean comment) {
         LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(CommunityOrder::getUserId, getUserId());
         queryWrapper.eq(CommunityOrder::getOrderStatus, OrderStatus.FINISHED.getStatus());
         queryWrapper.eq(CommunityOrder::getCommented, comment);
         queryWrapper.orderByDesc(CommunityOrder::getEndTime);
         List<CommunityOrder> communityOrders = orderMapper.selectList(queryWrapper);
-
+        List<BaseCommunityOrder> result = new ArrayList<>(communityOrders);
         LambdaQueryWrapper<CommunityOrderOld> queryWrapperOld = new LambdaQueryWrapper<>();
         queryWrapperOld.eq(CommunityOrderOld::getUserId, getUserId());
         queryWrapperOld.eq(CommunityOrderOld::getOrderStatus, OrderStatus.FINISHED.getStatus());
         queryWrapperOld.eq(CommunityOrderOld::getCommented, comment);
         queryWrapperOld.orderByDesc(CommunityOrderOld::getEndTime);
         List<CommunityOrderOld> communityOrderOlds = orderOldMapper.selectList(queryWrapperOld);
-        communityOrders.addAll(communityOrderOlds);
-        return communityOrders;
+        result.addAll(communityOrderOlds);
+        return result;
     }
 
     private void updateOrderIfAllReject(Long id, CommunityOrder communityOrder) {
@@ -877,11 +896,14 @@ public class OrderServiceImpl implements IOrderService {
         LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.setEntity(communityOrder);
         queryWrapper.orderByDesc(CommunityOrder::getUpdateTime);
-        List<CommunityOrder> orders = orderMapper.selectList(queryWrapper);
+        List<BaseCommunityOrder> orders = new ArrayList<>(orderMapper.selectList(queryWrapper));
 
+
+        CommunityOrderOld communityOrderOld = new CommunityOrderOld();
+        BeanUtils.copyProperties(communityOrderOld, communityOrder);
         LambdaQueryWrapper<CommunityOrderOld> queryWrapperOld = new LambdaQueryWrapper<>();
-        queryWrapperOld.setEntity((CommunityOrderOld) communityOrder);
-        queryWrapperOld.orderByDesc(CommunityOrder::getUpdateTime);
+        queryWrapperOld.setEntity(communityOrderOld);
+        queryWrapperOld.orderByDesc(CommunityOrderOld::getUpdateTime);
         List<CommunityOrderOld> ordersOld = orderOldMapper.selectList(queryWrapperOld);
         orders.addAll(ordersOld);
         return orders.stream().map(this::getOrderDetail).toList();
