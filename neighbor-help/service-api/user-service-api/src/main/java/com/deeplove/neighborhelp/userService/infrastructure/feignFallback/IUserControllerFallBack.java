@@ -110,4 +110,9 @@ public class IUserControllerFallBack implements IUserClient {
     public R<Map<String, List<UserProfileVo>>> getNearbyUser(Integer level, String centGeoHash) {
         return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
     }
+
+    @Override
+    public R<Object> addUserRole(AddRoleDto addRoleDto) {
+        return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
+    }
 }

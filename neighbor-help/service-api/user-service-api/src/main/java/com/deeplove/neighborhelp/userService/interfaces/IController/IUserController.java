@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.userService.interfaces.IController;
 
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
+import com.deeplove.neighborhelp.userService.interfaces.dto.AddRoleDto;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.deeplove.neighborhelp.userService.interfaces.dto.UserPhoneEditDto;
@@ -164,5 +165,12 @@ public interface IUserController {
     @GetMapping("/user/getNearbyUser")
     R<Map<String, List<UserProfileVo>>> getNearbyUser(@RequestParam("level") Integer level, @RequestParam String centGeoHash);
 
+    /**
+     * 添加用户角色
+     * @param addRoleDto
+     * @return
+     */
+    @PostMapping("/user/addRole")
+    R<Object> addUserRole(@RequestBody AddRoleDto addRoleDto);
 
 }
