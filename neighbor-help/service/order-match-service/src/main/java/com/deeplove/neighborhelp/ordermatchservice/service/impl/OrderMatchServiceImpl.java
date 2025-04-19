@@ -107,6 +107,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
                 .distance(getDistance(user.getAddresses()))
                 .comment(commentService.getCommentScoreByUserId(user.getUserId()).getData().getFinalScore())
                 .skills(getSkills(user.getUserId()))
+                .phone(user.getPhone())
                 .build();
     }
 

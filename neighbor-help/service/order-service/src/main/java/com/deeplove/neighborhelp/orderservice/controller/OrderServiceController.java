@@ -48,13 +48,23 @@ public class OrderServiceController extends BaseController {
     }
 
     /**
-     * 获取订单所有状态的统计
+     * 获取用户订单所有状态的统计
      *
      * @return
      */
     @GetMapping("/statistics/status")
     R<OrderStatusStats> getStatisticsOrderList(){
         return R.ok(orderService.getOrderStatusStats());
+    }
+
+    /**
+     * 获取订单所有状态的统计
+     *
+     * @return
+     */
+    @GetMapping("/statistics/status/worker")
+    R<OrderStatusStats> getStatisticsOrderWorkerList(){
+        return R.ok(orderService.getOrderStatusStatsWorker());
     }
 
     /**
@@ -312,4 +322,6 @@ public class OrderServiceController extends BaseController {
     public R<List<CommunityOrder>> getUnReceiveOrderListByWorkerId() {
         return R.ok(orderService.getUnReceiveOrderListByWorkerId());
     }
+
+
 }

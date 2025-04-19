@@ -119,4 +119,5 @@ public interface IOrderService {
 
     List<CommunityOrder> getUnReceiveOrderListByWorkerId();
 
+    OrderStatusStats getOrderStatusStatsWorker();
 }
