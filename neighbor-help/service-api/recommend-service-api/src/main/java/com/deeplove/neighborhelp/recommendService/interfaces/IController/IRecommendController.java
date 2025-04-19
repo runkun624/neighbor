@@ -49,4 +49,13 @@ public interface IRecommendController {
      */
     @GetMapping("/getRecommendStatus")
     R<Boolean> RecommendStatus(@RequestParam long workerId);
+
+    /**
+     * 获取邻工推荐次数
+     *
+     * @param workerId
+     * @return
+     */
+    @GetMapping("/getRecommendCounts")
+    R<Long> GetRecommendCounts(@RequestParam long workerId);
 }

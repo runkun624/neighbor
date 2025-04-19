@@ -5,8 +5,9 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-public class WorkerIdDetail  {
+public class WorkerIdDetail {
     private long workerId;
     private String workerName;
+    private String workerPhone;
     private List<String> skillNameList;
 }

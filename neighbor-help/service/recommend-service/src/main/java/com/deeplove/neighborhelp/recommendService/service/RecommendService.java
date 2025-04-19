@@ -37,4 +37,6 @@ public interface RecommendService extends IService<Recommend> {
      * @return
      */
     boolean addRecommend(long worderId);
+
+    long getRecommendCounts(long workerId);
 }

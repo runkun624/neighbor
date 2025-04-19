@@ -3,18 +3,23 @@ package com.deeplove.neighborhelp.collectionService.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.deeplove.neighborhelp.collectionService.Util.RecommendUtil;
+import com.deeplove.neighborhelp.collectionService.Util.CollectionUtil;
 import com.deeplove.neighborhelp.collectionService.domain.entity.Collection;
 import com.deeplove.neighborhelp.collectionService.interfaces.dto.response.WorkerIdDetail;
 import com.deeplove.neighborhelp.collectionService.mapper.CollectionMapper;
 import com.deeplove.neighborhelp.collectionService.service.CollectionService;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagListVo;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
+import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 @Service
 public class CollectionServiceImpl extends ServiceImpl<CollectionMapper, Collection> implements CollectionService {
@@ -26,6 +31,9 @@ public class CollectionServiceImpl extends ServiceImpl<CollectionMapper, Collect
     @Autowired
     private IUserClient iUserClient;
 
+    @Autowired
+    private RemoteSkillService remoteSkillService;
+
     /**
      * 根据用户id和邻工id查看是否存在记录
      *
@@ -34,7 +42,7 @@ public class CollectionServiceImpl extends ServiceImpl<CollectionMapper, Collect
      */
     @Override
     public boolean existCollection(long workerId) {
-        long userId = RecommendUtil.getUserId();
+        long userId = CollectionUtil.getUserId();
         LambdaQueryWrapper<Collection> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Collection::getUserId, userId);
         queryWrapper.eq(Collection::getWorkerId, workerId);
@@ -43,50 +51,43 @@ public class CollectionServiceImpl extends ServiceImpl<CollectionMapper, Collect
 
     @Override
     public Page<WorkerIdDetail> getWorkerIdDetails(int current, int size) {
-        long userId = RecommendUtil.getUserId();
 
-        Page<Collection> pageRequest = new Page<>(current, size);
+        long userId = CollectionUtil.getUserId();
+        Page<Collection> recommendPageQuery = new Page<>(current, size);
         LambdaQueryWrapper<Collection> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Collection::getUserId, userId);
-        Page<Collection> pageResult = collectionMapper.selectPage(pageRequest, wrapper);
+        Page<Collection> recommendPage = collectionMapper.selectPage(recommendPageQuery, wrapper);
 
+        //获取用户收藏的邻工列表
+        List<Collection> collectionList = recommendPage.getRecords();
+        //获取邻工列表
+        List<Long> worderIdList = collectionList.stream().map(Collection::getWorkerId).toList();
+        //获取邻工的信息，比如名字，电话号码等
+        List<UserInfoByIdVo> nameList = iUserClient.getUserListByIds(worderIdList).getData();
+
+        //获取邻工的技能列表撒
+        List<TagListVo> skillList = remoteSkillService.getSkillTagsByIdList(worderIdList).getData();
+        //定义返回的收藏邻工信息的列表
         List<WorkerIdDetail> list = new ArrayList<>();
-        List<Long> workidList = new ArrayList<>();
-        for (Collection collection : pageResult.getRecords()) {
-            //获取查询到的邻工id
-            long wordId = collection.getWorkerId();
-            //添加到list中,用以调用查询姓名,查询技能列表使用
-            workidList.add(wordId);
-
-            WorkerIdDetail workerIdDetail = new WorkerIdDetail();
-            workerIdDetail.setWorkerId(wordId);
-
-            //TODO 根据用户id列表获取技能列表
-            List<String> skillList = new ArrayList<>();
-            for (int i = 0; i < 5; i++) {
-                skillList.add("skill" + i);
-            }
-
-            workerIdDetail.setSkillNameList(skillList);
-            list.add(workerIdDetail);
-        }
-
-        //绑定零工id和真实姓名
-        List<UserInfoByIdVo> nameList = iUserClient.getUserListByIds(workidList).getData();
-        for (int i = 0; i < list.size(); i++) {
-            if (nameList != null && !nameList.isEmpty()) {
-                list.get(i).setWorkerName(nameList.get(i).getRealName());
-            } else {
-                list.get(i).setWorkerName("");
-            }
-        }
+        IntStream.range(0, worderIdList.size()).forEach(index -> {
+            UserInfoByIdVo user = nameList.get(index);
+            TagListVo tagList = skillList.get(index);
+            List<String> skillName = tagList.getTags().stream().map(TagVo::getTagName).toList();
+            WorkerIdDetail workRecommend = new WorkerIdDetail();
+            workRecommend.setWorkerId(collectionList.get(index).getWorkerId());
+            workRecommend.setWorkerName(user != null ? user.getRealName() : "");
+            workRecommend.setWorkerPhone(user != null ? user.getPhoneNumber() : "");
+            workRecommend.setSkillNameList(skillName);
+            list.add(workRecommend);
+        });
 
         Page<WorkerIdDetail> workerIdDetailPage = new Page<>();
-        workerIdDetailPage.setCurrent(pageResult.getCurrent());
-        workerIdDetailPage.setSize(pageResult.getSize());
-        workerIdDetailPage.setTotal(pageResult.getTotal());
+        workerIdDetailPage.setCurrent(recommendPage.getCurrent());
+        workerIdDetailPage.setSize(recommendPage.getSize());
         workerIdDetailPage.setRecords(list);
+        workerIdDetailPage.setTotal(recommendPage.getTotal());
         return workerIdDetailPage;
+
     }
 
     /**
@@ -97,7 +98,7 @@ public class CollectionServiceImpl extends ServiceImpl<CollectionMapper, Collect
      */
     @Override
     public boolean addCollection(long workerId) {
-        long userId = RecommendUtil.getUserId();
+        long userId = CollectionUtil.getUserId();
         Collection collection = new Collection();
         collection.setUserId(userId);
         collection.setWorkerId(workerId);
@@ -106,10 +107,17 @@ public class CollectionServiceImpl extends ServiceImpl<CollectionMapper, Collect
 
     @Override
     public boolean cancelCollection(long worderId) {
-        long userId = RecommendUtil.getUserId();
+        long userId = CollectionUtil.getUserId();
         LambdaQueryWrapper<Collection> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Collection::getUserId, userId);
         queryWrapper.eq(Collection::getWorkerId, worderId);
         return collectionMapper.delete(queryWrapper) == 1;
+    }
+
+    @Override
+    public long getCollectionCount(long workerId) {
+        LambdaQueryWrapper<Collection> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Collection::getWorkerId, workerId);
+        return collectionMapper.selectCount(queryWrapper);
     }
 }
