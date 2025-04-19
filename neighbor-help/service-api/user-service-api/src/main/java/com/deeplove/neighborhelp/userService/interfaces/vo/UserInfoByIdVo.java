@@ -20,4 +20,6 @@ public class UserInfoByIdVo {
 
     private String nickName;
     private String realName;
+
+    private String phoneNumber;
 }
