@@ -258,7 +258,8 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 					.filter(Objects::nonNull) // 过滤用户模块返回的null
 					.collect(Collectors.toMap(
 							UserInfoByIdVo::getUserId,
-							user -> Optional.ofNullable(user.getNickName()).orElse("未知用户"),
+							user -> Optional.ofNullable(/*user.getNickName()*/user.getRealName()).orElse("未知用户"),
+//							//前端在图像旁展示真实姓名，故在这里保持一致
 							(existing, replacement) -> existing
 					));
 			// 检查缺失的ID

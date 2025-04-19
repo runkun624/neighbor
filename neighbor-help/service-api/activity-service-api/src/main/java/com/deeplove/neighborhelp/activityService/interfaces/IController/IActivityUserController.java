@@ -1,14 +1,10 @@
 package com.deeplove.neighborhelp.activityService.interfaces.IController;
 
+import com.deeplove.neighborhelp.activityService.domain.dto.AuthRequestDto;
 import com.deeplove.neighborhelp.activityService.domain.vo.UserActivityVo;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * @author 邹璞
@@ -68,4 +64,7 @@ public interface IActivityUserController {
 			@RequestParam("activityId") Long activityId,
 			@RequestParam("suggestion") String suggestion
 	);
+	@PostMapping("/auth")
+	R<Void> submitAuthentication(@RequestBody AuthRequestDto request);
+
 }

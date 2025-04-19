@@ -2,9 +2,11 @@ package com.deeplove.neighborhelp.activityService.controller;
 
 
 import com.deeplove.community.common.core.response.ApiResponse;
+import com.deeplove.neighborhelp.activityService.domain.dto.AuthRequestDto;
 import com.deeplove.neighborhelp.activityService.domain.vo.UserActivityVo;
 import com.deeplove.neighborhelp.activityService.interfaces.IController.IActivityUserController;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityMapper;
+import com.deeplove.neighborhelp.activityService.service.IAuthenticationService;
 import com.ruoyi.common.core.domain.R;
 import com.deeplove.neighborhelp.activityService.service.IActivityUserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +25,9 @@ public class ActivityUserController implements IActivityUserController {
 	private IActivityUserService activityUserService;
 	@Autowired
 	private ActivityMapper activityMapper;
+	@Autowired
+	private IAuthenticationService authenticationService;
+
 
 	@Override
 	public R<UserActivityVo> signUpActivity(Long activityId) {
@@ -58,5 +63,10 @@ public class ActivityUserController implements IActivityUserController {
 	public R<Void> submitSuggestion(Long activityId, String suggestion) {
         //接收service返回的是否成功以及错误类型
 		return activityUserService.submitSuggestion(activityId, suggestion);
+	}
+
+	@Override
+	public R<Void> submitAuthentication(AuthRequestDto request) {
+		return activityUserService.submitAuthentication(request);
 	}
 }
