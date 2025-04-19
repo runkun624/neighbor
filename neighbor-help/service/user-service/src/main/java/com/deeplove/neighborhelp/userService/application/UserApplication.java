@@ -85,6 +85,7 @@ public class UserApplication {
     public Long login(String phone, String accessCode) {
         // 校验参数
         if (phone == null || accessCode == null) {
+            log.error("手机号或验证码为空");
             return null;
         }
         //todo 正式环境改回来
@@ -97,10 +98,6 @@ public class UserApplication {
         if (user == null) {
             user = User.register(phone);
             roleService.saveVolunteerRole(user.getUserId(),user.getRoleKeys().get(0));
-        }
-        //判断用户获取角色微服务是否成功,调取若以服务失败时候无法获得角色
-        if(user.getRoleKeys()==null||user.getRoleKeys().isEmpty()){
-            return null;
         }
         //获取在线头像
         if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){
@@ -138,6 +135,7 @@ public class UserApplication {
     public UserProfileVo getUserPublicProfile(Long userId) {
         User user = sysUserRepository.getSysUserById(userId);
         if (user == null) {
+            log.error("用户不存在");
             return null;
         }
         //根据生日计算年龄
@@ -171,6 +169,7 @@ public class UserApplication {
     public User getUserEditableProfile(Long id) {
         User user = sysUserRepository.getSysUserById(id);
         if (user == null) {
+            log.error("用户不存在");
             return null;
         }
         List<UserContact> userContacts = userContactsRepository.getUserContactsByUserId(id);
@@ -189,6 +188,7 @@ public class UserApplication {
         User user = sysUserRepository.getSysUserById(loginId);
         //用户订单和钱余额判定由前端调用 这里不在处理
         if (user == null) {
+            log.error("用户不存在");
             return false;
         }
         user.delete();
@@ -249,6 +249,7 @@ public class UserApplication {
         System.out.println(phone);
         // 校验参数
         if (phone==null||phone.isEmpty()) {
+            log.error("手机号为空");
             return null;
         }
         // 获取或新建用户
@@ -260,10 +261,6 @@ public class UserApplication {
             roleService.saveVolunteerRole(user.getUserId(), user.getRoleKeys().get(0));
         }
 
-        //判断用户获取角色微服务是否成功,调取若以服务失败时候无法获得角色
-        if(user.getRoleKeys()==null||user.getRoleKeys().isEmpty()){
-            return null;
-        }
         //获取在线头像
         if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){
             String httpAvatar=remoteFileService.getPhotoUrl(user.getAvatar(),user.getUserId().toString()).getData();
@@ -311,6 +308,7 @@ public class UserApplication {
         //上传新的头像
         String fileName=remoteFileService.uploadFile(file,userId.toString()).getData();
         if(fileName==null||fileName.isEmpty()){
+            log.error("上传头像失败");
             return null;
         }
         //获取头像连接
@@ -370,6 +368,7 @@ public class UserApplication {
     public boolean updatePhone(UserPhoneEditDto userPhoneEditDto){
         //校验手机验证码
         if(phoneVerifyService.checkPhoneCode(userPhoneEditDto.getNewPhone(),userPhoneEditDto.getNewAccessCode())==false){
+            log.error("验证码错误");
             return false;
         }
         Long userId=StpUtil.getLoginIdAsLong();
@@ -378,6 +377,7 @@ public class UserApplication {
         user.setPhonenumber(userPhoneEditDto.getNewPhone());
         //更新用户表
         if(!sysUserRepository.updateOnly(user)){
+            log.error("数据库更新用户手机号失败",userPhoneEditDto);
             return false;
         }
         //修改redis
@@ -450,6 +450,7 @@ public class UserApplication {
             userAddress.setIsDefault(AddressStateConstants.NOT_DEFAULT_ADDRESS);
             if(userAddressRepository.updateUserAddress(userAddress)==false)
             {
+                log.error("数据库更新用户默认地址失败",addressId);
                 return false;
             }
         }
@@ -494,6 +495,7 @@ public class UserApplication {
      */
     public Map<String, List<UserProfileVo>> getNearbyUser(Integer level, String centGeoHash) {
         if (centGeoHash == null || centGeoHash.length() != 12 || level <= 0 || level > 3) {
+            log.error("Invalid geohash or level");
             throw new IllegalArgumentException("Invalid geohash or level");
         }
         // 匹配前缀相同的地址

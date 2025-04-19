@@ -11,6 +11,7 @@ import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import com.deeplove.neighborhelp.userService.infrastructure.mapper.UserAddressMapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.deeplove.neighborhelp.userService.util.GeoHashUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -20,6 +21,7 @@ import java.util.Date;
 import java.util.List;
 
 @Service
+@Slf4j
 @DS("neighbor")
 public class UserAddressRepository implements IUserAddressRepository {
     @Autowired
@@ -96,6 +98,7 @@ public class UserAddressRepository implements IUserAddressRepository {
             userAddressesDefault.setIsDefault(AddressStateConstants.NOT_DEFAULT_ADDRESS);
             if(updateUserAddress(userAddressesDefault)==false)
             {
+                log.error("更新默认地址失败");
                 return false;
             }
         }

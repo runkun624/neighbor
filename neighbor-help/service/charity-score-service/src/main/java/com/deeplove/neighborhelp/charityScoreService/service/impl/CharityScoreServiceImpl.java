@@ -7,11 +7,13 @@ import com.deeplove.neighborhelp.charityScoreService.mapper.CharityScoreMapper;
 import com.deeplove.neighborhelp.charityScoreService.mapper.CharityScoreTransactionMapper;
 import com.deeplove.neighborhelp.charityScoreService.service.CharityScoreService;
 import com.ruoyi.common.core.utils.uuid.IdUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Slf4j
 public class CharityScoreServiceImpl implements CharityScoreService {
     @Autowired
     private CharityScoreMapper charityScoreMapper;
@@ -33,6 +35,7 @@ public class CharityScoreServiceImpl implements CharityScoreService {
 
         //检查积分余额
         if(updateCharityScoreDTO.getScore()>=scoreFrom){
+            log.error("积分不足，积分余额为{}，需要扣除{}",scoreFrom,updateCharityScoreDTO.getScore());
             return false;
         }
         //更新积分

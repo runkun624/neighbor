@@ -6,11 +6,13 @@ import com.deeplove.neighborhelp.userService.domain.service.SMSService;
 import com.deeplove.neighborhelp.userService.domain.vao.PhoneCode;
 import com.deeplove.neighborhelp.userService.interfaces.dto.FacialVerifyDto;
 import com.deeplove.neighborhelp.userService.interfaces.dto.VerifyResultDto;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
+@Slf4j
 public class VerifyRepository implements IVerifyRepository {
     @Autowired
     private RedisTemplate<String, String> redisTemplate;
@@ -30,6 +32,7 @@ public class VerifyRepository implements IVerifyRepository {
     public String getPhoneCode(String phone) {
         String phoneVerifyKey= RedisKeyConstants.PHONE_VERIFY + phone;
         if (redisTemplate.hasKey(phoneVerifyKey) && redisTemplate.getExpire(phoneVerifyKey) > 0) {
+            log.info("获取手机验证码：{}",redisTemplate.opsForValue().get(phoneVerifyKey));
             return redisTemplate.opsForValue().get(phoneVerifyKey);
         }
         return null;
@@ -39,6 +42,7 @@ public class VerifyRepository implements IVerifyRepository {
     public boolean sendPhoneCode(String phone,String codeType) {
         String phoneVerifyKey= RedisKeyConstants.PHONE_VERIFY + phone;
         if (redisTemplate.getExpire(phoneVerifyKey) > 0) {
+            log.info("手机验证码未过期：{}",redisTemplate.getExpire(phoneVerifyKey));
             return false;
         }
         return smsService.captcha(phone,codeType);
