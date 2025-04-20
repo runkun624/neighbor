@@ -37,7 +37,6 @@ public interface IUserController {
     R<UserProfileVo> getUserPublicProfile(@PathVariable long userId);
 
 
-
     /**
      * 获取用户自己的资料
      *
@@ -146,11 +145,11 @@ public interface IUserController {
     public R<UserAddress> searchAddress(Long addressId);
 
     /**
+     * 根据用户id获取用户信息
      * 内部调用接口
      * @param userIds
      * @return
      */
-
     @PostMapping("/user/list")
     R<List<UserInfoByIdVo>> getUserListByIds(@RequestBody  List<Long> userIds);
 

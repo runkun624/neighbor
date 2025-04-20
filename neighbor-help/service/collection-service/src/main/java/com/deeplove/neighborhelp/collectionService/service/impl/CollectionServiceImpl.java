@@ -15,7 +15,6 @@ import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserCli
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +36,7 @@ public class CollectionServiceImpl extends ServiceImpl<CollectionMapper, Collect
     /**
      * 根据用户id和邻工id查看是否存在记录
      *
-     * @param workerId
+     * @param workerId 邻工id
      * @return
      */
     @Override
