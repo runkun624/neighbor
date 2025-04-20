@@ -36,7 +36,7 @@ public class CollectionServiceImpl extends ServiceImpl<CollectionMapper, Collect
     /**
      * 根据用户id和邻工id查看是否存在记录
      *
-     * @param workerId
+     * @param workerId 邻工id
      * @return
      */
     @Override

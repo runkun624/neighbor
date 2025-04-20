@@ -13,7 +13,6 @@ import com.deeplove.neighborhelp.paymentService.service.PaymentRecordService;
 import com.deeplove.neighborhelp.paymentService.service.WeChatAuthService;
 import com.ruoyi.common.core.domain.R;
 import com.wechat.pay.java.core.exception.ServiceException;
-import com.wechat.pay.java.core.notification.NotificationParser;
 import com.wechat.pay.java.core.notification.RequestParam;
 import com.wechat.pay.java.service.payments.jsapi.model.*;
 import com.wechat.pay.java.service.payments.model.Transaction;

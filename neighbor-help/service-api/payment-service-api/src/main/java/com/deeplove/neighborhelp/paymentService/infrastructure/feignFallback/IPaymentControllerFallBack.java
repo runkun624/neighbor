@@ -12,7 +12,7 @@ import java.util.Map;
 public class IPaymentControllerFallBack implements IPaymentClient {
 
     @Override
-    public R<Map<String, String>> jsapiPay(WeChatPayDTO payDTO) throws IOException {
+    public R<Map<String, String>> jsapiPay(WeChatPayDTO payDTO) {
         return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
     }
 

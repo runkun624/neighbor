@@ -3,7 +3,6 @@ package com.deeplove.neighborhelp.paymentService.interfaces.IController;
 import com.deeplove.neighborhelp.paymentService.interfaces.dto.request.WeChatPayDTO;
 import com.deeplove.neighborhelp.paymentService.interfaces.paymentEnum.PayStatusEnum;
 import com.ruoyi.common.core.domain.R;
-import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
