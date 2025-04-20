@@ -16,7 +16,6 @@ import java.time.LocalDateTime;
  * 订单评价表
  */
 @Data
-
 @TableName("comment")
 public class Comment implements Serializable {
     

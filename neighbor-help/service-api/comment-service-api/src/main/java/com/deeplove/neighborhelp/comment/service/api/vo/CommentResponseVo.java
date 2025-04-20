@@ -4,9 +4,11 @@ package com.deeplove.neighborhelp.comment.service.api.vo;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 public class CommentResponseVo {
@@ -48,5 +50,7 @@ public class CommentResponseVo {
     private LocalDateTime createTime;
 
     private LocalDateTime updateTime;
+
+   private List<TagVo> tags;
 
 }

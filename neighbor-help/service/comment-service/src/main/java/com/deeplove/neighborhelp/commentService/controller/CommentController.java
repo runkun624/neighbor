@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.commentService.controller;
 
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.deeplove.neighborhelp.comment.service.api.vo.CommentResponseVo;
 import com.deeplove.neighborhelp.commentService.service.ICommentService;
 import com.deeplove.neighborhelp.comment.service.api.domain.Comment;
 import com.deeplove.neighborhelp.comment.service.api.vo.UploadCommentVo;
@@ -38,7 +39,7 @@ public class CommentController {
      * @return 返回一个包含分页评论列表的响应对象，状态码为成功。
      */
     @GetMapping("")
-    public R<Page<Comment>> getCommentByWorkerId(Long workerId, int pageNum, int pageSize){
+    public R<Page<CommentResponseVo>> getCommentByWorkerId(Long workerId, int pageNum, int pageSize){
         return R.ok(commentService.getCommentsByWorkerId(workerId,pageNum,pageSize));
     }
 
@@ -49,7 +50,7 @@ public class CommentController {
      * @return 返回一个包含分页评论列表的响应对象，状态码为成功。
      */
     @GetMapping("/mycomment")
-    public R<Page<Comment>> getCommentByUserId(int pageNum, int pageSize){
+    public R<Page<CommentResponseVo>> getCommentByUserId(int pageNum, int pageSize){
         return R.ok(commentService.getCommentsByUserId(pageNum,pageSize));
     }
 
@@ -59,7 +60,7 @@ public class CommentController {
     }
 
     @GetMapping("/byWorkdId/others")
-    public R<Page<Comment>> getCommentByWorkdIdOthers(Long workerId, int pageNum, int pageSize){
+    public R<Page<CommentResponseVo>> getCommentByWorkdIdOthers(Long workerId, int pageNum, int pageSize){
         return R.ok(commentService.getCommentsByWorkerIdOthers(workerId,pageNum,pageSize));
     }
 
