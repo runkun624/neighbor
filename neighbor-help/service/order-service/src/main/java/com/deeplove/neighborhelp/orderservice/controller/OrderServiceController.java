@@ -322,6 +322,4 @@ public class OrderServiceController extends BaseController {
     public R<List<CommunityOrder>> getUnReceiveOrderListByWorkerId() {
         return R.ok(orderService.getUnReceiveOrderListByWorkerId());
     }
-
-
 }

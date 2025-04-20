@@ -240,7 +240,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         if (orderDetail.getBroadcast() != null && !orderDetail.getBroadcast()) {
             return true;
         }
-        if (orderDetail.getPreferGender() != null && orderDetail.getPreferGender() != Gender.unknow) {
+        if (orderDetail.getPreferGender() != null && orderDetail.getPreferGender() != Gender.none) {
             if (orderDetail.getPreferGender().getValue() == Integer.parseInt(user.getSex())) {
                 return false;
             }

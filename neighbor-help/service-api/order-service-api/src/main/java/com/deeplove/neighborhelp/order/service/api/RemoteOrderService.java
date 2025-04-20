@@ -5,6 +5,7 @@ import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
 import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
+import com.ruoyi.common.security.feign.FeignRequestInterceptor;
 import org.springframework.cloud.openfeign.FeignClient;
 import com.deeplove.community.common.core.constant.ServiceNameConstants;
 
@@ -21,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 /**
  * 订单模块提供的远程调用接口
  */
-@FeignClient(contextId = "remoteOrderService", value = ServiceNameConstants.ORDER_SERVICE, fallbackFactory = RemoteOrderFallbackFactory.class)
+@FeignClient(contextId = "remoteOrderService", value = ServiceNameConstants.ORDER_SERVICE, fallbackFactory = RemoteOrderFallbackFactory.class, configuration = FeignRequestInterceptor.class)
 public interface RemoteOrderService {
 
     /**
