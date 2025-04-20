@@ -1,0 +1,52 @@
+package com.deeplove.neighborhelp.comment.service.api.vo;
+
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+@Data
+public class CommentResponseVo {
+
+    private Long id;
+
+    private Long userId;
+
+    private Long workerId;
+
+    private String userName;
+    private String avatar;
+
+    private String nickName;
+    private String realName;
+
+    private Long orderId;
+
+    private Integer efficiencyScore;
+
+    private Integer qualityScore;
+
+    private Integer costEffectiveScore;
+
+    private String description;
+
+    private String attachment1;
+
+    private String attachment2;
+
+    private String attachment3;
+
+    private String attachment4;
+
+    private String attachment5;
+
+    private String attachment6;
+
+    private LocalDateTime createTime;
+
+    private LocalDateTime updateTime;
+
+}

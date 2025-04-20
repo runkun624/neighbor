@@ -7,8 +7,10 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
+import java.util.List;
+import java.util.stream.Collectors;
 
-
+import com.deeplove.neighborhelp.comment.service.api.vo.CommentResponseVo;
 import com.deeplove.neighborhelp.commentService.mapper.CommentMapper;
 import com.deeplove.neighborhelp.commentService.mapper.UserCommentScoreMapper;
 import com.deeplove.neighborhelp.commentService.service.ICommentService;
@@ -18,6 +20,9 @@ import com.deeplove.neighborhelp.comment.service.api.vo.UploadCommentVo;
 import com.deeplove.neighborhelp.comment.service.api.vo.UserCommentScoreVo;
 import com.deeplove.neighborhelp.order.service.api.RemoteOrderService;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
+import com.ruoyi.system.api.RemoteUserService;
+import io.seata.spring.annotation.GlobalTransactional;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -27,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 
 
@@ -42,12 +48,15 @@ public class CommentService implements ICommentService {
     @Autowired
     private RemoteOrderService remoteOrderService;
 
+    @Autowired
+    private IUserClient remoteUserClient;
+
     private static final String REDIS_PREFIX = "comment_score:";
 
     @Autowired
     RedisTemplate<String,Object> redisTemplate;
 
-    @Transactional
+    @GlobalTransactional(name = "comment-service-upload-comment",rollbackFor = Exception.class)
     @Override
     public void uploadComment(UploadCommentVo uploadCommentVo) {
         Long userId =  StpUtil.getLoginIdAsLong();
@@ -62,9 +71,9 @@ public class CommentService implements ICommentService {
         }
     }
 
-    @Transactional
     public void updateCommentAndScore(Comment comment) {
         //Todo:分布式事务确保一致性
+
         //1、在comment表中插入一条记录
         try {
             int insertNum = commentMapper.insert(comment);
@@ -86,6 +95,7 @@ public class CommentService implements ICommentService {
         // 3. 调用远程服务，更新订单状态
         updateOrderCommentStatus(comment);
     }
+
 
     private void insertNewUserCommentScore(Comment comment) {
         Snowflake snowflake = IdUtil.getSnowflake();
@@ -171,6 +181,7 @@ public class CommentService implements ICommentService {
         return commentMapper.selectPage(page, queryWrapper);
     }
 
+
     @Override
     public Page<Comment> getCommentsByWorkerId(Long workerId, int pageNum, int pageSize) {
         if (workerId == null || pageNum < 1 || pageSize < 1) {
@@ -217,6 +228,7 @@ public class CommentService implements ICommentService {
                         .eq(Comment::getOrderId, orderId));
     }
 
+
     @Override
     public Page<Comment> getCommentsByWorkerIdOthers(Long workerId, int pageNum, int pageSize) {
         if (workerId == null || pageNum < 1 || pageSize < 1) {
@@ -236,6 +248,7 @@ public class CommentService implements ICommentService {
         return commentMapper.selectPage(page, queryWrapper);
 
     }
+
 
     @Override
     public UserCommentScoreVo getUserCommentScore(Long userId) {
@@ -268,6 +281,7 @@ public class CommentService implements ICommentService {
 
         // 5. 返回结果
         return mapToVo(userId, scoreMap);
+
     }
 
     private UserCommentScoreVo mapToVo(Long userId, Map<?, ?> scoreMap) {
@@ -284,4 +298,10 @@ public class CommentService implements ICommentService {
     private BigDecimal toBigDecimal(Object value) {
         return value != null ? new BigDecimal(value.toString()) : BigDecimal.ZERO;
     }
+
+    private CommentResponseVo commentToResponseVo(List<Comment> comment) {
+        List<Long> userIds = comment.stream().map(Comment::getUserId).collect(Collectors.toList());
+        remoteUserClient.getUserListByIds(userIds);
+    }
+
 }

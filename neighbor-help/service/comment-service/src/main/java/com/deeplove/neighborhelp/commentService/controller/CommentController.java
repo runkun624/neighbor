@@ -112,6 +112,5 @@ public class CommentController {
     @GetMapping("/delete")
     public R<Integer> deleteCommentById(@RequestParam Long orderId){
         return R.ok(commentService.deleteComment(orderId));
-
     }
 }
