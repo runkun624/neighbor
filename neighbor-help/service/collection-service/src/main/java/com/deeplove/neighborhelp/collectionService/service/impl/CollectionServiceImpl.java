@@ -15,7 +15,6 @@ import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserCli
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
