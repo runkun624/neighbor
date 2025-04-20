@@ -49,14 +49,14 @@ public class UserWalletApplication extends ServiceImpl<UserWalletMapper, UserWal
         for (int i = 0; i < transactionRecords.size(); i++) {
             TransactionRecord transactionRecord = transactionRecords.get(i);
             UserInfoByIdVo userInfoByIdVo = otherUserList.get(i);
-            if (userInfoByIdVo != null) {
-                transactionRecord.setRelatedUserName(userInfoByIdVo.getRealName());
-                transactionRecord.setRelatedUserAvatar(userInfoByIdVo.getAvatar());
-            }
+            transactionRecord.setRelatedUserName(userInfoByIdVo != null ? userInfoByIdVo.getRealName() : "");
+            transactionRecord.setRelatedUserAvatar(userInfoByIdVo != null ? userInfoByIdVo.getAvatar() : "");
 
             TagListVo tagListVo = skillList.get(i);
             if (tagListVo != null) {
                 transactionRecord.setSkillTag(!tagListVo.getTags().isEmpty() ? tagListVo.getTags().get(0).getTagName() : "");
+            }else {
+                transactionRecord.setSkillTag("");
             }
 
         }

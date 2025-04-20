@@ -4,13 +4,12 @@ package com.deeplove.neighborhelp.comment.service.api;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.deeplove.community.common.core.constant.ServiceNameConstants;
 import com.deeplove.neighborhelp.comment.service.api.domain.Comment;
-import com.deeplove.neighborhelp.comment.service.api.vo.UserCommentScoreVo;
 import com.deeplove.neighborhelp.comment.service.api.vo.UploadCommentVo;
+import com.deeplove.neighborhelp.comment.service.api.vo.UserCommentScoreVo;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @FeignClient(contextId = "remoteCommentService", value = ServiceNameConstants.COMMENT_SERVICE)
@@ -65,7 +64,7 @@ public interface RemoteCommentService {
      * @param orderId  订单的ID，用于定位具体的订单评论。
      * @return 返回一个包含指定订单评论信息的响应对象，状态码为成功。
      */
-    @GetMapping("/comment/order")
+    @GetMapping("/comment/comment/order")
     R<Comment> getCommentByOrderId(@RequestParam Long workerId, @RequestParam Long orderId);
 
 }
