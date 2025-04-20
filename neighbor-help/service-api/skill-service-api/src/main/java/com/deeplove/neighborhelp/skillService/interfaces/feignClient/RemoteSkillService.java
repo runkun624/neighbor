@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.skillService.interfaces.feignClient;
 
 import com.deeplove.neighborhelp.skillService.domain.vo.TagListVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
+import com.deeplove.neighborhelp.skillService.interfaces.IController.ISkillController;
 import com.deeplove.neighborhelp.skillService.interfaces.feignFallback.RemoteSkillFallbackFactory;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -17,7 +18,7 @@ import java.util.Set;
 @FeignClient(contextId = "remoteSkillService", value =ServiceNameConstants.SKILL_SERVICE,
         name = "skill-service",
         fallbackFactory = RemoteSkillFallbackFactory.class)
-public interface RemoteSkillService {
+public interface RemoteSkillService extends ISkillController {
     /**
      * 根据用户id获取用户技能
      * @param userId
