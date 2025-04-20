@@ -41,6 +41,7 @@ public class OrderDetail {
     private String userAvatar;
     private Boolean broadcast;
     private Boolean comment;
+    private Boolean voluntary;
     private LocalDateTime startTime;
     private LocalDateTime acceptedTime;
     private String geoHash;
@@ -83,5 +84,6 @@ public class OrderDetail {
         this.workerId = communityOrder.getWorkerId();
         this.createTime = communityOrder.getCreateTime();
         this.geoHash = communityOrder.getLatLon();
+        this.voluntary = communityOrder.getVoluntary();
     }
 }

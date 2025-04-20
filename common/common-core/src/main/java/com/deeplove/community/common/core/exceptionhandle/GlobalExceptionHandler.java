@@ -109,7 +109,7 @@ public class GlobalExceptionHandler
     // 1. 处理自定义业务异常
     @ExceptionHandler(OrderOperateFailException.class)
     public R handleOrderOperateFail(OrderOperateFailException ex) {
-        log.error("业务操作失败: ", ex.getErrorInfo().getMsg());
+        log.error("业务操作失败: ", ex);
         return R.fail(ex.getErrorInfo().getCode(),
                 ex.getErrorInfo().getMsg());
     }
