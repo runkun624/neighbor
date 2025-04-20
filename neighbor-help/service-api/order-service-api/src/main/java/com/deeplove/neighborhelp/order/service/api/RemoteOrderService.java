@@ -1,27 +1,25 @@
 package com.deeplove.neighborhelp.order.service.api;
 
+import com.deeplove.community.common.core.constant.ServiceNameConstants;
 import com.deeplove.neighborhelp.order.service.api.factory.RemoteOrderFallbackFactory;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
-import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
+import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
+import com.ruoyi.common.core.domain.R;
+import com.ruoyi.common.security.feign.FeignRequestInterceptor;
+import com.ruoyi.common.security.feign.FeignRequestInterceptor;
+import com.ruoyi.common.security.feign.FeignRequestInterceptor;
 import org.springframework.cloud.openfeign.FeignClient;
-import com.deeplove.community.common.core.constant.ServiceNameConstants;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
-import com.ruoyi.common.core.domain.R;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * 订单模块提供的远程调用接口
  */
-@FeignClient(contextId = "remoteOrderService", value = ServiceNameConstants.ORDER_SERVICE, fallbackFactory = RemoteOrderFallbackFactory.class)
+@FeignClient(contextId = "remoteOrderService", value = ServiceNameConstants.ORDER_SERVICE, fallbackFactory = RemoteOrderFallbackFactory.class,
+        configuration = FeignRequestInterceptor.class)
 public interface RemoteOrderService {
 
     /**

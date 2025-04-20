@@ -1,6 +1,7 @@
 package com.deeplove.neighborhelp.orderservice.service;
 
 import com.deeplove.neighborhelp.order.service.api.model.*;
+import com.deeplove.neighborhelp.ordermatch.service.api.model.WorkerVo;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
 
 import java.util.List;
@@ -120,4 +121,6 @@ public interface IOrderService {
     List<CommunityOrder> getUnReceiveOrderListByWorkerId();
 
     OrderStatusStats getOrderStatusStatsWorker();
+
+    List<WorkerVo> getWorkerVo(Long id);
 }

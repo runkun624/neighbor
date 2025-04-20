@@ -42,6 +42,7 @@ public class OrderDetail {
     private LocalDateTime acceptedTime;
     private Boolean penalty;
     private Long workerId;
+    private LocalDateTime createTime;
 
     /**
      * 组合orderdetail输出
@@ -69,5 +70,6 @@ public class OrderDetail {
         this.acceptedTime = communityOrder.getAcceptedTime();
         this.penalty = communityOrder.getPenalty();
         this.workerId = communityOrder.getWorkerId();
+        this.createTime = communityOrder.getCreateTime();
     }
 }

@@ -1,20 +1,15 @@
 package com.deeplove.neighborhelp.ordermatchservice.controller;
 
 
-import com.deeplove.neighborhelp.ordermatchservice.service.IOrderMatchService;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.CommunityOrderVo;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.MatchWorkerInput;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.WorkerVo;
+import com.deeplove.neighborhelp.ordermatchservice.service.IOrderMatchService;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.utils.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
@@ -25,6 +20,7 @@ import java.util.Map;
  **/
 @Slf4j
 @RestController
+@RequestMapping("/match")
 public class OrderMatchController {
     @Autowired
     private IOrderMatchService orderMatchService;
@@ -35,7 +31,7 @@ public class OrderMatchController {
      * @param centGeoHash geohash
      * @return 订单列表
      */
-    @GetMapping("/match/order")
+    @GetMapping("/order")
     R<List<CommunityOrderVo>> getNearbyOrderList(@RequestParam("level") int level, @RequestParam String centGeoHash) {
         if (level < 0 || level > 3 || StringUtils.isBlank(centGeoHash)) {
             return R.fail("illegal level or centGeoHash");
@@ -50,7 +46,7 @@ public class OrderMatchController {
      * @param centGeoHash geohash
      * @return 邻工列表
      */
-    @GetMapping("/match/worker")
+    @GetMapping("/worker")
     R<Map<String, List<WorkerVo>>> getNearbyWorkerList(@RequestParam("level") int level, @RequestParam String centGeoHash) {
         return R.ok(orderMatchService.getNearbyWorkerList(level, centGeoHash));
     }
@@ -61,7 +57,7 @@ public class OrderMatchController {
      *
      * @return 邻工列表
      */
-    @PostMapping("/match/worker/byorder")
+    @PostMapping("/worker/byorder")
     R<List<WorkerVo>> getMatchWorkerList(@RequestBody MatchWorkerInput matchInput) {
         return R.ok(orderMatchService.getMatchWorkerList(matchInput));
     }
