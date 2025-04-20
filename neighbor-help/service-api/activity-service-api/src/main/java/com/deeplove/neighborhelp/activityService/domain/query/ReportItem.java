@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.activityService.domain.query;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import java.util.List;
 
@@ -14,6 +15,7 @@ import java.util.List;
 
 @Data
 public class ReportItem {
+	@JsonFormat(shape = JsonFormat.Shape.STRING)
 	private Long activityId;
 	private String description;
 	private String recordTime;

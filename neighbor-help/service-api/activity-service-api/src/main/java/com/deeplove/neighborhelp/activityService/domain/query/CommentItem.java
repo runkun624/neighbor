@@ -18,6 +18,7 @@ public class CommentItem {
 	/**
 	 * 用户ID
 	 */
+	@JsonFormat(shape = JsonFormat.Shape.STRING)
 	private Long userId;
 
 	/**

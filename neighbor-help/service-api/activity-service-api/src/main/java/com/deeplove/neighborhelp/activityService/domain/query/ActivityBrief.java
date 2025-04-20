@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.activityService.domain.query;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -17,6 +18,7 @@ public class ActivityBrief {
 	private int total;
 
 	@Schema(description = "活动ID")
+	@JsonFormat(shape = JsonFormat.Shape.STRING)
 	private Long id;
 
 	@Schema(description = "活动标题")

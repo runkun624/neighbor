@@ -1,6 +1,7 @@
 package com.deeplove.neighborhelp.activityService.domain.vo;
 
 import com.deeplove.neighborhelp.activityService.domain.query.ReportItem;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -22,6 +23,7 @@ import java.util.List;
 @NoArgsConstructor
 public class ActivityReportVo {
 	@Schema(description = "活动id")
+	@JsonFormat(shape = JsonFormat.Shape.STRING)
 	private Long activityId;
 
 	@Schema(description = "活动标题")
