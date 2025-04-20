@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Builder;
 import lombok.Data;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -46,4 +47,6 @@ public class OrderCommentVo {
      * 邻工标签列表
      */
     private List<String> tagNames;
+
+    private LocalDateTime createTime;
 }

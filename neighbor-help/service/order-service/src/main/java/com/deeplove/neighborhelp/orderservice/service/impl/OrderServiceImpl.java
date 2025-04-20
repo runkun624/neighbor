@@ -17,6 +17,7 @@ import com.deeplove.neighborhelp.comment.service.api.RemoteCommentService;
 import com.deeplove.neighborhelp.comment.service.api.domain.Comment;
 import com.deeplove.neighborhelp.order.service.api.model.*;
 import com.deeplove.neighborhelp.ordermatch.service.api.constant.OrderMatchConstant;
+import com.deeplove.neighborhelp.ordermatch.service.api.model.WorkerVo;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
 import com.deeplove.neighborhelp.orderservice.mapper.*;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
@@ -335,7 +336,7 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     private static long getUserId() {
-        long userId = isDev() ? 1908465692433281025L : StpUtil.getLoginIdAsLong();
+        long userId = StpUtil.getLoginIdAsLong();
         if (userId <= 0) {
             throw new OrderOperateFailException(USER_NOT_FOUND);
         }
@@ -343,11 +344,6 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     private UserProfileVo getUserProfile() {
-        if (isDev()) {
-            UserProfileVo  userProfileVo = new UserProfileVo();
-            userProfileVo.setUserId(getUserId());
-            return userProfileVo;
-        }
         UserProfileVo  userProfileVo = userClient.getUserPublicProfile(StpUtil.getLoginIdAsLong()).getData();
         if (userProfileVo == null) {
             throw new OrderOperateFailException(USER_NOT_FOUND);
@@ -466,6 +462,11 @@ public class OrderServiceImpl implements IOrderService {
             return new OrderStatusStats();
         }
         return stats;
+    }
+
+    @Override
+    public List<WorkerVo> getWorkerVo(Long id) {
+        return List.of();
     }
 
     @Override
@@ -868,7 +869,7 @@ public class OrderServiceImpl implements IOrderService {
                 throw new OrderOperateFailException(ORDER_DIRECT_OPERATE_ERROR);
             }
         }
-        if (communityOrder.getPreferGender() != Gender.unknow &&
+        if (communityOrder.getPreferGender() != Gender.none &&
                 communityOrder.getPreferGender().getValue() != NumberParseUtils.parseInt(user.getSex())) {
             throw new OrderOperateFailException(ORDER_ACCEPT_GENDER_ERROR);
         }

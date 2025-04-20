@@ -9,7 +9,7 @@ import lombok.Getter;
 public enum Gender {
     male(0, "男"),
     female(1, "女"),
-    unknow(2, "未知");
+    none(2, "未知");
 
     private final int value;
     private final String description;
