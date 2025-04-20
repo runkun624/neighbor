@@ -18,7 +18,7 @@ import java.util.Set;
 @FeignClient(contextId = "remoteSkillService", value =ServiceNameConstants.SKILL_SERVICE,
         name = "skill-service",
         fallbackFactory = RemoteSkillFallbackFactory.class)
-public interface RemoteSkillService extends ISkillController {
+public interface RemoteSkillService /*extends ISkillController*/ {
     /**
      * 根据用户id获取用户技能
      * @param userId
@@ -51,5 +51,6 @@ public interface RemoteSkillService extends ISkillController {
      */
     @GetMapping("/skill/listTagByIdList")
     R<List<TagListVo>> getSkillTagsByIdList(@RequestParam List<Long> userId);
+
 
 }
