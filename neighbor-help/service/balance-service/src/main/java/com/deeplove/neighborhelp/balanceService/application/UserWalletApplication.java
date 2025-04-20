@@ -10,8 +10,6 @@ import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserCli
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.deeplove.neighborhlep.balanceService.domain.aggregate.UserWallet;
 import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
-import com.ruoyi.common.core.constant.HttpStatus;
-import com.ruoyi.common.core.domain.R;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -37,35 +35,30 @@ public class UserWalletApplication extends ServiceImpl<UserWalletMapper, UserWal
 
     public List<TransactionRecord> getUserBalanceDetails(Long walletId) {
         List<TransactionRecord> transactionRecords = userWalletRepository.findTransactionsByWalletId(walletId);
+        if (transactionRecords.isEmpty()) {
+            return null;
+        }
         HashSet<Long> userIds = new HashSet<>();
         for (TransactionRecord transactionRecord : transactionRecords) {
             userIds.add(transactionRecord.getRelatedUserId());
         }
         List<Long> userIdList = userIds.stream().collect(Collectors.toList());
-        R<List<UserInfoByIdVo>> result = iUserClient.getUserListByIds(userIdList);
-        String code = result.getCode();
-        if (String.valueOf(HttpStatus.SUCCESS).equals(code)) {
-            List<UserInfoByIdVo> otherUserList = result.getData();
-            for (TransactionRecord transactionRecord : transactionRecords) {
-                for (UserInfoByIdVo userInfoByIdVo : otherUserList) {
-                    if (transactionRecord.getRelatedUserId().equals(userInfoByIdVo.getUserId())) {
-                        transactionRecord.setRelatedUserName(userInfoByIdVo.getRealName());
-                        transactionRecord.setRelatedUserAvatar(userInfoByIdVo.getAvatar());
-                    }
-                }
+        List<UserInfoByIdVo> otherUserList = iUserClient.getUserListByIds(userIdList).getData();
+        List<TagListVo> skillList = remoteSkillService.getSkillTagsByIdList(userIdList).getData();
+
+        for (int i = 0; i < transactionRecords.size(); i++) {
+            TransactionRecord transactionRecord = transactionRecords.get(i);
+            UserInfoByIdVo userInfoByIdVo = otherUserList.get(i);
+            transactionRecord.setRelatedUserName(userInfoByIdVo != null ? userInfoByIdVo.getRealName() : "");
+            transactionRecord.setRelatedUserAvatar(userInfoByIdVo != null ? userInfoByIdVo.getAvatar() : "");
+
+            TagListVo tagListVo = skillList.get(i);
+            if (tagListVo != null) {
+                transactionRecord.setSkillTag(!tagListVo.getTags().isEmpty() ? tagListVo.getTags().get(0).getTagName() : "");
+            }else {
+                transactionRecord.setSkillTag("");
             }
-        }
-        R<List<TagListVo>> skillResult = remoteSkillService.getSkillTagsByIdList(userIdList);
-        code = skillResult.getCode();
-        if (String.valueOf(HttpStatus.SUCCESS).equals(code)) {
-            List<TagListVo> skillList = skillResult.getData();
-            for (TransactionRecord transactionRecord : transactionRecords) {
-                for (TagListVo skillVo : skillList) {
-                    if (transactionRecord.getRelatedUserId().equals(skillVo.getUserId())) {
-                        transactionRecord.setSkillTag(!skillVo.getTags().isEmpty()?skillVo.getTags().get(0).getTagName():"");
-                    }
-                }
-            }
+
         }
         return transactionRecords;
     }

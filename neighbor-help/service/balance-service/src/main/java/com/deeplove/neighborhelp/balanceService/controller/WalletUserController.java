@@ -33,9 +33,9 @@ public class WalletUserController implements IWalletUserController {
 
     @Override
     public R<List<TransactionRecord>> getUserBalanceDetails(Long walletId) {
-        List<TransactionRecord> userTransactionsList = userWalletApplication.getUserBalanceDetails(walletId  );
+        List<TransactionRecord> userTransactionsList = userWalletApplication.getUserBalanceDetails(walletId);
         if (userTransactionsList == null) {
-            return R.fail();
+            return R.fail("暂无用户收支明细");
         }
 
         return R.ok(userTransactionsList);
@@ -43,7 +43,7 @@ public class WalletUserController implements IWalletUserController {
 
     @Override
     public R<Object> withdrawBalance(WithdrawOrder withdrawOrder) {
-        //todo: 合伙人角色的提现只能发起后由管理员审核，由管理员进行转账
+        //todo: 合伙人角色的提现只能发起后由管理员审核，由管理员进行转账;暂不考虑合伙人
         // 不走跑批流程，这里需要完善这个逻辑
         Long userId = Long.valueOf((String)StpUtil.getLoginId());
         if (!sysWalletApplication.withdrawBalance(userId, withdrawOrder)) {

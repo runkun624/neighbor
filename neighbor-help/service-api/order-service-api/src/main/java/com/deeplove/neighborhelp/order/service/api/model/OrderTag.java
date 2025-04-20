@@ -1,6 +1,8 @@
 package com.deeplove.neighborhelp.order.service.api.model;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,12 +23,14 @@ public class OrderTag {
     /**
      * 唯一主键（雪花ID）
      */
+    @JsonSerialize(using = ToStringSerializer.class)
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
 
     /**
      * 订单ID
      */
+    @JsonSerialize(using = ToStringSerializer.class)
     @TableField("order_id")
     private Long orderId;
 
@@ -34,6 +38,7 @@ public class OrderTag {
      * 技能标签ID
      */
     @TableField("tag_id")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long tagId;
 
     /**

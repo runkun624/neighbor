@@ -1,6 +1,8 @@
 package com.deeplove.neighborhelp.ordermatch.service.api.model;
 
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,6 +16,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CommunityOrderVo {
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long orderId;
     // 用户姓名
     private String userName;

@@ -1,6 +1,8 @@
 package com.ruoyi.system.api.domain;
 
 import java.util.Set;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -83,12 +85,12 @@ public class SysRole extends BaseEntity
     {
         this.roleId = roleId;
     }
-
+    @JsonIgnore
     public boolean isAdmin()
     {
         return isAdmin(this.roleId);
     }
-
+    @JsonIgnore
     public static boolean isAdmin(Long roleId)
     {
         return roleId != null && 1L == roleId;

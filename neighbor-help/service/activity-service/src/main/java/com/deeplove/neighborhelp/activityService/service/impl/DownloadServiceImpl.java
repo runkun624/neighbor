@@ -18,7 +18,7 @@ import com.deeplove.neighborhelp.activityService.domain.vo.TotalStatusVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.UserStatusForActivityVo;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
-import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
+//import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
 //import com.deeplove.neighborhelp.activityService.interfaces.feignClient.FileFeignService;
 //import com.deeplove.neighborhelp.activityService.interfaces.feignClient.UserFeignService;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityMapper;
@@ -48,15 +48,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -121,16 +114,8 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 		).getQrcode();
 		//2.得到登录用户的id
 		long userId = StpUtil.getLoginIdAsLong();
-		//3.调用用户模块，得到用户信息
-		R<LoginUser> userResult = remoteUserService.infoByUserId(userId);
-		if (!Objects.equals(userResult.getCode(), "200")) {
-			log.error("下载签到二维码时，调用用户模块失败");
-			throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
-		}
-		SysUser user = userResult.getData().getSysUser();
-		String phone = user.getPhonenumber();
 		//根据文件名调用文件模块的接口，得到url
-		R<String> url = fileFeignService.getPhotoUrl(qrCode, phone);
+		R<String> url = fileFeignService.getPhotoUrl(qrCode, String.valueOf(userId));
 		if (Objects.equals(url.getCode(), "200")) {
 			//4.调用文件模块，得到url
 			return R.ok(url.getData());
@@ -261,37 +246,27 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 		if (userIds.isEmpty()) {
 			return Collections.emptyMap();
 		}
-		List<UserInfoByIdVo> userInfos = Collections.emptyList();
 		try {
 			R<List<UserInfoByIdVo>> result = userFeignService.getUserListByIds(new ArrayList<>(userIds));
-
-			if (result != null && Objects.equals(result.getCode(), "200") && !CollectionUtils.isEmpty(result.getData())) {
-				userInfos = result.getData();
-			} else {
-				log.error("下载清单时，调用用户模块接口失败,  code={}", result != null ? result.getCode() : "N/A");
-				throw new ActivityOperateFailException(ApiResponse.SYSTEM_ERROR);
+			if (result == null || !"200".equals(result.getCode()) || CollectionUtils.isEmpty(result.getData())) {
+				log.error("下载清单时，调用用户模块接口失败, code={}", result != null ? result.getCode() : "N/A");
+				return Collections.emptyMap();
 			}
-			final List<UserInfoByIdVo> finalUserList = new ArrayList<>(userInfos);
-			// 2. 构建映射关系（自动处理顺序问题）
-			Map<Long, String> resultMap = new HashMap<>();
-			// 3. 双重校验保证数据完整性
-			Set<Long> receivedIds = finalUserList.stream()
-					.filter(Objects::nonNull)
-					.map(UserInfoByIdVo::getUserId)
-					.collect(Collectors.toSet());
-			userIds.forEach(id -> {
-				UserInfoByIdVo user = finalUserList.stream()
-						.filter(u -> u != null && id.equals(u.getUserId()))
-						.findFirst()
-						.orElse(null);
-				resultMap.put(id, user != null ?
-						Optional.ofNullable(user.getNickName())
-								.orElse("未知用户") : "用户不存在");
-			});
-			// 4. 数据一致性检查
-			if (resultMap.size() != userIds.size()) {
-				log.info("用户数据不完整 请求数:{} 响应数:{}",
-						userIds.size(), receivedIds.size());
+			List<UserInfoByIdVo> userInfos = result.getData();
+			// 过滤null并构建映射（仅保留有效用户）
+			Map<Long, String> resultMap = userInfos.stream()
+					.filter(Objects::nonNull) // 过滤用户模块返回的null
+					.collect(Collectors.toMap(
+							UserInfoByIdVo::getUserId,
+							user -> Optional.ofNullable(/*user.getNickName()*/user.getRealName()).orElse("未知用户"),
+//							//前端在图像旁展示真实姓名，故在这里保持一致
+							(existing, replacement) -> existing
+					));
+			// 检查缺失的ID
+			if (resultMap.size() < userIds.size()) {
+				Set<Long> missingIds = new HashSet<>(userIds);
+				missingIds.removeAll(resultMap.keySet());
+				log.info("用户数据缺失，缺失ID数量:{} 示例:{}", missingIds.size(), missingIds.stream().limit(5).toList());
 			}
 			return resultMap;
 		} catch (Exception e) {

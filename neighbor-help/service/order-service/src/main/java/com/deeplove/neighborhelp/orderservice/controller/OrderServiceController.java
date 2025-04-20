@@ -1,28 +1,14 @@
 package com.deeplove.neighborhelp.orderservice.controller;
 
 import com.deeplove.community.common.core.response.ApiResponse;
-import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
-import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
-import com.deeplove.neighborhelp.order.service.api.model.DelayOrderDetail;
-import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
-import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
-import com.deeplove.neighborhelp.order.service.api.model.WorkerFinishInfo;
-import com.deeplove.neighborhelp.order.service.api.model.WorkerStartInfo;
+import com.deeplove.neighborhelp.order.service.api.model.*;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
-import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.web.controller.BaseController;
 import com.ruoyi.common.core.web.page.TableDataInfo;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -30,6 +16,7 @@ import java.util.List;
  * order service对外接口
  **/
 @RestController
+@RequestMapping("/order")
 public class OrderServiceController extends BaseController {
     @Autowired
     IOrderService orderService;
@@ -39,7 +26,7 @@ public class OrderServiceController extends BaseController {
      * @param workerId
      * @return
      */
-    @GetMapping("/order/direct")
+    @GetMapping("/direct")
     R<List<OrderDetail>> getDirectOrderList(@RequestParam long workerId) {
         if (workerId <= 0) {
             return R.fail("worker id invalid");
@@ -55,9 +42,19 @@ public class OrderServiceController extends BaseController {
      * @param level       范围
      * @return
      */
-    @GetMapping("/order/matchgeo")
+    @GetMapping("/matchgeo")
     R<List<OrderDetail>> getNearbyOrderList(@RequestParam long workerId, @RequestParam String centGeoHash, @RequestParam int level) {
         return R.ok(orderService.getNearbyOrderList(centGeoHash, level));
+    }
+
+    /**
+     * 获取用户订单所有状态的统计
+     *
+     * @return
+     */
+    @GetMapping("/statistics/status")
+    R<OrderStatusStats> getStatisticsOrderList(){
+        return R.ok(orderService.getOrderStatusStats());
     }
 
     /**
@@ -65,9 +62,9 @@ public class OrderServiceController extends BaseController {
      *
      * @return
      */
-    @GetMapping("/orders/statistics/status")
-    R<OrderStatusStats> getStatisticsOrderList(){
-        return R.ok(orderService.getOrderStatusStats());
+    @GetMapping("/statistics/status/worker")
+    R<OrderStatusStats> getStatisticsOrderWorkerList(){
+        return R.ok(orderService.getOrderStatusStatsWorker());
     }
 
     /**
@@ -77,7 +74,7 @@ public class OrderServiceController extends BaseController {
      * @param order
      * @return
      */
-    @PutMapping("/order/user/{orderId}")
+    @PutMapping("/user/{orderId}")
     R<Void> updateOrderDetail(@PathVariable("orderId") Long orderId, @RequestBody CommunityOrder order) {
         if (orderService.updateOrderDetail(orderId, order)) {
             return R.ok();
@@ -91,7 +88,7 @@ public class OrderServiceController extends BaseController {
      * @param order 订单入参
      * @return
      */
-    @PostMapping("/order/user")
+    @PostMapping("/user")
     R<Long> sendBroadcastOrder(@RequestBody CommunityOrderDto order){
         return R.ok(orderService.createBroadcastOrder(order));
     }
@@ -102,7 +99,7 @@ public class OrderServiceController extends BaseController {
      * @param orderIdList 订单id列表
      * @return 订单详情列表
      */
-    @PostMapping("/order/getbylist")
+    @PostMapping("/getbylist")
     R<List<OrderDetail>> getOrderListByIdList(@RequestBody List<Long> orderIdList) {
         return R.ok(orderService.getOrderListByIdList(orderIdList));
     }
@@ -112,7 +109,7 @@ public class OrderServiceController extends BaseController {
      *
      * @return 返回
      */
-    @PutMapping("/order/user/{id}/cancel")
+    @PutMapping("/user/{id}/cancel")
     R<Boolean> cancelOrder(@PathVariable Long id) {
         return R.ok(orderService.cancelOrder(id));
     }
@@ -123,8 +120,8 @@ public class OrderServiceController extends BaseController {
      * @param orderDto 输入
      * @return 返回
      */
-    @PostMapping("/order/user/direct")
-    R<Long> getOrderListByIdList(@RequestBody DirectOrderDto orderDto) {
+    @PostMapping("/user/direct")
+    R<Long> addDirectOrder(@RequestBody DirectOrderDto orderDto) {
         return R.ok(orderService.addDirectOrder(orderDto));
     }
 
@@ -135,7 +132,7 @@ public class OrderServiceController extends BaseController {
      *
      * @return 返回
      */
-    @GetMapping("/order/user")
+    @GetMapping("/user")
     TableDataInfo getOrderListForUser(@RequestParam(required = false) Integer status, @RequestParam(required = false) Boolean comment) {
         startPage();
         CommunityOrder communityOrder = new CommunityOrder();
@@ -149,7 +146,7 @@ public class OrderServiceController extends BaseController {
      *
      * @return 返回
      */
-    @GetMapping("/order/worker/{id}")
+    @GetMapping("/worker/{id}")
     R<OrderDetail> getOrderDetail(@PathVariable Long id) {
         return R.ok(orderService.getOrderDetailForWorker(id));
     }
@@ -159,7 +156,7 @@ public class OrderServiceController extends BaseController {
      *
      * @return 返回
      */
-    @GetMapping("/order/user/{id}")
+    @GetMapping("/user/{id}")
     R<OrderDetail> getOrderDetailForUser(@PathVariable Long id) {
         return R.ok(orderService.getOrderDetailForWorker(id));
     }
@@ -170,7 +167,7 @@ public class OrderServiceController extends BaseController {
      *
      * @return 返回
      */
-    @GetMapping("/order/worker")
+    @GetMapping("/worker")
     TableDataInfo getOrderListForWorker(OrderDetail orderDetail) {
         startPage();
         List<OrderDetail> list = orderService.getOrderListForWorker(orderDetail);
@@ -183,7 +180,7 @@ public class OrderServiceController extends BaseController {
      * @param id
      * @return
      */
-    @PutMapping("/order/worker/{id}/start")
+    @PutMapping("/worker/{id}/start")
     R<Boolean> workerStartOrder(@PathVariable Long id, @RequestBody WorkerStartInfo workerStartInfo) {
         return R.ok(orderService.workerStartOrder(id, workerStartInfo));
     }
@@ -194,7 +191,7 @@ public class OrderServiceController extends BaseController {
      * @param id
      * @return
      */
-    @PutMapping("/order/worker/{id}/finish")
+    @PutMapping("/worker/{id}/finish")
     R<Boolean> workerFinishOrder(@PathVariable Long id, @RequestBody WorkerFinishInfo workerFinishInfo) {
         return R.ok(orderService.workerFinishOrder(id, workerFinishInfo));
     }
@@ -205,7 +202,7 @@ public class OrderServiceController extends BaseController {
      * @param id 订单编号
      * @return 订单技能
      */
-    @GetMapping("/orders/tags/{id}")
+    @GetMapping("/tags/{id}")
     R<List<OrderTag>> getOrderTagListByOrder(@PathVariable("id") Long id) {
         return R.ok(orderService.getOrderTagListByOrder(id));
     }
@@ -216,7 +213,7 @@ public class OrderServiceController extends BaseController {
      * @param id 订单编号
      * @return 订单技能
      */
-    @PostMapping("/orders/tags/{id}")
+    @PostMapping("/tags/{id}")
     R<Boolean> updateTagToOrder(@PathVariable("id") Long id, @RequestBody List<OrderTag> orderTagList) {
         return R.ok(orderService.updateTagToOrder(id, orderTagList));
     }
@@ -227,7 +224,7 @@ public class OrderServiceController extends BaseController {
      * @param orderId
      * @return
      */
-    @PutMapping("/order/worker/{orderId}/cancel")
+    @PutMapping("/worker/{orderId}/cancel")
     R<Boolean> workerCancelOrder(@PathVariable Long orderId) {
         return R.ok(orderService.workerCancelOrder(orderId));
     }
@@ -249,7 +246,7 @@ public class OrderServiceController extends BaseController {
      * @param id
      * @return
      */
-    @PutMapping("/order/worker/{id}/accept")
+    @PutMapping("/worker/{id}/accept")
     R<Boolean> acceptOrder(@PathVariable Long id) {
         return R.ok(orderService.acceptOrder(id));
     }
@@ -260,7 +257,7 @@ public class OrderServiceController extends BaseController {
      * @param id 订单ID
      * @return 操作结果
      */
-    @PutMapping("/order/worker/{id}/reject")
+    @PutMapping("/worker/{id}/reject")
     public R<Boolean> rejectOrder(@PathVariable Long id) {
         return R.ok(orderService.rejectOrder(id));
     }
@@ -270,7 +267,7 @@ public class OrderServiceController extends BaseController {
      *
      * @return 操作结果
      */
-    @GetMapping("/order/worker/unfinish/")
+    @GetMapping("/worker/unfinish")
     public R<Boolean> hasUnfinishedOrder() {
         return R.ok(orderService.hasUnfinishedOrder());
     }
@@ -280,7 +277,7 @@ public class OrderServiceController extends BaseController {
      *
      * @return 操作结果
      */
-    @DeleteMapping("/order/user/{id}")
+    @DeleteMapping("/user/{id}")
     public R<Boolean> deleteOrder(@PathVariable Long id) {
         return R.ok(orderService.deleteOrder(id));
     }
@@ -290,8 +287,39 @@ public class OrderServiceController extends BaseController {
      *
      * @return 操作结果
      */
-    @GetMapping("/order/user/count/")
+    @GetMapping("/user/count")
     public R<Long> getOrderCount(@RequestParam(required = false) Integer status) {
         return R.ok(orderService.getOrderCount(status));
+    }
+
+    /**
+     * 获取订单评价信息
+     *
+     * @param comment 是否已评价
+     * @return 订单评价信息
+     */
+    @GetMapping("/user/comment")
+    public R<List<OrderCommentVo>> getOrderComment(@RequestParam Boolean comment) {
+        return R.ok(orderService.getOrderComment(comment));
+    }
+
+    /**
+     * 获取邻工待接取定向订单统计数量
+     *
+     * @return 操作结果
+     */
+    @GetMapping("/user/unReceiveOrderCount")
+    public R<Long> getUnReceiveOrderCountByWorkerId() {
+        return R.ok(orderService.getUnReceiveOrderCountByWorkerId());
+    }
+
+    /**
+     * 获取邻工待接取定向订单列表
+     *
+     * @return 操作结果
+     */
+    @GetMapping("/user/unReceiveOrderList")
+    public R<List<CommunityOrder>> getUnReceiveOrderListByWorkerId() {
+        return R.ok(orderService.getUnReceiveOrderListByWorkerId());
     }
 }

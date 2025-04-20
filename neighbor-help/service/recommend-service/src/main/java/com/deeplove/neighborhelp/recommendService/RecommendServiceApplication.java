@@ -16,7 +16,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 //@EnableRyFeignClients
 @SpringBootApplication
 @MapperScan("com.deeplove.neighborhelp.recommendService.mapper")
-@EnableFeignClients(basePackages = {"com.deeplove.neighborhelp.userService"})
+@EnableFeignClients(basePackages = {"com.deeplove.neighborhelp.userService","com.deeplove.neighborhelp.skillService"})
 public class RecommendServiceApplication {
     public static void main(String[] args) {
         SpringApplication.run(RecommendServiceApplication.class, args);

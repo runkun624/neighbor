@@ -29,29 +29,22 @@ public class ActivityController implements IActivityController {
 
 	@Override
 	public R<ActivityDetailVo> getActivityDetail(Long activityId) throws InterruptedException {
-		ActivityDetailVo activityDetail = activityService.getActivityDetail(activityId);
-		return R.ok(activityDetail);
+		return activityService.getActivityDetail(activityId);
 	}
 
 	@Override
 	public R<ActivityReportVo> getActivityReport(Long activityId) {
-		ActivityReportVo activityReportVo = activityService.getActivityReport(activityId);
-		return R.ok(activityReportVo);
+		return activityService.getActivityReport(activityId);
 	}
 
 	@Override
 	public R<String> publishActivity(ActivityDto activityDto) {
-		String activityId = activityService.publishActivity(activityDto);
-		return R.ok(activityId);
+		return activityService.publishActivity(activityDto);
 	}
 
 	@Override
 	public R<ReportVo> publishReport(ReportDto reportDto, Long activityId) {
-		ReportVo reportVo = activityService.publishReport(reportDto, activityId);
-		if (reportVo != null) {
-			return R.ok(reportVo);
-		}
-		return R.fail(ApiResponse.PUBLISH_REPORT_FAILED.getCode(), ApiResponse.PUBLISH_REPORT_FAILED.getMsg());
+		return activityService.publishReport(reportDto, activityId);
 	}
 
 	@Override

@@ -1,12 +1,14 @@
 package com.deeplove.neighborhelp.ordermatch.service.api.model;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.Set;
+import java.util.List;
 
 /**
  * 匹配接口输出的邻工类型
@@ -16,8 +18,9 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 public class WorkerVo {
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long userId;
-    private Set<Long> skills;
+    private List<String> skills;
     private String sex;
     private String age;
     private String avatar;
@@ -25,4 +28,5 @@ public class WorkerVo {
     // 经纬度
     private Double[] distance;
     private String geoHash;
+    private String phone;
 }

@@ -5,11 +5,11 @@ import com.deeplove.neighborhelp.activityService.domain.dto.ReportDto;
 import com.deeplove.neighborhelp.activityService.domain.query.ActivityBrief;
 import com.deeplove.neighborhelp.activityService.domain.query.PageResult;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityDetailVo;
-//import com.deeplove.neighborhelp.activityService.domain.vo.ActivityListVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ActivityReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.CommentVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.ReportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.VillageLocationVo;
+import jakarta.annotation.Nullable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -103,7 +103,7 @@ public interface IActivityController {
 	 */
 	@GetMapping()
 	R<PageResult<ActivityBrief>> getActivityList(
-			@RequestParam("tab") String tab,
+			@RequestParam("tab") @Nullable  String tab,
 			@RequestParam("status") String status,
 			@RequestParam("villageCode") String villageCode,
 			@RequestParam(defaultValue = "1",value="page") Integer page,
@@ -116,15 +116,4 @@ public interface IActivityController {
 	 */
 	@GetMapping("/location")
 	R<VillageLocationVo> getLocation(@RequestParam("villageCode") String villageCode);
-
-/*	*//**
-	 * 根据经纬度获取villagecode
-	 * @param latitude
-	 * @param longitude
-	 * @return
-	 *//*
-	//TODO根据经纬度获取villagecode
-	@GetMapping("/villageCode")
-	R<String> getVillageCode(@RequestParam("latitude") String latitude, @RequestParam("longitude") String longitude);*/
-
 }

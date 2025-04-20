@@ -6,13 +6,16 @@ import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.community.common.core.type.Gender;
 import com.deeplove.community.common.core.utils.NumberParseUtils;
 import com.deeplove.neighborhelp.comment.service.api.RemoteCommentService;
-import com.deeplove.neighborhelp.order.service.api.constant.OrderConstant;
-import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
-import com.deeplove.neighborhelp.ordermatch.service.api.model.MatchWorkerInput;
-import com.deeplove.neighborhelp.ordermatchservice.service.IOrderMatchService;
+import com.deeplove.neighborhelp.comment.service.api.vo.UserCommentScoreVo;
 import com.deeplove.neighborhelp.order.service.api.RemoteOrderService;
+import com.deeplove.neighborhelp.order.service.api.constant.OrderConstant;
 import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
+import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.CommunityOrderVo;
+import com.deeplove.neighborhelp.ordermatch.service.api.model.MatchWorkerInput;
+import com.deeplove.neighborhelp.ordermatch.service.api.model.WorkerVo;
+import com.deeplove.neighborhelp.ordermatchservice.service.IOrderMatchService;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagListVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
 import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
@@ -25,23 +28,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.deeplove.neighborhelp.ordermatch.service.api.constant.OrderMatchConstant.GEO_LEVEL_NUM;
-import static com.deeplove.neighborhelp.ordermatch.service.api.constant.OrderMatchConstant.ORDER_MATCH_REDIS_GEO_PREFIX;
-import static com.deeplove.neighborhelp.ordermatch.service.api.constant.OrderMatchConstant.WORKER_MATCH_REDIS_GEO_PREFIX;
-
-import com.deeplove.neighborhelp.ordermatch.service.api.model.WorkerVo;
+import static com.deeplove.neighborhelp.ordermatch.service.api.constant.OrderMatchConstant.*;
 
 /**
  * @Author wangxinran1
@@ -95,27 +85,36 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
             result.put(geohash, workerVoList);
             redisService.addWithPrefix(prefix, geohash.substring(prefix.length()), result);
         });
+        Map<Long, WorkerVo> workerVoMap = result.values().stream().flatMap(Collection::stream).collect(Collectors.toMap(WorkerVo::getUserId, worker -> worker, (oldVal, newVal) -> oldVal));
+        Set<Long> userIds = workerVoMap.keySet();
+        List<Long> userIdList = userIds.stream().collect(Collectors.toList());
+        List<TagListVo> skillList = skillService.getSkillTagsByIdList(userIdList).getData();
+        skillList.forEach(tagListVo -> {
+            workerVoMap.get(tagListVo.getUserId()).setSkills(tagListVo.getTags().stream().map(TagVo::getTagName).collect(Collectors.toList()));
+        });
         return result;
     }
 
     private WorkerVo createWorkerVO(UserProfileVo user) {
+        UserCommentScoreVo userCommentScoreVo = commentService.getCommentScoreByUserId(user.getUserId()).getData();
         return WorkerVo.builder()
                 .userId(user.getUserId())
                 .sex(user.getSex())
                 .age(String.valueOf(user.getAge()))
                 .avatar(user.getAvatar())
                 .distance(getDistance(user.getAddresses()))
-                .comment(commentService.getCommentScoreByUserId(user.getUserId()).getData().getFinalScore())
+                .comment(userCommentScoreVo!=null?userCommentScoreVo.getFinalScore():BigDecimal.ZERO)
                 .skills(getSkills(user.getUserId()))
+                .phone(user.getPhone())
                 .build();
     }
 
-    private Set<Long> getSkills(Long userId) {
+    private List<String> getSkills(Long userId) {
         List<TagVo> skills = skillService.getSkillsByUserId(userId).getData();
         if (CollectionUtils.isEmpty(skills)) {
-            return new HashSet<>();
+            return new ArrayList<>();
         }
-        return skills.stream().map(TagVo::getTagId).collect(Collectors.toSet());
+        return skills.stream().map(TagVo::getTagName).collect(Collectors.toList());
     }
 
     private Double[] getDistance(UserAddress userAddress) {
@@ -149,7 +148,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
     }
 
     private double getMatchSortScore(WorkerVo worker, MatchWorkerInput matchInput) {
-        Set<Long> skill = new HashSet<>(worker.getSkills());
+        List<String> skill = new ArrayList<>(worker.getSkills());
         skill.retainAll(matchInput.getSkills());
         int skillScore = skill.size();
         double prefixLength = (double) commonPrefixLength(worker.getGeoHash(), matchInput.getGeoHash()) / OrderConstant.GEO_HASH_LENGTH;
@@ -196,6 +195,9 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
     }
 
     private List<OrderDetail> filterMatchOrder(List<OrderDetail> nearbyOrderList, UserProfileVo user) {
+        if(nearbyOrderList==null || nearbyOrderList.isEmpty()){
+            return null;
+        }
         // 先不缓存了，找不到更新时机
         // 性别直接过滤
         nearbyOrderList = nearbyOrderList.stream().filter(orderDetail -> filterSex(orderDetail, user))
@@ -239,7 +241,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         if (orderDetail.getBroadcast() != null && !orderDetail.getBroadcast()) {
             return true;
         }
-        if (orderDetail.getPreferGender() != null && orderDetail.getPreferGender() != Gender.unknow) {
+        if (orderDetail.getPreferGender() != null && orderDetail.getPreferGender() != Gender.none) {
             if (orderDetail.getPreferGender().getValue() == Integer.parseInt(user.getSex())) {
                 return false;
             }

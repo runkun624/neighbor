@@ -1,31 +1,25 @@
 package com.deeplove.neighborhelp.orderservice.service.impl;
 
+import ch.hsr.geohash.GeoHash;
 import cn.dev33.satoken.stp.StpUtil;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.deeplove.community.common.core.constant.RedisKeyConstants;
+import com.deeplove.community.common.core.exceptionhandle.exceptions.OrderOperateFailException;
 import com.deeplove.community.common.core.response.ApiResponse;
+import com.deeplove.community.common.core.service.KafkaProducerService;
 import com.deeplove.community.common.core.type.Gender;
+import com.deeplove.community.common.core.type.OrderStatus;
 import com.deeplove.community.common.core.type.UserCreditNotifyEvent;
 import com.deeplove.community.common.core.type.UserOrderNotifyEvent;
-import com.deeplove.community.common.core.service.KafkaProducerService;
 import com.deeplove.community.common.core.utils.NumberParseUtils;
-import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
-import com.deeplove.neighborhelp.order.service.api.model.CommunityOrderDto;
-import com.deeplove.neighborhelp.order.service.api.model.DelayOrderDetail;
-import com.deeplove.neighborhelp.order.service.api.model.OrderDetail;
-import com.deeplove.neighborhelp.order.service.api.model.OrderSelect;
-import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
-import com.deeplove.neighborhelp.order.service.api.model.WorkerFinishInfo;
-import com.deeplove.neighborhelp.order.service.api.model.WorkerServiceEvidence;
-import com.deeplove.neighborhelp.order.service.api.model.WorkerStartInfo;
-import com.deeplove.community.common.core.exceptionhandle.exceptions.OrderOperateFailException;
+import com.deeplove.neighborhelp.comment.service.api.RemoteCommentService;
+import com.deeplove.neighborhelp.comment.service.api.domain.Comment;
+import com.deeplove.neighborhelp.order.service.api.model.*;
 import com.deeplove.neighborhelp.ordermatch.service.api.constant.OrderMatchConstant;
+import com.deeplove.neighborhelp.ordermatch.service.api.model.WorkerVo;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
-import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
-import com.deeplove.neighborhelp.orderservice.mapper.OrderMapper;
-import com.deeplove.neighborhelp.orderservice.mapper.OrderSelectMapper;
-import com.deeplove.neighborhelp.orderservice.mapper.OrderTagMapper;
-import com.deeplove.neighborhelp.orderservice.mapper.WorkerServiceEvidenceMapper;
+import com.deeplove.neighborhelp.orderservice.mapper.*;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
 import com.deeplove.neighborhelp.orderservice.util.OrderSnUtil;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
@@ -44,44 +38,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.deeplove.community.common.core.constant.RedisKeyConstants;
-import com.deeplove.community.common.core.type.OrderStatus;
 import org.springframework.util.CollectionUtils;
 
-
-import ch.hsr.geohash.GeoHash;
-
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.ConcurrentModificationException;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
-import static com.deeplove.community.common.core.constant.KafkaTopicConstant.ORDER_NOTIFY_TOPIC;
-import static com.deeplove.community.common.core.constant.KafkaTopicConstant.USER_CHARITY_SCORE_NOTIFY_TOPIC;
-import static com.deeplove.community.common.core.constant.KafkaTopicConstant.USER_CREDIT_NOTIFY_TOPIC;
-import static com.deeplove.community.common.core.constant.RedisKeyConstants.WORKER_ORDER_CHECK;
-import static com.deeplove.community.common.core.constant.RedisKeyConstants.ORDER_DETAIL_KEY;
-import static com.deeplove.community.common.core.constant.RedisKeyConstants.WORKER_ORDER_KEY;
-import static com.deeplove.community.common.core.response.ApiResponse.CREATE_SKILL_FAILED;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_ACCEPTED;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_ACCEPT_GENDER_ERROR;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_ACCEPT_TIME_ERROR;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_DIRECT_OPERATE_ERROR;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_DIRECT_WORKER_ERROR;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_NOTFOUND;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_OPERATE_ERROR;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_OWNERROR;
-import static com.deeplove.community.common.core.response.ApiResponse.ORDER_STATUS_ERROR;
-import static com.deeplove.community.common.core.response.ApiResponse.USER_NOT_FOUND;
+import static com.deeplove.community.common.core.constant.KafkaTopicConstant.*;
+import static com.deeplove.community.common.core.constant.RedisKeyConstants.*;
+import static com.deeplove.community.common.core.response.ApiResponse.*;
 import static com.deeplove.community.common.core.type.OrderStatus.isInCountState;
 import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.GEO_HASH_LENGTH;
 import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.ORDER_REDIS_LOCK;
@@ -118,6 +84,12 @@ public class OrderServiceImpl implements IOrderService {
 
     @Autowired
     RemoteSkillService skillService;
+
+    @Autowired
+    OrderOldMapper orderOldMapper;
+
+    @Autowired
+    RemoteCommentService commentService;
 
     @Override
     public List<OrderDetail> getDirectOrderListByWorkerId(long workerId) {
@@ -364,7 +336,11 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     private static long getUserId() {
-        return StpUtil.getLoginIdAsLong();
+        long userId = StpUtil.getLoginIdAsLong();
+        if (userId <= 0) {
+            throw new OrderOperateFailException(USER_NOT_FOUND);
+        }
+        return userId;
     }
 
     private UserProfileVo getUserProfile() {
@@ -445,23 +421,21 @@ public class OrderServiceImpl implements IOrderService {
         if (orderDetail != null) {
             return orderDetail;
         }
-        LambdaQueryWrapper<CommunityOrder> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(CommunityOrder::getId, orderId);
-        CommunityOrder order = orderMapper.selectOne(wrapper);
+        BaseCommunityOrder order = getAllCommunityOrder(orderId);
         OrderDetail orderDetail1 =  getOrderDetail(order);
         // 只有publish的加入缓存
-        if (order != null && order.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
+        if (order.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
             redisService.setCacheObject(redisKey, orderDetail1);
         }
         return orderDetail1;
     }
 
-    private OrderDetail getOrderDetail(CommunityOrder order) {
+    private OrderDetail getOrderDetail(BaseCommunityOrder order) {
         UserProfileVo user = getUserProfile();
         LambdaQueryWrapper<OrderTag> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(OrderTag::getOrderId, order.getId());
         List<OrderTag> tagList = orderTagMapper.selectList(wrapper);
-        return new OrderDetail(order, user.getRealName(),
+        return new OrderDetail(order, user,
                 tagList.stream().map(OrderTag::getTagName).toList());
     }
 
@@ -471,14 +445,28 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     public OrderStatusStats getOrderStatusStats() {
-        if(!(StpUtil.getLoginId() instanceof Long userId)){
-            return new OrderStatusStats();
-        }
+        long userId = getUserId();
         OrderStatusStats stats = orderMapper.selectOrderStatusStats(userId);
         if (stats == null) {
             return new OrderStatusStats();
         }
         return stats;
+    }
+
+
+    @Override
+    public OrderStatusStats getOrderStatusStatsWorker() {
+        long userId = getUserId();
+        OrderStatusStats stats = orderMapper.selectOrderStatusStatsForWorker(userId);
+        if (stats == null) {
+            return new OrderStatusStats();
+        }
+        return stats;
+    }
+
+    @Override
+    public List<WorkerVo> getWorkerVo(Long id) {
+        return List.of();
     }
 
     @Override
@@ -504,7 +492,7 @@ public class OrderServiceImpl implements IOrderService {
         return true;
     }
 
-    private void checkUpdateOrder(CommunityOrder communityOrder) {
+    private void checkUpdateOrder(BaseCommunityOrder communityOrder) {
         if (communityOrder == null) {
             throw new OrderOperateFailException(ORDER_NOTFOUND);
         }
@@ -675,18 +663,27 @@ public class OrderServiceImpl implements IOrderService {
         if (id <= 0) {
             throw new OrderOperateFailException(ORDER_NOTFOUND);
         }
-        CommunityOrder communityOrder = orderMapper.selectById(id);
+        BaseCommunityOrder communityOrder = getAllCommunityOrder(id);
         checkUpdateOrder(communityOrder);
         // 仅处于完成状态的订单可以删除
         if (communityOrder.getOrderStatus() != OrderStatus.ENDED.getStatus()) {
             throw new OrderOperateFailException(ORDER_STATUS_ERROR);
         }
-        if (orderMapper.deleteById(id) <= 0) {
+        if (orderMapper.deleteById(id) <= 0 && orderOldMapper.deleteById(id) <= 0) {
             throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
         }
         orderTagMapper.delete(new LambdaQueryWrapper<OrderTag>().eq(OrderTag::getOrderId, id));
         orderSelectMapper.delete(new LambdaQueryWrapper<OrderSelect>().eq(OrderSelect::getOrderId, id));
         return true;
+    }
+
+    private BaseCommunityOrder getAllCommunityOrder(Long id) {
+        CommunityOrder communityOrder = orderMapper.selectById(id);
+        if (communityOrder == null) {
+            return orderOldMapper.selectById(id);
+        }
+
+        return communityOrder;
     }
 
     @Override
@@ -698,7 +695,101 @@ public class OrderServiceImpl implements IOrderService {
         LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(CommunityOrder::getUserId, userId);
         queryWrapper.eq(CommunityOrder::getOrderStatus, status);
-        return orderMapper.selectCount(queryWrapper);
+        long order = orderMapper.selectCount(queryWrapper);
+
+        LambdaQueryWrapper<CommunityOrderOld> queryWrapperOld = new LambdaQueryWrapper<>();
+        queryWrapperOld.eq(CommunityOrderOld::getUserId, userId);
+        queryWrapperOld.eq(CommunityOrderOld::getOrderStatus, status);
+        long orderOld = orderOldMapper.selectCount(queryWrapperOld);
+        return order + orderOld;
+    }
+
+    @Override
+    public List<OrderCommentVo> getOrderComment(Boolean comment) {
+        List<BaseCommunityOrder> finishedOrders = getFinishedOrder(comment);
+        if (CollectionUtils.isEmpty(finishedOrders)) {
+            return Collections.emptyList();
+        }
+
+        return finishedOrders.stream().map(communityOrder -> createOrderComment(communityOrder))
+                .toList();
+    }
+
+    @Override
+    public Long getUnReceiveOrderCountByWorkerId() {
+        LambdaQueryWrapper<OrderSelect> queryOrderCount = new LambdaQueryWrapper<>();
+        queryOrderCount.eq(OrderSelect::getWorkerId, StpUtil.getLoginIdAsLong()).isNull(OrderSelect::getAccepted);
+        return orderSelectMapper.selectCount(queryOrderCount);
+    }
+
+    @Override
+    public List<CommunityOrder> getUnReceiveOrderListByWorkerId() {
+        LambdaQueryWrapper<OrderSelect> orderSelectWrapper = new LambdaQueryWrapper<>();
+        orderSelectWrapper.select(OrderSelect::getOrderId).eq(OrderSelect::getWorkerId, StpUtil.getLoginIdAsLong()).isNull(OrderSelect::getAccepted);
+        List<Long> orderIdList = orderSelectMapper.selectObjs(orderSelectWrapper);
+        if(orderIdList.isEmpty()){
+            return Collections.emptyList();
+        }
+        LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.in(CommunityOrder::getId, orderIdList).eq(CommunityOrder::getOrderStatus, OrderStatus.PUBLISHED.getStatus());
+        queryWrapper.orderByDesc(CommunityOrder::getUpdateTime);
+        return orderMapper.selectList(queryWrapper);
+    }
+
+
+    private OrderCommentVo createOrderComment(BaseCommunityOrder communityOrder) {
+        long workerId = communityOrder.getWorkerId();
+        UserProfileVo userProfileVo = userClient.getUserPublicProfile(workerId).getData();
+        if (userProfileVo == null) {
+            throw new OrderOperateFailException(USER_NOT_FOUND);
+        }
+        OrderCommentVo orderCommentVo =  OrderCommentVo.builder()
+                .orderId(communityOrder.getId())
+                .orderStatus(communityOrder.getOrderStatus())
+                .geoHash(communityOrder.getLatLon())
+                .tagNames(getUserTagNames(workerId))
+                .avatar(userProfileVo.getAvatar())
+                .workerId(workerId)
+                .workerName(userProfileVo.getRealName())
+                .comment(communityOrder.getCommented())
+                .build();
+        if (communityOrder.getCommented()) {
+            Comment comment = commentService.getCommentByOrderId(workerId, communityOrder.getId()).getData();
+            if (comment != null) {
+                orderCommentVo.setCommentDetail(comment.getDescription());
+                orderCommentVo.setCostEffectiveScore(comment.getCostEffectiveScore());
+                orderCommentVo.setEfficiencyScore(comment.getEfficiencyScore());
+                orderCommentVo.setQualityScore(comment.getQualityScore());
+            }
+        }
+
+        return orderCommentVo;
+    }
+
+    private List<String> getUserTagNames(long workerId) {
+        List<TagVo> tagVos = skillService.getSkillsByUserId(workerId).getData();
+        if (CollectionUtils.isEmpty(tagVos)) {
+            return Collections.emptyList();
+        }
+        return tagVos.stream().map(TagVo::getTagName).collect(Collectors.toList());
+    }
+
+    private List<BaseCommunityOrder> getFinishedOrder(Boolean comment) {
+        LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(CommunityOrder::getUserId, getUserId());
+        queryWrapper.eq(CommunityOrder::getOrderStatus, OrderStatus.FINISHED.getStatus());
+        queryWrapper.eq(CommunityOrder::getCommented, comment);
+        queryWrapper.orderByDesc(CommunityOrder::getEndTime);
+        List<CommunityOrder> communityOrders = orderMapper.selectList(queryWrapper);
+        List<BaseCommunityOrder> result = new ArrayList<>(communityOrders);
+        LambdaQueryWrapper<CommunityOrderOld> queryWrapperOld = new LambdaQueryWrapper<>();
+        queryWrapperOld.eq(CommunityOrderOld::getUserId, getUserId());
+        queryWrapperOld.eq(CommunityOrderOld::getOrderStatus, OrderStatus.FINISHED.getStatus());
+        queryWrapperOld.eq(CommunityOrderOld::getCommented, comment);
+        queryWrapperOld.orderByDesc(CommunityOrderOld::getEndTime);
+        List<CommunityOrderOld> communityOrderOlds = orderOldMapper.selectList(queryWrapperOld);
+        result.addAll(communityOrderOlds);
+        return result;
     }
 
     private void updateOrderIfAllReject(Long id, CommunityOrder communityOrder) {
@@ -778,7 +869,7 @@ public class OrderServiceImpl implements IOrderService {
                 throw new OrderOperateFailException(ORDER_DIRECT_OPERATE_ERROR);
             }
         }
-        if (communityOrder.getPreferGender() != Gender.unknow &&
+        if (communityOrder.getPreferGender() != Gender.none &&
                 communityOrder.getPreferGender().getValue() != NumberParseUtils.parseInt(user.getSex())) {
             throw new OrderOperateFailException(ORDER_ACCEPT_GENDER_ERROR);
         }
@@ -801,11 +892,21 @@ public class OrderServiceImpl implements IOrderService {
         return expectEndTime.isBefore(now);
     }
 
+
     private List<OrderDetail> getOrderDetails(CommunityOrder communityOrder) {
         LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.setEntity(communityOrder);
         queryWrapper.orderByDesc(CommunityOrder::getUpdateTime);
-        List<CommunityOrder> orders = orderMapper.selectList(queryWrapper);
+        List<BaseCommunityOrder> orders = new ArrayList<>(orderMapper.selectList(queryWrapper));
+
+
+        CommunityOrderOld communityOrderOld = new CommunityOrderOld();
+        BeanUtils.copyProperties(communityOrderOld, communityOrder);
+        LambdaQueryWrapper<CommunityOrderOld> queryWrapperOld = new LambdaQueryWrapper<>();
+        queryWrapperOld.setEntity(communityOrderOld);
+        queryWrapperOld.orderByDesc(CommunityOrderOld::getUpdateTime);
+        List<CommunityOrderOld> ordersOld = orderOldMapper.selectList(queryWrapperOld);
+        orders.addAll(ordersOld);
         return orders.stream().map(this::getOrderDetail).toList();
     }
 
