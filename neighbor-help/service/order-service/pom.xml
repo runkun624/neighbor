@@ -72,12 +72,6 @@
             <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.deeplove.neighborhelp</groupId>
-            <artifactId>order-match-service-api</artifactId>
-            <version>1.0-SNAPSHOT</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-modules-gen</artifactId>
             <version>3.6.5</version>
@@ -92,12 +86,6 @@
         <dependency>
             <groupId>com.deeplove.neighborhelp</groupId>
             <artifactId>skill-service-api</artifactId>
-            <version>1.0-SNAPSHOT</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.deeplove.neighborhelp</groupId>
-            <artifactId>comment-service-api</artifactId>
             <version>1.0-SNAPSHOT</version>
             <scope>compile</scope>
         </dependency>

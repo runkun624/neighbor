@@ -8,7 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.Set;
+import java.util.List;
 
 /**
  * 匹配接口输出的邻工类型
@@ -20,7 +20,7 @@ import java.util.Set;
 public class WorkerVo {
     @JsonSerialize(using = ToStringSerializer.class)
     private Long userId;
-    private Set<Long> skills;
+    private List<String> skills;
     private String sex;
     private String age;
     private String avatar;
