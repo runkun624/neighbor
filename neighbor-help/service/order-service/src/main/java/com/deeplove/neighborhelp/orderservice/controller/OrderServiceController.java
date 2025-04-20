@@ -83,6 +83,18 @@ public class OrderServiceController extends BaseController {
     }
 
     /**
+     * 邻工修改订单
+     *
+     * @param orderId
+     * @param order
+     * @return
+     */
+    @PutMapping("/worker/{orderId}")
+    R<Boolean> updateOrderDetailWorker(@PathVariable("orderId") Long orderId, @RequestBody CommunityOrder order) {
+        return R.ok(orderService.updateOrderDetailWorker(orderId, order));
+    }
+
+    /**
      * （用户）发送广播订单
      *
      * @param order 订单入参
@@ -191,10 +203,23 @@ public class OrderServiceController extends BaseController {
      * @param id
      * @return
      */
-    @PutMapping("/worker/{id}/finish")
-    R<Boolean> workerFinishOrder(@PathVariable Long id, @RequestBody WorkerFinishInfo workerFinishInfo) {
-        return R.ok(orderService.workerFinishOrder(id, workerFinishInfo));
+    @PutMapping("/worker/{id}/end")
+    R<Boolean> workerEndOrder(@PathVariable Long id, @RequestBody WorkerFinishInfo workerFinishInfo) {
+        return R.ok(orderService.workerEndOrder(id, workerFinishInfo));
     }
+
+
+    /**
+     * 用户确认订单
+     *
+     * @param id
+     * @return
+     */
+    @PutMapping("/user/{id}/finish")
+    R<Boolean> workerFinishOrder(@PathVariable Long id) {
+        return R.ok(orderService.userFinishOrder(id));
+    }
+
 
     /**
      * 获取订单的技能标签

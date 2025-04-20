@@ -33,4 +33,6 @@ public interface IOrderMatchService {
      * @return 匹配的邻工
      */
     List<WorkerVo> getMatchWorkerList(MatchWorkerInput matchInput);
+
+    Map<Long, WorkerVo> getWorkerVo(List<Long> id);
 }

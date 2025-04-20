@@ -20,11 +20,12 @@ import java.util.List;
 public class WorkerVo {
     @JsonSerialize(using = ToStringSerializer.class)
     private Long userId;
+    private String userName;
     private List<String> skills;
     private String sex;
     private String age;
     private String avatar;
-    private BigDecimal comment;
+    private BigDecimal finalScore;
     // 经纬度
     private Double[] distance;
     private String geoHash;

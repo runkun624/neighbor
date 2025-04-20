@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.*;
 import com.deeplove.community.common.core.type.Gender;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import org.apache.ibatis.type.JdbcType;
 
 import java.time.LocalDateTime;
 
@@ -69,15 +70,19 @@ public class BaseCommunityOrder {
 
     protected Integer price;
 
+    @TableField(value = "commented", jdbcType = JdbcType.TINYINT)
     protected Boolean commented;
 
+    @TableField(value = "voluntary", jdbcType = JdbcType.TINYINT)
     protected Boolean voluntary;
 
     /**
      *  是否收取违约金
      */
+    @TableField(value = "penalty", jdbcType = JdbcType.TINYINT)
     protected Boolean penalty;
 
+    @TableField(value = "broadcast", jdbcType = JdbcType.TINYINT)
     protected Boolean broadcast;
 
     @TableField("start_time")

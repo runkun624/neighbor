@@ -1,5 +1,6 @@
 package com.deeplove.community.common.core.exceptionhandle;
 
+import cn.dev33.satoken.exception.NotLoginException;
 import com.deeplove.community.common.core.exceptionhandle.exceptions.OrderOperateFailException;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.ruoyi.common.core.domain.R;
@@ -108,11 +109,18 @@ public class GlobalExceptionHandler
     // 1. 处理自定义业务异常
     @ExceptionHandler(OrderOperateFailException.class)
     public R handleOrderOperateFail(OrderOperateFailException ex) {
-        log.error("业务操作失败: ", ex);
+        log.error("业务操作失败: ", ex.getErrorInfo().getMsg());
         return R.fail(ex.getErrorInfo().getCode(),
                 ex.getErrorInfo().getMsg());
     }
 
+    // toke处理异常
+    @ExceptionHandler(NotLoginException.class)
+    public R handleLoginFail(NotLoginException ex) {
+        log.error("业务操作失败: ", ex);
+        return R.fail(ApiResponse.INVALID_ACCESS.getCode(),
+                ApiResponse.INVALID_ACCESS.getMsg());
+    }
     /**
      * 拦截未知的运行时异常
      */

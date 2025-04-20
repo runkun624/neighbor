@@ -22,6 +22,7 @@ import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
 import com.deeplove.neighborhelp.orderservice.mapper.*;
 import com.deeplove.neighborhelp.orderservice.service.IOrderService;
 import com.deeplove.neighborhelp.orderservice.util.OrderSnUtil;
+import com.deeplove.neighborhelp.paymentService.infrastructure.feignClient.IPaymentClient;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
@@ -234,6 +235,7 @@ public class OrderServiceImpl implements IOrderService {
     private Boolean updateOrderStatus(CommunityOrder order) {
         // 4. 更新状态
         order.setOrderStatus(OrderStatus.CANCELED.getStatus());
+        order.setCanceledTime(LocalDateTime.now());
         order.setWorkerId(null);
         int updated = orderMapper.updateById(order); // 自动处理乐观锁版本号
         redisService.deleteObject(ORDER_DETAIL_KEY + order.getId());
@@ -259,6 +261,7 @@ public class OrderServiceImpl implements IOrderService {
             CommunityOrder order = orderMapper.selectById(orderId);
             checkOrderCanOperateByWorker(orderId, order, OrderStatus.ACCEPTED.getStatus());
             order.setOrderStatus(OrderStatus.STARTED.getStatus());
+            order.setStartTime(LocalDateTime.now());
             int update = orderMapper.updateById(order);
             if (update > 0) {
                 String redisKey = ORDER_DETAIL_KEY + orderId;
@@ -286,7 +289,7 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     @Transactional
-    public Boolean workerFinishOrder(Long orderId, WorkerFinishInfo workerFinishInfo) {
+    public Boolean workerEndOrder(Long orderId, WorkerFinishInfo workerFinishInfo) {
         // 1 修改订单为完成
         String lockKey = ORDER_REDIS_LOCK + orderId;
         RLock lock = redissonClient.getLock(lockKey);
@@ -296,6 +299,7 @@ public class OrderServiceImpl implements IOrderService {
             checkOrderCanOperateByWorker(orderId, order, OrderStatus.STARTED.getStatus());
             order.setOrderStatus(OrderStatus.ENDED.getStatus());
             order.setVoluntary(workerFinishInfo.getType() == WorkerFinishInfo.WorkFinishType.voluntary.getValue());
+            order.setEndTime(LocalDateTime.now());
             int update = orderMapper.updateById(order);
             if (update > 0) {
                 String orderDetailKey = ORDER_DETAIL_KEY + orderId;
@@ -324,7 +328,8 @@ public class OrderServiceImpl implements IOrderService {
     private void finishHandle(Long orderId, WorkerFinishInfo workerFinishInfo) {
         long userId = getUserId();
         // 2 增加用户的skill
-        addSkill(workerFinishInfo.getTagIds(), userId);
+        List<OrderTag> tagList = getOrderTagListByOrder(orderId);
+        addSkill(tagList.stream().map(OrderTag::getTagId).collect(Collectors.toSet()), userId);
         CommunityOrder order = orderMapper.selectById(orderId);
         // 3 发送kafka消息
         if (workerFinishInfo.getType() ==  WorkerFinishInfo.WorkFinishType.voluntary.getValue()) {
@@ -435,8 +440,16 @@ public class OrderServiceImpl implements IOrderService {
         LambdaQueryWrapper<OrderTag> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(OrderTag::getOrderId, order.getId());
         List<OrderTag> tagList = orderTagMapper.selectList(wrapper);
-        return new OrderDetail(order, user,
+        OrderDetail orderDetail = new OrderDetail(order, user,
                 tagList.stream().map(OrderTag::getTagName).toList());
+        // 定向订单需要获取待接单的worker
+        if (order.getBroadcast() != null && !order.getBroadcast()) {
+            LambdaQueryWrapper<OrderSelect> queryAllWorker = new LambdaQueryWrapper<>();
+            queryAllWorker.eq(OrderSelect::getOrderId, order.getId());
+            List<OrderSelect> orderSelectList = orderSelectMapper.selectList(queryAllWorker);
+            orderDetail.setWorkerIdList(orderSelectList.stream().map(OrderSelect::getWorkerId).map(String::valueOf).collect(Collectors.toList()));
+        }
+        return orderDetail;
     }
 
     private static boolean isDev() {
@@ -465,8 +478,46 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     @Override
-    public List<WorkerVo> getWorkerVo(Long id) {
-        return List.of();
+    @Transactional
+    public Boolean updateOrderDetailWorker(Long orderId, CommunityOrder order) {
+        Long workerId = getUserId();
+        CommunityOrder dbOrder = orderMapper.selectById(orderId);
+        if (dbOrder == null || !Objects.equals(dbOrder.getWorkerId(), workerId)) {
+            throw new OrderOperateFailException(ORDER_OWNERROR);
+        }
+        if (dbOrder.getOrderStatus() != OrderStatus.ACCEPTED.getStatus()) {
+            throw new OrderOperateFailException(ORDER_STATUS_ERROR);
+        }
+        CommunityOrder communityOrderUpdate = new CommunityOrder();
+        communityOrderUpdate.setId(orderId);
+        communityOrderUpdate.setPenalty(order.getPenalty());
+
+        String lockKey = ORDER_REDIS_LOCK + orderId;
+        RLock lock = redissonClient.getLock(lockKey);
+        try {
+            lock.lock();
+            return orderMapper.updateById(communityOrderUpdate) > 0;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @Override
+    @Transactional
+    public Boolean userFinishOrder(Long id) {
+        // 1 修改订单为完成
+        String lockKey = ORDER_REDIS_LOCK + id;
+        RLock lock = redissonClient.getLock(lockKey);
+        try {
+            lock.lock();
+            CommunityOrder order = orderMapper.selectById(id);
+            checkOrderCanOperateByWorker(id, order, OrderStatus.ENDED.getStatus());
+            order.setOrderStatus(OrderStatus.FINISHED.getStatus());
+            order.setFinishedTime(LocalDateTime.now());
+            return orderMapper.updateById(order) > 0;
+        } finally {
+            lock.unlock();
+        }
     }
 
     @Override
@@ -618,6 +669,7 @@ public class OrderServiceImpl implements IOrderService {
             if (communityOrder.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
                 communityOrder.setOrderStatus(OrderStatus.ACCEPTED.getStatus());
                 communityOrder.setAcceptedTime(LocalDateTime.now());
+                communityOrder.setWorkerId(user.getUserId());
                 int result = orderMapper.updateById(communityOrder);
                 if (result != 1) {
                     throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
@@ -936,7 +988,7 @@ public class OrderServiceImpl implements IOrderService {
             throw new OrderOperateFailException(ORDER_NOTFOUND);
         }
         // 2. 验证用户所有权
-        if (!order.getUserId().equals(getUserId())) {
+        if (order.getWorkerId() != null && !order.getWorkerId().equals(getUserId())) {
             throw new OrderOperateFailException(ORDER_OWNERROR);
         }
         String lockKey = ORDER_REDIS_LOCK + orderId;
@@ -945,6 +997,7 @@ public class OrderServiceImpl implements IOrderService {
             lock.lock();
             //更新订单信息
             order.setOrderStatus(OrderStatus.PUBLISHED.getStatus());
+            order.setAcceptedTime(null);
             order.setWorkerId(null);
             orderMapper.updateById(order);
             //获取order_detail 存入redis

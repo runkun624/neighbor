@@ -34,15 +34,24 @@ public class OrderDetail {
     private Integer expectDuration;
     private Integer price;
     private List<String> tags;
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long userId;
     private String userName;
     private String userAddress;
+    private String userAvatar;
     private Boolean broadcast;
     private Boolean comment;
     private LocalDateTime startTime;
     private LocalDateTime acceptedTime;
+    private String geoHash;
+    /**
+     * 是否收取违约金
+     */
     private Boolean penalty;
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long workerId;
     private LocalDateTime createTime;
+    private List<String> workerIdList;
 
     /**
      * 组合orderdetail输出
@@ -50,8 +59,10 @@ public class OrderDetail {
     public OrderDetail(BaseCommunityOrder communityOrder, UserProfileVo user, List<String> tagNameList) {
         this.id = communityOrder.getId();
         this.orderSn = communityOrder.getOrderSn();
+        this.userId = user.getUserId();
         this.userName = user.getRealName();
         this.userAddress = user.getAddresses() != null ? user.getAddresses().getUserAddress() : null;
+        this.userAvatar = user.getAvatar();
         this.orderAddress = communityOrder.getAddress();
         this.tags = tagNameList;
         this.price = communityOrder.getPrice();
@@ -71,5 +82,6 @@ public class OrderDetail {
         this.penalty = communityOrder.getPenalty();
         this.workerId = communityOrder.getWorkerId();
         this.createTime = communityOrder.getCreateTime();
+        this.geoHash = communityOrder.getLatLon();
     }
 }
