@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.activityService.domain.vo;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -12,6 +13,7 @@ import java.time.LocalDateTime;
 @Data
 public class ActivityDetailVo {
     @Schema(description = "活动ID")
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id;
 
     @Schema(description = "活动标题")
