@@ -148,7 +148,8 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     private void addOrderTag(CommunityOrderDto orderDto, CommunityOrder order) {
-        List<TagVo> tagVos = skillService.getSkillTags(orderDto.getSkillIds()).getData();
+        List<Long> skillIds = orderDto.getSkillIds().stream().map(Long::valueOf).collect(Collectors.toList());
+        List<TagVo> tagVos = skillService.getSkillTags(skillIds).getData();
         if (CollectionUtils.isEmpty(tagVos)) {
             log.error("getSkillTags from skillIds is empty, {}", JSON.toJSONString(orderDto.getSkillIds()));
             return;
@@ -352,7 +353,6 @@ public class OrderServiceImpl implements IOrderService {
             throw new OrderOperateFailException(USER_NOT_FOUND);
         }
         return userProfileVo;
-
     }
 
     private void sendCreditMsg(CommunityOrder order, long userId) {

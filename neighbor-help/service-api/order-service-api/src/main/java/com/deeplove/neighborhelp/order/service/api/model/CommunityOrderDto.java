@@ -20,5 +20,5 @@ public class CommunityOrderDto extends CommunityOrder {
     private double longitude;
 
     // 技能列表
-    private List<Long> skillIds;
+    private List<String> skillIds;
 }
