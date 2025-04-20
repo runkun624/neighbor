@@ -61,4 +61,15 @@ public class OrderMatchController {
     R<List<WorkerVo>> getMatchWorkerList(@RequestBody MatchWorkerInput matchInput) {
         return R.ok(orderMatchService.getMatchWorkerList(matchInput));
     }
+
+    /**
+     * 获取worker的展示信息
+     *
+     * @param workerIdList 邻工id, 从订单详情中获取
+     * @return
+     */
+    @GetMapping ("/worker/info")
+    R<Map<Long, WorkerVo>> getWorkerVo(@RequestParam List<Long> workerIdList) {
+        return R.ok(orderMatchService.getWorkerVo(workerIdList));
+    }
 }

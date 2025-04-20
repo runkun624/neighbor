@@ -1,12 +1,11 @@
 package com.deeplove.neighborhelp.paymentService.dto.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.deeplove.neighborhelp.paymentService.interfaces.paymentEnum.PayStatusEnum;
 import com.deeplove.neighborhelp.paymentService.paymentEnum.AddMoneyStatusEnum;
-import com.deeplove.neighborhelp.paymentService.paymentEnum.PayStatusEnum;
 import com.deeplove.neighborhelp.paymentService.paymentEnum.PayTypeEnum;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 @Data
 @TableName("payment_record")

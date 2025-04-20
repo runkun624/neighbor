@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.paymentService.controller;
 
 import com.deeplove.neighborhelp.paymentService.interfaces.dto.request.WeChatPayDTO;
 import com.deeplove.neighborhelp.paymentService.interfaces.IController.IPaymentController;
+import com.deeplove.neighborhelp.paymentService.interfaces.paymentEnum.PayStatusEnum;
 import com.deeplove.neighborhelp.paymentService.service.PaymentRecordService;
 import com.ruoyi.common.core.domain.R;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +17,6 @@ import java.util.Map;
  * 支付模块
  */
 @RestController
-@RequestMapping("/payment")
 @RequiredArgsConstructor
 public class PaymentController implements IPaymentController {
 
@@ -30,14 +30,14 @@ public class PaymentController implements IPaymentController {
      * @return
      * @throws IOException
      */
-    @PostMapping("/jsapi")
     @Override
-    public Map<String, String> jsapiPay(@RequestBody WeChatPayDTO payDTO) throws IOException {
-        return paymentRecordService.jsapiPay(payDTO);
+    public R<Map<String, String>> jsapiPay(@RequestBody WeChatPayDTO payDTO) throws IOException {
+        return R.ok(paymentRecordService.jsapiPay(payDTO), "获取支付参数成功");
     }
 
     /**
      * 支付回调
+     *
      * @param signature
      * @param timestamp
      * @param nonce
@@ -45,7 +45,7 @@ public class PaymentController implements IPaymentController {
      * @param body
      * @return
      */
-    @PostMapping("/notify")
+    @PostMapping("/payment/notify")
     @Override
     public String payNotify(@RequestHeader("Wechatpay-Signature") String signature,
                             @RequestHeader("Wechatpay-Timestamp") String timestamp,
@@ -67,7 +67,7 @@ public class PaymentController implements IPaymentController {
      * @param requestBody
      * @return
      */
-    @PostMapping("/notify1")
+    @PostMapping("/payment/notify1")
     public String payNotify1(@RequestBody String requestBody) throws IOException {
         return paymentRecordService.handlePaymentNotify(requestBody, null);
     }
@@ -80,7 +80,7 @@ public class PaymentController implements IPaymentController {
      * @throws Exception
      */
     @Override
-    public R<Object> queryOrder(String orderId) throws Exception {
+    public R<PayStatusEnum> queryOrder(String orderId) throws Exception {
         return paymentRecordService.queryOrder(orderId);
     }
 }

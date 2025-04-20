@@ -5,14 +5,14 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.neighborhelp.paymentService.config.WxPayConfig;
 import com.deeplove.neighborhelp.paymentService.dto.entity.PaymentRecord;
+import com.deeplove.neighborhelp.paymentService.interfaces.paymentEnum.PayStatusEnum;
 import com.deeplove.neighborhelp.paymentService.mapper.PaymentRecordMapper;
 import com.deeplove.neighborhelp.paymentService.paymentEnum.AddMoneyStatusEnum;
-import com.deeplove.neighborhelp.paymentService.paymentEnum.PayStatusEnum;
 import com.deeplove.neighborhelp.paymentService.paymentEnum.PayTypeEnum;
 import com.deeplove.neighborhelp.paymentService.service.PaymentRecordService;
 import com.deeplove.neighborhelp.paymentService.service.WeChatAuthService;
 import com.ruoyi.common.core.domain.R;
-import com.wechat.pay.java.core.notification.NotificationParser;
+import com.wechat.pay.java.core.exception.ServiceException;
 import com.wechat.pay.java.core.notification.RequestParam;
 import com.wechat.pay.java.service.payments.jsapi.model.*;
 import com.wechat.pay.java.service.payments.model.Transaction;
@@ -183,7 +183,7 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
             // 验签并解密报文
 //            Notification notification = wxPayConfig.parser(wxPayConfig.rsaAutoCertificateConfig()).parse(requestParam);
 
-            Transaction transaction = wxPayConfig.notificationParser(wxPayConfig.rsaAutoCertificateConfig()).parse(requestParam,Transaction.class);
+            Transaction transaction = wxPayConfig.notificationParser(wxPayConfig.rsaAutoCertificateConfig()).parse(requestParam, Transaction.class);
 
             // 处理业务逻辑，例如更新订单状态
             String orderNo = transaction.getOutTradeNo();
@@ -204,14 +204,23 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
     }
 
     @Override
-    public R<Object> queryOrder(String orderId) throws IOException {
+    public R<PayStatusEnum> queryOrder(String orderId) throws IOException {
         QueryOrderByOutTradeNoRequest request = new QueryOrderByOutTradeNoRequest();
         request.setOutTradeNo(orderId);
         request.setMchid(wxPayConfig.getMchId());
         JsapiService service = new JsapiService.Builder().config(wxPayConfig.rsaAutoCertificateConfig()).build();
-        Transaction transaction = service.queryOrderByOutTradeNo(request);
-        Transaction.TradeStateEnum payStatusEnum = transaction.getTradeState();
-        return R.ok(payStatusEnum.toString());
+        Transaction transaction;
+        try {
+            transaction = service.queryOrderByOutTradeNo(request);
+            Transaction.TradeStateEnum tradeStateEnum = transaction.getTradeState();
+            PayStatusEnum payStatusEnum = PayStatusEnum.getstatus(tradeStateEnum);
+            return R.ok(payStatusEnum);
+        } catch (ServiceException e) {
+            if ("ORDER_NOT_EXIST".equals(e.getErrorCode())) {
+                return R.fail(e.getErrorMessage());
+            }
+        }
+        return R.fail("获取信息失败");
     }
 
     @Override
