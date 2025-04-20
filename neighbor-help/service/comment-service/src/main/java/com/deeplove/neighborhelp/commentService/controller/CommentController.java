@@ -71,7 +71,7 @@ public class CommentController {
      * @return 返回一个包含用户评论得分信息的响应对象，状态码为成功。
      */
     @GetMapping("/score")
-    public R<UserCommentScoreVo> getCommentScoreByUserId(Long userId){
+    public R<UserCommentScoreVo> getCommentScoreByUserId(@RequestParam Long userId){
         return R.ok(commentService.getUserCommentScore(userId));
     }
 

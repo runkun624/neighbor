@@ -4,6 +4,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.deeplove.community.common.core.exceptionhandle.exceptions.OrderOperateFailException;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.community.common.core.type.Gender;
+import com.deeplove.community.common.core.type.OrderStatus;
 import com.deeplove.community.common.core.utils.NumberParseUtils;
 import com.deeplove.neighborhelp.comment.service.api.RemoteCommentService;
 import com.deeplove.neighborhelp.comment.service.api.vo.UserCommentScoreVo;
@@ -15,6 +16,7 @@ import com.deeplove.neighborhelp.ordermatch.service.api.model.CommunityOrderVo;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.MatchWorkerInput;
 import com.deeplove.neighborhelp.ordermatch.service.api.model.WorkerVo;
 import com.deeplove.neighborhelp.ordermatchservice.service.IOrderMatchService;
+import com.deeplove.neighborhelp.ordermatchservice.util.OrderMatchUtil;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagListVo;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
@@ -87,7 +89,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         });
         Map<Long, WorkerVo> workerVoMap = result.values().stream().flatMap(Collection::stream).collect(Collectors.toMap(WorkerVo::getUserId, worker -> worker, (oldVal, newVal) -> oldVal));
         Set<Long> userIds = workerVoMap.keySet();
-        List<Long> userIdList = userIds.stream().collect(Collectors.toList());
+        List<Long> userIdList = new ArrayList<>(userIds);
         List<TagListVo> skillList = skillService.getSkillTagsByIdList(userIdList).getData();
         skillList.forEach(tagListVo -> {
             workerVoMap.get(tagListVo.getUserId()).setSkills(tagListVo.getTags().stream().map(TagVo::getTagName).collect(Collectors.toList()));
@@ -96,14 +98,18 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
     }
 
     private WorkerVo createWorkerVO(UserProfileVo user) {
+        if (user == null) {
+            return null;
+        }
         UserCommentScoreVo userCommentScoreVo = commentService.getCommentScoreByUserId(user.getUserId()).getData();
         return WorkerVo.builder()
                 .userId(user.getUserId())
+                .userName(user.getRealName())
                 .sex(user.getSex())
                 .age(String.valueOf(user.getAge()))
                 .avatar(user.getAvatar())
                 .distance(getDistance(user.getAddresses()))
-                .comment(userCommentScoreVo!=null?userCommentScoreVo.getFinalScore():BigDecimal.ZERO)
+                .finalScore(userCommentScoreVo != null ? userCommentScoreVo.getFinalScore() : BigDecimal.ZERO)
                 .skills(getSkills(user.getUserId()))
                 .phone(user.getPhone())
                 .build();
@@ -118,6 +124,9 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
     }
 
     private Double[] getDistance(UserAddress userAddress) {
+        if (userAddress == null || userAddress.getLatitude() == null || userAddress.getLongitude() == null) {
+            return new Double[2];
+        }
         Double[] result = new Double[2];
         result[0] = NumberParseUtils.parseDouble(userAddress.getLongitude());
         result[1] = NumberParseUtils.parseDouble(userAddress.getLatitude());
@@ -147,13 +156,23 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         return workerVoList;
     }
 
+    @Override
+    public Map<Long, WorkerVo> getWorkerVo(List<Long> idList) {
+        if (CollectionUtils.isEmpty(idList)) {
+            throw new OrderOperateFailException(ApiResponse.USER_NOT_FOUND);
+        }
+        return idList.stream().map(user -> createWorkerVO(userClient.getUserPublicProfile(user).getData()))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(WorkerVo::getUserId, user -> user, (key1, key2) -> key1));
+    }
+
     private double getMatchSortScore(WorkerVo worker, MatchWorkerInput matchInput) {
         List<String> skill = new ArrayList<>(worker.getSkills());
         skill.retainAll(matchInput.getSkills());
         int skillScore = skill.size();
         double prefixLength = (double) commonPrefixLength(worker.getGeoHash(), matchInput.getGeoHash()) / OrderConstant.GEO_HASH_LENGTH;
-        BigDecimal comment = worker.getComment();
-        return skillScore * prefixLength * comment.doubleValue();
+        BigDecimal score = worker.getFinalScore();
+        return skillScore * prefixLength * score.doubleValue();
     }
 
     private List<WorkerVo> getWorkVoFromRedis(String geoWorkerRedisKey) {
@@ -184,12 +203,14 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         List<OrderDetail> nearbyOrderList = remoteOrderService.getNearbyOrderList(userId, centGeoHash, level).getData();
         UserProfileVo user = userClient.getUserPublicProfile(userId).getData();
         nearbyOrderList = filterMatchOrder(nearbyOrderList, user);
+        nearbyOrderList.removeIf(orderDetail ->
+                orderDetail.getOrderStatus() != OrderStatus.PUBLISHED.getStatus());
         List<CommunityOrderVo> result = new ArrayList<>();
         if (!CollectionUtils.isEmpty(directOrderList)) {
-            result.addAll(directOrderList.stream().map(CommunityOrderVo::new).collect(Collectors.toList()));
+            result.addAll(directOrderList.stream().map(OrderMatchUtil::getCommunityOrderVo).collect(Collectors.toList()));
         }
         if (!CollectionUtils.isEmpty(nearbyOrderList)) {
-            result.addAll(nearbyOrderList.stream().map(CommunityOrderVo::new).collect(Collectors.toList()));
+            result.addAll(nearbyOrderList.stream().map(OrderMatchUtil::getCommunityOrderVo).collect(Collectors.toList()));
         }
         return result;
     }
@@ -266,7 +287,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
             return List.of();
         }
         orders = filterMatchOrder(orders, userClient.getUserPublicProfile(userId).getData());
-        return orders.stream().map(CommunityOrderVo::new).collect(Collectors.toList());
+        return orders.stream().map(OrderMatchUtil::getCommunityOrderVo).collect(Collectors.toList());
     }
 
     public static int commonPrefixLength(String s1, String s2) {
@@ -280,7 +301,6 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
                 break;
             }
         }
-
         return commonLength;
     }
 }

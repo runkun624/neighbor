@@ -73,7 +73,7 @@ public interface IOrderService {
      * @param workerFinishInfo
      * @return
      */
-    Boolean workerFinishOrder(Long id, WorkerFinishInfo workerFinishInfo);
+    Boolean workerEndOrder(Long id, WorkerFinishInfo workerFinishInfo);
 
     /**
      * 获取订单统计信息
@@ -122,5 +122,7 @@ public interface IOrderService {
 
     OrderStatusStats getOrderStatusStatsWorker();
 
-    List<WorkerVo> getWorkerVo(Long id);
+    Boolean updateOrderDetailWorker(Long orderId, CommunityOrder order);
+
+    Boolean userFinishOrder(Long id);
 }
