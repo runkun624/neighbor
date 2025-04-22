@@ -4,7 +4,13 @@ import com.deeplove.neighborhelp.activityService.domain.dto.AuthRequestDto;
 import com.deeplove.neighborhelp.activityService.domain.vo.UserActivityVo;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 
 /**
  * @author 邹璞
@@ -31,7 +37,7 @@ public interface IActivityUserController {
 	 * @param activityId
 	 * @return
 	 */
-	@DeleteMapping("/user")
+	@PostMapping("/userCancel")
 	R<UserActivityVo> cancelRegistrationForActivity(@RequestParam("activityId") Long activityId);
 
 	/**
