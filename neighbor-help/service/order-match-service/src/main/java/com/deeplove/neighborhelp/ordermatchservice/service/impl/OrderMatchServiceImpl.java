@@ -239,9 +239,9 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         if (age < orderDetail.getPreferMinAge() || age > orderDetail.getPreferMaxAge()) {
             return false;
         }
-        BigDecimal socre = commentService.getCommentScoreByUserId(user.getUserId()).getData().getFinalScore();
+        BigDecimal score = commentService.getCommentScoreByUserId(user.getUserId()).getData().getFinalScore();
 
-        if (socre == null || socre.intValue() < orderDetail.getPreferMinRate()) {
+        if (score == null || score.intValue() < orderDetail.getPreferMinRate()) {
             return false;
         }
         List<OrderTag> orderTags = remoteOrderService.getOrderTagListByOrder(orderDetail.getId()).getData();

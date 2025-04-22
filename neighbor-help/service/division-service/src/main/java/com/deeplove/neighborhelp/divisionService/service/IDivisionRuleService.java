@@ -10,10 +10,10 @@ public interface IDivisionRuleService {
     /**
      * 查看分账规则
      *
-     * @param aeraCode 区id
+     * @param areaCode 区id
      * @return 返回分账规则list
      */
-    R<DivisionListVo> getDivisionList(long aeraCode);
+    R<DivisionListVo> getDivisionList(long areaCode);
 
     /**
      * 新增分账规则

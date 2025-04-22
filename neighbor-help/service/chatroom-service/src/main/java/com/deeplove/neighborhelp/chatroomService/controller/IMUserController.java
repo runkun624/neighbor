@@ -20,10 +20,7 @@ public class IMUserController {
      */
     @GetMapping("/getUerSig")
     public R<String> getUerSig() {
-        long userId =  StpUtil.getLoginIdAsLong();
-        return R.ok(imSigService.generateUserSig(Long.toString(userId)));
-        //TODO 可优化
-        // return R.ok(imSigService.generateUserSig((String)StpUtil.getLoginId()));
+         return R.ok(imSigService.generateUserSig((String)StpUtil.getLoginId()));
     }
 
     /**
@@ -33,8 +30,7 @@ public class IMUserController {
      */
     @GetMapping("/uploadIMUser")
     public R<IMResponseVo> uploadIMUser(String nick, String faceUrl) {
-        long userId =  StpUtil.getLoginIdAsLong();
-        return R.ok(imSigService.uploadIMUser(Long.toString(userId),nick,faceUrl));
+        return R.ok(imSigService.uploadIMUser((String)StpUtil.getLoginId(),nick,faceUrl));
     }
 
 }

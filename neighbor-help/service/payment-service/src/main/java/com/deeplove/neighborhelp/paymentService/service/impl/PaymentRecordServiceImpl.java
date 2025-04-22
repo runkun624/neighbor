@@ -47,7 +47,6 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
     @Override
     public Map<String, String> jsapiPay(WeChatPayDTO payDTO) throws IOException {
         // 1. 创建支付订单记录
-
         PaymentRecord record = new PaymentRecord();
         record.setWalletId(payDTO.getWalletId());
         record.setOutTradeNo(payDTO.getOutTradeNo());
