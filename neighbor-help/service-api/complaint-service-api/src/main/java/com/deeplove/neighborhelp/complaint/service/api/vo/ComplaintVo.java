@@ -1,6 +1,8 @@
 package com.deeplove.neighborhelp.complaint.service.api.vo;
 
 import com.deeplove.neighborhelp.complaint.service.api.domain.Complaint;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,15 +17,19 @@ public class ComplaintVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /** 投诉ID */
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     /** 投诉用户ID */
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long userId;
 
     /** 被投诉邻工ID */
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long workerId;
 
     /** 关联订单ID */
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long orderId;
 
     /** 投诉描述 */

@@ -2,6 +2,8 @@ package com.deeplove.neighborhelp.comment.service.api.vo;
 
 
 import com.deeplove.neighborhelp.comment.service.api.domain.Comment;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -18,6 +20,7 @@ public class UploadCommentVo {
     
     /** 关联订单ID */
     @NotNull(message = "订单ID不能为空")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long orderId;
 
     /** 被评价邻工ID */

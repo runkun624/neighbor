@@ -1,6 +1,7 @@
 package com.deeplove.neighborhelp.chatroomService.controller;
 
 import cn.dev33.satoken.stp.StpUtil;
+import com.alibaba.fastjson2.JSON;
 import com.deeplove.neighborhelp.chatroomService.api.vo.IMResponseVo;
 import com.deeplove.neighborhelp.chatroomService.service.IMSigService;
 import com.ruoyi.common.core.domain.R;
@@ -8,6 +9,9 @@ import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/chatroom")
@@ -32,5 +36,6 @@ public class IMUserController {
     public R<IMResponseVo> uploadIMUser(String nick, String faceUrl) {
         return R.ok(imSigService.uploadIMUser((String)StpUtil.getLoginId(),nick,faceUrl));
     }
+
 
 }
