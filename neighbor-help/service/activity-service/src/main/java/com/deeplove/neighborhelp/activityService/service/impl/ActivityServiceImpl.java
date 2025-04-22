@@ -26,7 +26,12 @@ import com.deeplove.neighborhelp.activityService.enums.ActivityStatusEnum;
 import com.deeplove.neighborhelp.activityService.enums.ReportTypeEnum;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
-import com.deeplove.neighborhelp.activityService.mapper.*;
+
+import com.deeplove.neighborhelp.activityService.mapper.ActivityMapper;
+import com.deeplove.neighborhelp.activityService.mapper.ActivityReportMapper;
+import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
+import com.deeplove.neighborhelp.activityService.mapper.StreetMapper;
+import com.deeplove.neighborhelp.activityService.mapper.VillageMapper;
 import com.deeplove.neighborhelp.activityService.service.IActivityService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
@@ -335,6 +340,10 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         if (!ActivityStatusEnum.STARTED.getValue().equals(activity.getStatus())) {
             return R.fail(ApiResponse.ACTIVITY_STATUS_INCORRECT.getCode(), ApiResponse.ACTIVITY_STATUS_INCORRECT.getMsg());
         }
+        //检查活动开始时间是否晚于当前时间
+        if (activity.getStartTime().isAfter(LocalDateTime.now())) {
+            return R.fail("活动还未开始，无法结束活动");
+        }
         // 更新状态
         activity.setStatus(ActivityStatusEnum.ENDED.getValue());
         activity.setEndTime(LocalDateTime.now());
@@ -379,13 +388,13 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
     @Override
     public R<VillageLocationVo> getLocation(String villageCode) {
         //根据villageCode查询village表得到villageCode和villageName
-        /*VillageLocationVo villageLocationVo = villageMapper.selectNameByCode(villageCode);
-        return R.ok(villageLocationVo);*/
+        VillageLocationVo villageLocationVo = villageMapper.selectNameByCode(villageCode);
+        return R.ok(villageLocationVo);
         // 目前因为没有经纬度和社区village对应的逻辑，
         // 且前端调用地图SDK得到的地理信息只能定位到street，
         // 所以暂时根据villageCode前9位查询street表得到streetCode和streetName
 
-        Street street = streetMapper.selectOne(
+        /*Street street = streetMapper.selectOne(
                 new LambdaQueryWrapper<Street>()
                         .eq(Street::getCode, villageCode.substring(0, 9))
         );
@@ -395,7 +404,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         VillageLocationVo villageLocationVo = new VillageLocationVo();
         villageLocationVo.setVillageCode(String.valueOf(street.getCode()));
         villageLocationVo.setVillageName(street.getName());
-        return R.ok(villageLocationVo);
+        return R.ok(villageLocationVo);*/
     }
 
 

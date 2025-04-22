@@ -1,6 +1,8 @@
 package com.deeplove.neighborhelp.activityService.controller;
 
 import com.deeplove.community.common.core.response.ApiResponse;
+import com.deeplove.neighborhelp.activityService.domain.dto.DownLoadRequestDto;
+import com.deeplove.neighborhelp.activityService.domain.dto.RequestDto;
 import com.deeplove.neighborhelp.activityService.interfaces.IController.IDownloadController;
 import com.deeplove.neighborhelp.activityService.service.IDownloadService;
 import com.ruoyi.common.core.domain.R;
@@ -28,7 +30,9 @@ public class DownloadController implements IDownloadController {
 	@Autowired
 	private IDownloadService downloadService;
 	@Override
-	public ResponseEntity<?> downloadFile(Long activityId, String type) {
+	public ResponseEntity<?> downloadFile(DownLoadRequestDto requestDto) {
+		Long activityId = requestDto.getActivityId();
+		String type = requestDto.getType();
 		try {
 			byte[] excelBytes = downloadService.generateExcelFile(activityId, type);
 			if (excelBytes == null || excelBytes.length == 0) {
@@ -55,7 +59,8 @@ public class DownloadController implements IDownloadController {
 	}
 
 	@Override
-	public R<String> downloadQRCode(Long activityId) {
+	public R<String> downloadQRCode(RequestDto requestDto) {
+		Long activityId = requestDto.getActivityId();
 		return downloadService.downloadQRCode(activityId);
 	}
 
