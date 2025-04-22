@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.activityService.domain.dto.AuthRequestDto;
+import com.deeplove.neighborhelp.activityService.domain.po.Activity;
 import com.deeplove.neighborhelp.activityService.domain.po.Authentication;
 import com.deeplove.neighborhelp.activityService.domain.vo.UserActivityVo;
 import com.deeplove.neighborhelp.activityService.enums.ActivityStatusEnum;
@@ -62,7 +63,11 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
             return R.fail("社区用户不能报名活动");
         }
         //查询活动的状态是否是published
-        String status = activityMapper.selectById(activityId).getStatus();
+        Activity activity = activityMapper.selectById(activityId);
+        if (activity == null) {
+            return R.fail("活动不存在");
+        }
+        String status = activity.getStatus();
         if (!status.equals(ActivityStatusEnum.PUBLISHED.getValue())) {
             return R.fail("非报名中活动不能进行报名操作");
         }
@@ -152,7 +157,11 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
             return R.fail(ApiResponse.NO_REGISTERATION.getCode(), ApiResponse.NO_REGISTERATION.getMsg());
         }
         // 新增活动状态校验（需根据实际枚举值调整）
-        String activityStatus = activityMapper.selectById(activityId).getStatus();
+        Activity activity = activityMapper.selectById(activityId);
+        if (activity == null) {
+            return R.fail("活动不存在");
+        }
+        String activityStatus = activity.getStatus();
         if (!ActivityStatusEnum.ENDED.getValue().equals(activityStatus)) {
             return R.fail(ApiResponse.ACTIVITY_STATUS_INCORRECT.getCode(), ApiResponse.ACTIVITY_STATUS_INCORRECT.getMsg());
         }
@@ -178,7 +187,11 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
             return R.fail(ApiResponse.DUPLICATE_SUGGESTION.getCode(), ApiResponse.DUPLICATE_SUGGESTION.getMsg());
         }
         // 新增活动状态校验（需根据实际枚举值调整）
-        String activityStatus = activityMapper.selectById(activityId).getStatus();
+        Activity activity = activityMapper.selectById(activityId);
+        if (activity == null) {
+            return R.fail("活动不存在");
+        }
+        String activityStatus = activity.getStatus();
         if (!ActivityStatusEnum.ENDED.getValue().equals(activityStatus)) { // 假设 ENDED 是结束状态
             return R.fail(ApiResponse.ACTIVITY_STATUS_INCORRECT.getCode(), ApiResponse.ACTIVITY_STATUS_INCORRECT.getMsg());
         }

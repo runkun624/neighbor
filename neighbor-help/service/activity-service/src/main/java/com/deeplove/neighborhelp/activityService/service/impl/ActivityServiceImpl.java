@@ -96,10 +96,15 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
     private final StreetMapper streetMapper;
 
     @Override
-    public R<ActivityDetailVo> getActivityDetail(Long activityId) throws InterruptedException {
+    public R<ActivityDetailVo> getActivityDetail(Long activityId) {
         ActivityDetailVo activityDetailVo = new ActivityDetailVo();
         long userId = StpUtil.getLoginIdAsLong();
-        LoginUser loginUser = remoteUserService.infoByUserId(userId).getData();
+        //判断调用结果是否为空
+        R<LoginUser> result = remoteUserService.infoByUserId(userId);
+        if (result == null || !Objects.equals(result.getCode(), "200") || result.getData() == null) {
+            return R.fail("用户信息获取失败");
+        }
+        LoginUser loginUser = result.getData();
         List<String> roles = loginUser.getRoles().stream().toList();
         String userRole = ConvertUtils.getCurrentUserRole(roles);
         activityDetailVo.setUserRole(userRole);
