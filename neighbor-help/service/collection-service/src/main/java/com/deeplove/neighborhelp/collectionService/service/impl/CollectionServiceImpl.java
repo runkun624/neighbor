@@ -1,9 +1,9 @@
 package com.deeplove.neighborhelp.collectionService.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.deeplove.neighborhelp.collectionService.Util.CollectionUtil;
 import com.deeplove.neighborhelp.collectionService.domain.entity.Collection;
 import com.deeplove.neighborhelp.collectionService.interfaces.dto.response.WorkerIdDetail;
 import com.deeplove.neighborhelp.collectionService.mapper.CollectionMapper;
@@ -26,7 +26,6 @@ public class CollectionServiceImpl extends ServiceImpl<CollectionMapper, Collect
     @Autowired
     private CollectionMapper collectionMapper;
 
-
     @Autowired
     private IUserClient iUserClient;
 
@@ -41,20 +40,17 @@ public class CollectionServiceImpl extends ServiceImpl<CollectionMapper, Collect
      */
     @Override
     public boolean existCollection(long workerId) {
-        long userId = CollectionUtil.getUserId();
         LambdaQueryWrapper<Collection> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Collection::getUserId, userId);
+        queryWrapper.eq(Collection::getUserId, StpUtil.getLoginIdAsLong());
         queryWrapper.eq(Collection::getWorkerId, workerId);
         return collectionMapper.selectCount(queryWrapper) > 0;
     }
 
     @Override
     public Page<WorkerIdDetail> getWorkerIdDetails(int current, int size) {
-
-        long userId = CollectionUtil.getUserId();
         Page<Collection> recommendPageQuery = new Page<>(current, size);
         LambdaQueryWrapper<Collection> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Collection::getUserId, userId);
+        wrapper.eq(Collection::getUserId, StpUtil.getLoginIdAsLong());
         Page<Collection> recommendPage = collectionMapper.selectPage(recommendPageQuery, wrapper);
 
         //获取用户收藏的邻工列表
@@ -97,19 +93,17 @@ public class CollectionServiceImpl extends ServiceImpl<CollectionMapper, Collect
      */
     @Override
     public boolean addCollection(long workerId) {
-        long userId = CollectionUtil.getUserId();
         Collection collection = new Collection();
-        collection.setUserId(userId);
+        collection.setUserId(StpUtil.getLoginIdAsLong());
         collection.setWorkerId(workerId);
         return collectionMapper.insert(collection) == 1;
     }
 
     @Override
-    public boolean cancelCollection(long worderId) {
-        long userId = CollectionUtil.getUserId();
+    public boolean cancelCollection(long workerId) {
         LambdaQueryWrapper<Collection> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Collection::getUserId, userId);
-        queryWrapper.eq(Collection::getWorkerId, worderId);
+        queryWrapper.eq(Collection::getUserId, StpUtil.getLoginIdAsLong());
+        queryWrapper.eq(Collection::getWorkerId, workerId);
         return collectionMapper.delete(queryWrapper) == 1;
     }
 

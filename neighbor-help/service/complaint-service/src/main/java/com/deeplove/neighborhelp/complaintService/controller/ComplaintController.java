@@ -11,8 +11,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/complaint")
 public class ComplaintController {
@@ -41,7 +39,6 @@ public class ComplaintController {
         return R.ok();
     }
 
-
     /**
      * 获取用户的投诉记录
      * @param pageNum 当前页码，用于指定要获取的投诉列表所在的页码
@@ -53,7 +50,6 @@ public class ComplaintController {
         return R.ok(complaintService.getComplaintListByUserId(pageNum, pageSize));
     }
 
-
     /**
      * 管理员获取用户的投诉记录
      * @param pageNum 当前页码，用于指定要获取的投诉列表所在的页码
@@ -64,6 +60,7 @@ public class ComplaintController {
     public R<Page<Complaint>> getAllComplaintList(Integer pageNum, Integer pageSize) {
         return R.ok(complaintService.getAllComplaintList(pageNum, pageSize));
     }
+
     /**
      * 根据订单id删除投诉
      */
@@ -72,6 +69,4 @@ public class ComplaintController {
         complaintService.deleteComplaint(orderId);
         return R.ok();
     }
-
-
 }

@@ -156,8 +156,8 @@ public class OrderServiceImpl implements IOrderService {
         }
         for (TagVo tagVo : tagVos) {
             int result = orderTagMapper.insert(OrderTag.builder()
-                            .tagId(tagVo.getTagId())
-                            .tagName(tagVo.getTagName())
+                    .tagId(tagVo.getTagId())
+                    .tagName(tagVo.getTagName())
                     .orderId(order.getId())
                     .build());
             if (result <= 0) {
@@ -181,12 +181,12 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     private CommunityOrder createOrder(CommunityOrderDto orderDto) {
-        UserProfileVo user = getUserProfile();
+        long userId = StpUtil.getLoginIdAsLong();
         CommunityOrder order = new CommunityOrder();
         BeanUtils.copyProperties(orderDto, order);
-        order.setUserId(user.getUserId());
+        order.setUserId(userId);
         order.setOrderStatus(OrderStatus.PUBLISHED.getStatus());
-        order.setOrderSn(OrderSnUtil.getOrderSn(user.getUserId()));
+        order.setOrderSn(OrderSnUtil.getOrderSn(userId));
         order.setLatLon(getLatlon(orderDto));
         return order;
     }
@@ -331,7 +331,7 @@ public class OrderServiceImpl implements IOrderService {
         addSkill(tagList.stream().map(OrderTag::getTagId).collect(Collectors.toSet()), userId);
         CommunityOrder order = orderMapper.selectById(orderId);
         // 3 发送kafka消息
-        if (workerFinishInfo.getType() ==  WorkerFinishInfo.WorkFinishType.voluntary.getValue()) {
+        if (workerFinishInfo.getType() == WorkerFinishInfo.WorkFinishType.voluntary.getValue()) {
             sendCharityScoreMsg(order, userId);
         } else {
             sendCreditMsg(order, userId);
@@ -348,7 +348,7 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     private UserProfileVo getUserProfile() {
-        UserProfileVo  userProfileVo = userClient.getUserPublicProfile(StpUtil.getLoginIdAsLong()).getData();
+        UserProfileVo userProfileVo = userClient.getUserPublicProfile(StpUtil.getLoginIdAsLong()).getData();
         if (userProfileVo == null) {
             throw new OrderOperateFailException(USER_NOT_FOUND);
         }
@@ -412,8 +412,8 @@ public class OrderServiceImpl implements IOrderService {
         double lat = orderDto.getLatitude(); // 纬度坐标
         double lon = orderDto.getLongitude(); // 经度坐标
 
-        int precision = GEO_HASH_LENGTH; // Geohash编码字符的长度（最大为12）
-        GeoHash geoHash = GeoHash.withCharacterPrecision(lat, lon, precision);
+        // Geohash编码字符的长度（最大为12）
+        GeoHash geoHash = GeoHash.withCharacterPrecision(lat, lon, GEO_HASH_LENGTH);
         return geoHash.toBase32();
     }
 
@@ -425,7 +425,7 @@ public class OrderServiceImpl implements IOrderService {
             return orderDetail;
         }
         BaseCommunityOrder order = getAllCommunityOrder(orderId);
-        OrderDetail orderDetail1 =  getOrderDetail(order);
+        OrderDetail orderDetail1 = getOrderDetail(order);
         // 只有publish的加入缓存
         if (order.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
             redisService.setCacheObject(redisKey, orderDetail1);
@@ -531,7 +531,7 @@ public class OrderServiceImpl implements IOrderService {
             if (rows == 0) {
                 throw new ConcurrentModificationException("updateOrderDetail error");
             }
-            if (communityOrder.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()){
+            if (communityOrder.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
                 String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT, orderId);
                 redisService.setCacheObject(key, getOrderDetail(orderMapper.selectById(orderId)));
             }
@@ -777,7 +777,7 @@ public class OrderServiceImpl implements IOrderService {
         LambdaQueryWrapper<OrderSelect> orderSelectWrapper = new LambdaQueryWrapper<>();
         orderSelectWrapper.select(OrderSelect::getOrderId).eq(OrderSelect::getWorkerId, StpUtil.getLoginIdAsLong()).isNull(OrderSelect::getAccepted);
         List<Long> orderIdList = orderSelectMapper.selectObjs(orderSelectWrapper);
-        if(orderIdList.isEmpty()){
+        if (orderIdList.isEmpty()) {
             return Collections.emptyList();
         }
         LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
@@ -793,7 +793,7 @@ public class OrderServiceImpl implements IOrderService {
         if (userProfileVo == null) {
             throw new OrderOperateFailException(USER_NOT_FOUND);
         }
-        OrderCommentVo orderCommentVo =  OrderCommentVo.builder()
+        OrderCommentVo orderCommentVo = OrderCommentVo.builder()
                 .orderId(communityOrder.getId())
                 .orderStatus(communityOrder.getOrderStatus())
                 .geoHash(communityOrder.getLatLon())
@@ -859,8 +859,7 @@ public class OrderServiceImpl implements IOrderService {
     private void updateOrderSelect(Long id) {
         LambdaQueryWrapper<OrderSelect> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(OrderSelect::getOrderId, id);
-        UserProfileVo user = getUserProfile();
-        queryWrapper.eq(OrderSelect::getWorkerId, user.getUserId());
+        queryWrapper.eq(OrderSelect::getWorkerId, StpUtil.getLoginIdAsLong());
         OrderSelect orderSelect = orderSelectMapper.selectOne(queryWrapper);
         if (orderSelect == null) {
             throw new OrderOperateFailException(ORDER_DIRECT_OPERATE_ERROR);
@@ -1005,7 +1004,7 @@ public class OrderServiceImpl implements IOrderService {
                 redisService.setCacheObject(redisKey, orderDetail);
             }
             //发送减少邻工信誉积分的消息到kafka
-            sendCreditSubtractMsg(order,getUserId());
+            sendCreditSubtractMsg(order, getUserId());
             //发送取消订单的消息到kafka
             sendOrderMsg(order, UserOrderNotifyEvent.orderCancel);
 
@@ -1015,6 +1014,7 @@ public class OrderServiceImpl implements IOrderService {
         }
         return true;
     }
+
     private void sendCreditSubtractMsg(CommunityOrder order, long userId) {
         Map<String, Object> data = new HashMap<>();
         data.put("orderId", order.getId());

@@ -14,8 +14,6 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-
 @Service
 public class CreditScoreServiceImpl implements ICreditScoreService {
 
@@ -26,16 +24,12 @@ public class CreditScoreServiceImpl implements ICreditScoreService {
     private CreditTransactionMapper creditTransactionMapper;
     @Override
     public CreditScoreResponseVo getCreditScore() {
-
-        Long workId =  StpUtil.getLoginIdAsLong();
-        LambdaQueryWrapper<Credit> lambdaQueryWrapper = new LambdaQueryWrapper<Credit>().eq(Credit::getWorkerId, workId);
+        LambdaQueryWrapper<Credit> lambdaQueryWrapper = new LambdaQueryWrapper<Credit>().eq(Credit::getWorkerId, StpUtil.getLoginIdAsLong());
         Credit credit = creditMapper.selectOne(lambdaQueryWrapper);
         if(credit == null) {
             return null;
         }
-        CreditScoreResponseVo creditScoreResponseVo = CreditScoreResponseVo.builder()
-                .score(credit.getScore()).build();
-        return creditScoreResponseVo;
+        return CreditScoreResponseVo.builder().score(credit.getScore()).build();
     }
 
     @Override
