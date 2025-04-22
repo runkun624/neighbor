@@ -33,4 +33,10 @@ public class IMUserController {
         return R.ok(imSigService.uploadIMUser((String)StpUtil.getLoginId(),nick,faceUrl));
     }
 
+
+    @GetMapping("testMsg")
+    public String getMsg() {
+        return imSigService.orderMessageNotify("");
+    }
+
 }
