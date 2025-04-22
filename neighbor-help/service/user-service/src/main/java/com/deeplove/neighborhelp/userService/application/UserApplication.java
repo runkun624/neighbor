@@ -27,6 +27,7 @@ import com.deeplove.neighborhelp.userService.interfaces.vo.VerifyVolunteerVo;
 import com.deeplove.neighborhelp.userService.util.JsonUtil;
 import com.deeplove.neighborhelp.userService.util.FacialRecognitionUtil;
 import com.deeplove.neighborhelp.userService.util.WXPhoneUtil;
+import com.github.pagehelper.util.StringUtil;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.ip.IpUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -100,7 +101,7 @@ public class UserApplication {
             roleService.saveVolunteerRole(user.getUserId(),user.getRoleKeys().get(0));
         }
         //获取在线头像
-        if(user.getAvatar()!=null&&!user.getAvatar().isEmpty()){
+        if(!StringUtil.isEmpty(user.getAvatar())){
             String httpAvatar=remoteFileService.getPhotoUrl(user.getAvatar(),user.getUserId().toString()).getData();
             user.setHttpavatar(httpAvatar);
         }
@@ -203,6 +204,10 @@ public class UserApplication {
      */
     public VerifyVolunteerVo VerifyVolunteer(Long userId,List<MultipartFile> pictures){
         User user=sysUserRepository.getSysUserById(userId);
+        if(user==null){
+            log.error("用户不存在");
+            return null;
+        }
         VerifyVolunteerVo verifyVolunteerVo=new VerifyVolunteerVo();
         List<String> photos=new ArrayList<>();
         //添加认证图片
@@ -213,8 +218,16 @@ public class UserApplication {
             if (!file.isEmpty()) {
                 // 保存文件
                 String fileName = remoteFileService.uploadFile(file,userId.toString()).getData();
+                if(StringUtil.isEmpty(fileName)){
+                    log.error("上传文件失败");
+                    return null;
+                }
                 //获取在线url
                 String url = remoteFileService.getPhotoUrl(fileName,userId.toString()).getData();
+                if(StringUtil.isEmpty(url)){
+                    log.error("获取在线url失败");
+                    return null;
+                }
                 //数据库存储的是文件名，返回的是在线链接
                 volunteer+=fileName;
                 photos.add(url);
@@ -224,16 +237,22 @@ public class UserApplication {
                 volunteer+=",";
             }
         }
+        //数据库相关操作
         user.setVolunteer(volunteer);
-        //更新用户社工照片字段
-        sysUserRepository.updateOnly(user);
-        //新增用户社工角色
-        roleService.saveVolunteerRole(userId, UserRole.WORKER.getRoleKey());
-        //更新缓存user:sysinfo:{userId}中的role，新增社工角色id
-        System.out.println(UserRole.WORKER.getRoleKey());
-        userRedis.updateUserRole(userId,UserRole.WORKER.getRoleKey());
-        verifyVolunteerVo.setPictures(photos);
-        return verifyVolunteerVo;
+        try {
+            //更新用户社工照片字段
+            sysUserRepository.updateOnly(user);
+            //新增用户社工角色
+            roleService.saveVolunteerRole(userId, UserRole.WORKER.getRoleKey());
+            //更新缓存user:sysinfo:{userId}中的role，新增社工角色id
+            userRedis.updateUserRole(userId,UserRole.WORKER.getRoleKey());
+            verifyVolunteerVo.setPictures(photos);
+            return verifyVolunteerVo;
+        }catch (Exception e){
+            log.error("数据库操作失败",e.toString());
+            return null;
+        }
+
     }
 
     /**
@@ -246,7 +265,6 @@ public class UserApplication {
         // 2.开发者服务器 登录凭证校验接口 appi + appsecret + code
         //String phone = jsonUtil.getPhoneNumber(code);
         String phone = wxPhoneUtil.getPhoneNumber(code);
-        System.out.println(phone);
         // 校验参数
         if (phone==null||phone.isEmpty()) {
             log.error("手机号为空");
@@ -283,13 +301,22 @@ public class UserApplication {
     public User updateUserCompleteProfile(UserProfileEditDto userProfileEditDto) {
         userProfileEditDto.setUserId(StpUtil.getLoginIdAsLong());
         User user = this.<UserProfileEditDto>updateUserProfile(userProfileEditDto);
-        //更新缓存
-        userRedis.updateUserInfo(sysUserRepository.getUser(user.getUserId()));
-        // 更新用户地址
-        userProfileService.updateUserAddress(user);
-        // 更新用户联系人
-        userProfileService.updateUserContact(user);
-        return user;
+        if(user==null){
+            log.error("更新用户资料失败");
+            return null;
+        }
+        try {
+            //更新缓存
+            userRedis.updateUserInfo(sysUserRepository.getUser(user.getUserId()));
+            // 更新用户地址
+            userProfileService.updateUserAddress(user);
+            // 更新用户联系人
+            userProfileService.updateUserContact(user);
+            return user;
+        }catch (Exception e){
+            log.error("数据库操作失败",e.toString());
+            return null;
+        }
     }
 
     /**
@@ -340,6 +367,10 @@ public class UserApplication {
      */
     public UserSysInfoVo getUserSysInfo(Long userId) {
         User user = sysUserRepository.getUserSysInfo(userId);
+        if(user==null){
+            log.error("用户不存在");
+            return null;
+        }
         return UserSysInfoVo.builder()
                 .userId(user.getUserId())
                 .loginTime(user.getLoginDate().getTime())
@@ -396,6 +427,10 @@ public class UserApplication {
         }
         Long userId=StpUtil.getLoginIdAsLong();
         User user=sysUserRepository.getSysUserById(userId);
+        if(user==null){
+            log.error("用户不存在");
+            return false;
+        }
         //更新用户实名信息
         user.setIdNumber(userRealProfileEditDto.getIdNumber());
         user.setRealName(userRealProfileEditDto.getRealName());

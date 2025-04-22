@@ -31,6 +31,6 @@ public interface IFileController {
      * @param userId
      * @return
      */
-    @GetMapping(PUBLIC_API_PREFIX+"getUrl")
+    @GetMapping(PUBLIC_API_PREFIX+"/getUrl")
     public R<String> getPhotoUrl (@RequestParam String fileName,@RequestParam String userId);
 }

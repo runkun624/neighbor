@@ -30,6 +30,10 @@ public class CharityScoreServiceImpl implements CharityScoreService {
     public boolean updateCharityScore(UpdateCharityScoreDTO updateCharityScoreDTO) {
         CharityScore charityScoreFrom=charityScoreMapper.selectById(updateCharityScoreDTO.getFromUserId());
         CharityScore charityScoreTo=charityScoreMapper.selectById(updateCharityScoreDTO.getToUserId());
+        if(charityScoreFrom==null||charityScoreTo==null){
+            log.error("用户不存在，fromUserId={},toUserId={}",updateCharityScoreDTO.getFromUserId(),updateCharityScoreDTO.getToUserId());
+            return false;
+        }
         Integer scoreFrom=charityScoreFrom.getScore();
         Integer scoreTo=charityScoreTo.getScore();
 
@@ -38,20 +42,25 @@ public class CharityScoreServiceImpl implements CharityScoreService {
             log.error("积分不足，积分余额为{}，需要扣除{}",scoreFrom,updateCharityScoreDTO.getScore());
             return false;
         }
-        //更新积分
-        charityScoreFrom.setScore(scoreFrom-updateCharityScoreDTO.getScore());
-        charityScoreTo.setScore(scoreTo+updateCharityScoreDTO.getScore());
-        charityScoreMapper.updateById(charityScoreTo);
-        charityScoreMapper.updateById(charityScoreFrom);
-        //添加交易记录
-        CharityScoreTransaction charityScoreTransaction=new CharityScoreTransaction().builder()
-                .id(IdUtils.snowflakeId())
-                .toUserId(updateCharityScoreDTO.getToUserId())
-                .score(updateCharityScoreDTO.getScore())
-                .orderId(updateCharityScoreDTO.getOrderId())
-                .fromUserId(updateCharityScoreDTO.getFromUserId())
-                .build();
-        charityScoreTransactionMapper.insert(charityScoreTransaction);
-        return true;
+        //更新积分,数据库更新操作
+        try {
+            charityScoreFrom.setScore(scoreFrom-updateCharityScoreDTO.getScore());
+            charityScoreTo.setScore(scoreTo+updateCharityScoreDTO.getScore());
+            charityScoreMapper.updateById(charityScoreTo);
+            charityScoreMapper.updateById(charityScoreFrom);
+            //添加交易记录
+            CharityScoreTransaction charityScoreTransaction=new CharityScoreTransaction().builder()
+                    .id(IdUtils.snowflakeId())
+                    .toUserId(updateCharityScoreDTO.getToUserId())
+                    .score(updateCharityScoreDTO.getScore())
+                    .orderId(updateCharityScoreDTO.getOrderId())
+                    .fromUserId(updateCharityScoreDTO.getFromUserId())
+                    .build();
+            charityScoreTransactionMapper.insert(charityScoreTransaction);
+            return true;
+        }catch (Exception e){
+            log.error("更新积分失败，fromUserId={},toUserId={},score={}",updateCharityScoreDTO.getFromUserId(),updateCharityScoreDTO.getToUserId(),updateCharityScoreDTO.getScore());
+            return false;
+        }
     }
 }

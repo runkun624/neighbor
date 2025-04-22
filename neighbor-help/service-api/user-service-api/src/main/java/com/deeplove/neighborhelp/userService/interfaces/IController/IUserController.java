@@ -173,7 +173,7 @@ public interface IUserController {
     R<Object> addUserRole(@RequestBody AddRoleDto addRoleDto);
 
     /**
-     *  发送通知短信
+     *  发送订单状态改变通知短信
       * @param userId
      * @return
      */

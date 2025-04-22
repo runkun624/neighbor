@@ -179,8 +179,11 @@ public class UserController implements IUserController {
         if(!StpUtil.isLogin()){
             R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
         }
-        Long userId=(Long) StpUtil.getLoginIdAsLong();
+        Long userId=StpUtil.getLoginIdAsLong();
         VerifyVolunteerVo verifyVolunteerVo=userApplication.VerifyVolunteer(userId,pictures);
+        if(verifyVolunteerVo==null){
+            R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
+        }
         return R.ok(verifyVolunteerVo);
     }
 
@@ -227,7 +230,7 @@ public class UserController implements IUserController {
         if(!StpUtil.isLogin()){
             R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
         }
-        if(!userApplication.deleteUser((Long) StpUtil.getLoginIdAsLong())){
+        if(!userApplication.deleteUser(StpUtil.getLoginIdAsLong())){
             return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
         }
         return R.ok(ApiResponse.SUCCESS.getCode(),ApiResponse.SUCCESS.getMsg());
@@ -284,7 +287,7 @@ public class UserController implements IUserController {
     }
 
     /**
-     * 发送通知短信
+     * 发送订单状态改变通知短信
      * @param userId
      * @return
      */
