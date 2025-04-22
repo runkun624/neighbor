@@ -117,7 +117,7 @@ public class IUserControllerFallBack implements IUserClient {
     }
 
     @Override
-    public R<Object> sendNoticeSMS(String phone) {
+    public R<Object> sendNoticeSMS(Long userId) {
         return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
     }
 }

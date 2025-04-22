@@ -285,11 +285,12 @@ public class UserController implements IUserController {
 
     /**
      * 发送通知短信
-     * @param phone
+     * @param userId
      * @return
      */
     @Override
-    public R<Object> sendNoticeSMS(String phone) {
+    public R<Object> sendNoticeSMS(Long userId) {
+        String phone=userApplication.getUserEditableProfile(userId).getPhonenumber();
         if(smsService.sendNotice(phone)==false){
             return R.fail(ApiResponse.SMS_FAIL.getCode(),ApiResponse.SMS_FAIL.getMsg());
         }

@@ -173,12 +173,11 @@ public interface IUserController {
     R<Object> addUserRole(@RequestBody AddRoleDto addRoleDto);
 
     /**
-     * 发送通知短信
-     * 内部调用接口
-     * @param phone
+     *  发送通知短信
+      * @param userId
      * @return
      */
     @GetMapping(PUBLIC_API_PREFIX+"/sendNotice")
-    R<Object> sendNoticeSMS(@RequestParam String phone);
+    R<Object> sendNoticeSMS(@RequestParam Long userId);
 
 }
