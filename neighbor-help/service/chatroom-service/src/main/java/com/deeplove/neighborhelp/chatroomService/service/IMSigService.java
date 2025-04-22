@@ -28,6 +28,4 @@ public interface IMSigService {
     IMResponseVo uploadIMUser(String userId, String nick, String faceUrl);
 
 
-    @KafkaListener(topics = ORDER_NOTIFY_TOPIC)
-    String orderMessageNotify(String message);
 }

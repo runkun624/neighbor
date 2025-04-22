@@ -52,6 +52,8 @@ public class IMSigServiceImpl implements IMSigService {
     @Autowired
     private IUserClient remoteUserClient;
 
+    private static String OrderMessageNotifier = "10000";
+
 
     public String getSdkAppId() {
         return sdkAppId.toString();
@@ -105,7 +107,6 @@ public class IMSigServiceImpl implements IMSigService {
     }
 
 
-    @Override
     @KafkaListener(topics = ORDER_NOTIFY_TOPIC)
     public String orderMessageNotify(String message) {
         OrderEventVo vo = JSON.parseObject(message, OrderEventVo.class);
@@ -116,8 +117,6 @@ public class IMSigServiceImpl implements IMSigService {
                 "您的订单 %d 状态已变更，变更类型：%s，请及时查看",
                 vo.getOrderId(), vo.getEvent_type()
         );
-
-
 
         Random random = new Random();
         // 生成请求URL
@@ -146,6 +145,7 @@ public class IMSigServiceImpl implements IMSigService {
         requestBody.put("SupportMessageExtension", 0);
         requestBody.put("MsgBody", msgBodyList);
         requestBody.put("CloudCustomData", msgText);
+        requestBody.put("From_Account",OrderMessageNotifier);
 
         String jsonBody = JSON.toJSONString(requestBody);
 
@@ -153,7 +153,7 @@ public class IMSigServiceImpl implements IMSigService {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> requestEntity = new HttpEntity<>(jsonBody, headers);
-//        return jsonBody;
+
         // 发送请求
         RestTemplate restTemplate = new RestTemplate();
         ResponseEntity<String> response;
@@ -167,7 +167,7 @@ public class IMSigServiceImpl implements IMSigService {
         if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
             MsgNotifyVo msgNotifyVo = JSON.parseObject(response.getBody(),  MsgNotifyVo.class);
             if (msgNotifyVo.getActionStatus().equals("OK")){
-//                remoteUserClient.sendMsg();
+                remoteUserClient.sendNoticeSMS(vo.getUserId());
                 return JSON.toJSONString(msgNotifyVo);
             }else {
                 return JSON.toJSONString(msgNotifyVo);

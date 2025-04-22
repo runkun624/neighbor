@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -12,11 +14,11 @@ import java.util.List;
 
 @Data
 public class CommentResponseVo {
-
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
-
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long userId;
-
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long workerId;
 
     private String userName;
@@ -24,7 +26,7 @@ public class CommentResponseVo {
 
     private String nickName;
     private String realName;
-
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long orderId;
 
     private Integer efficiencyScore;
