@@ -10,6 +10,7 @@ import com.deeplove.neighborhelp.foundationService.domain.entity.FoundationArtic
 import com.deeplove.neighborhelp.foundationService.domain.vo.SearchFoundationPageVO;
 import com.deeplove.neighborhelp.foundationService.mapper.FoundationArticleMapper;
 import com.deeplove.neighborhelp.foundationService.service.FoundationArticleService;
+import com.github.pagehelper.util.StringUtil;
 import com.ruoyi.common.core.utils.uuid.IdUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -43,21 +44,21 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
         //将照片存入云端
         if(insertFoundationArticleDTO.getImgUrl1()!=null&&!insertFoundationArticleDTO.getImgUrl1().isEmpty()){
             String imageUrl1=remoteFileService.uploadFile(insertFoundationArticleDTO.getImgUrl1(), CosPrefixConstant.ARTICLE_IMAGE).getData();
-            if(imageUrl1==null||imageUrl1.isEmpty()){
+            if(StringUtil.isEmpty(imageUrl1)){
                 return false;
             }
             foundationArticle.setImgUrl1(imageUrl1);
         }
         if(insertFoundationArticleDTO.getImgUrl2()!=null&&!insertFoundationArticleDTO.getImgUrl2().isEmpty()){
             String imageUrl2=remoteFileService.uploadFile(insertFoundationArticleDTO.getImgUrl2(), CosPrefixConstant.ARTICLE_IMAGE).getData();
-            if(imageUrl2==null||imageUrl2.isEmpty()){
+            if(StringUtil.isEmpty(imageUrl2)){
                 return false;
             }
             foundationArticle.setImgUrl2(imageUrl2);
         }
         if(insertFoundationArticleDTO.getImgUrl3()!=null&&!insertFoundationArticleDTO.getImgUrl3().isEmpty()){
             String imageUrl3=remoteFileService.uploadFile(insertFoundationArticleDTO.getImgUrl3(), CosPrefixConstant.ARTICLE_IMAGE).getData();
-            if(imageUrl3==null||imageUrl3.isEmpty()){
+            if(StringUtil.isEmpty(imageUrl3)){
                 return false;
             }
             foundationArticle.setImgUrl3(imageUrl3);
@@ -74,6 +75,9 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
     @Override
     public boolean updateFoundationArticle(UpdateFoundationArticleDTO updateFoundationArticleDTO) {
         FoundationArticle foundationArticle=foundationArticleMapper.selectById(updateFoundationArticleDTO.getId());
+        if(foundationArticle==null){
+            return false;
+        }
         //更新云端照片
         String imageUrl1=updateArticleUrl(foundationArticle.getImgUrl1(), updateFoundationArticleDTO.getImgUrl1());
         if(imageUrl1!=null){
@@ -91,7 +95,6 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
         foundationArticle.setContent(updateFoundationArticleDTO.getContent());
         foundationArticle.setTitle(updateFoundationArticleDTO.getTitle());
         foundationArticle.setViewCount(updateFoundationArticleDTO.getViewCount());
-        foundationArticleMapper.updateById(foundationArticle);
         return foundationArticleMapper.updateById(foundationArticle)>0;
     }
 
@@ -104,15 +107,18 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
     @Override
     public boolean deleteFoundationArticle(Long articleId) {
         FoundationArticle foundationArticle=foundationArticleMapper.selectById(articleId);
+        if(foundationArticle==null){
+            return false;
+        }
         boolean flag=true;
         //将云端照片删除
-        if(foundationArticle.getImgUrl1()!=null&&!foundationArticle.getImgUrl1().isEmpty()){
+        if(!StringUtil.isEmpty(foundationArticle.getImgUrl1())){
             remoteFileService.deleteFile(foundationArticle.getImgUrl1(), CosPrefixConstant.ARTICLE_IMAGE);
         }
-        if(foundationArticle.getImgUrl2()!=null&&!foundationArticle.getImgUrl2().isEmpty()){
+        if(!StringUtil.isEmpty(foundationArticle.getImgUrl2())){
             remoteFileService.deleteFile(foundationArticle.getImgUrl2(), CosPrefixConstant.ARTICLE_IMAGE);
         }
-        if(foundationArticle.getImgUrl3()!=null&&!foundationArticle.getImgUrl3().isEmpty()){
+        if(!StringUtil.isEmpty(foundationArticle.getImgUrl3())){
             remoteFileService.deleteFile(foundationArticle.getImgUrl3(), CosPrefixConstant.ARTICLE_IMAGE);
         }
         if(foundationArticleMapper.deleteById(articleId)<=0);{
@@ -178,7 +184,7 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
     public String updateArticleUrl(String url, MultipartFile file) {
         if(file!=null&&!file.isEmpty()){
             //删除旧的照片
-            if(url!=null&&!url.isEmpty()){
+            if(!StringUtil.isEmpty(url)){
                 remoteFileService.deleteFile(url,CosPrefixConstant.ARTICLE_IMAGE);
             }
             //上传新的照片
@@ -195,7 +201,7 @@ public class FoundationArticleServiceImpl implements FoundationArticleService {
      * @return
      */
     public String getArticleUrl(String fileName) {
-        if(fileName==null||fileName.isEmpty()){
+        if(StringUtil.isEmpty(fileName)){
             return null;
         }
         String url=remoteFileService.getPhotoUrl(fileName,CosPrefixConstant.ARTICLE_IMAGE).getData();

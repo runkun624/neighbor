@@ -4,6 +4,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.domain.entity.UserAddress;
 import com.deeplove.neighborhelp.userService.domain.service.CheckVerifyService;
+import com.deeplove.neighborhelp.userService.domain.service.SMSService;
 import com.deeplove.neighborhelp.userService.interfaces.IController.IUserController;
 import com.deeplove.neighborhelp.userService.interfaces.dto.*;
 import com.deeplove.neighborhelp.userService.application.UserApplication;
@@ -30,6 +31,9 @@ public class UserController implements IUserController {
     private UserApplication userApplication;
     @Autowired
     private CheckVerifyService checkVerifyService;
+
+    @Autowired
+    SMSService smsService;
 
     /**
      * 不同用户之间获取用户信息
@@ -175,8 +179,11 @@ public class UserController implements IUserController {
         if(!StpUtil.isLogin()){
             R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
         }
-        Long userId=(Long) StpUtil.getLoginIdAsLong();
+        Long userId=StpUtil.getLoginIdAsLong();
         VerifyVolunteerVo verifyVolunteerVo=userApplication.VerifyVolunteer(userId,pictures);
+        if(verifyVolunteerVo==null){
+            R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
+        }
         return R.ok(verifyVolunteerVo);
     }
 
@@ -223,7 +230,7 @@ public class UserController implements IUserController {
         if(!StpUtil.isLogin()){
             R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
         }
-        if(!userApplication.deleteUser((Long) StpUtil.getLoginIdAsLong())){
+        if(!userApplication.deleteUser(StpUtil.getLoginIdAsLong())){
             return R.fail(ApiResponse.USER_NOT_FOUND.getCode(),ApiResponse.USER_NOT_FOUND.getMsg());
         }
         return R.ok(ApiResponse.SUCCESS.getCode(),ApiResponse.SUCCESS.getMsg());
@@ -275,6 +282,20 @@ public class UserController implements IUserController {
     public R<Object> addUserRole(AddRoleDto addRoleDto) {
         if(userApplication.saveUserRole(addRoleDto)==false){
             return R.fail(ApiResponse.SAVE_USER_ROLE_FAILED.getCode(),ApiResponse.SAVE_USER_ROLE_FAILED.getMsg());
+        }
+        return R.ok();
+    }
+
+    /**
+     * 发送订单状态改变通知短信
+     * @param userId
+     * @return
+     */
+    @Override
+    public R<Object> sendNoticeSMS(Long userId) {
+        String phone=userApplication.getUserEditableProfile(userId).getPhonenumber();
+        if(smsService.sendNotice(phone)==false){
+            return R.fail(ApiResponse.SMS_FAIL.getCode(),ApiResponse.SMS_FAIL.getMsg());
         }
         return R.ok();
     }

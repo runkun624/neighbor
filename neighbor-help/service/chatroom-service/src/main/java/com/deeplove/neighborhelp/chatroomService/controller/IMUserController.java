@@ -1,17 +1,17 @@
 package com.deeplove.neighborhelp.chatroomService.controller;
 
 import cn.dev33.satoken.stp.StpUtil;
-import com.deeplove.neighborhelp.chatroomService.service.IMSigService;
+import com.alibaba.fastjson2.JSON;
 import com.deeplove.neighborhelp.chatroomService.api.vo.IMResponseVo;
+import com.deeplove.neighborhelp.chatroomService.service.IMSigService;
+import com.ruoyi.common.core.domain.R;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
-
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-
-import com.ruoyi.common.core.domain.R;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/chatroom")
@@ -24,8 +24,7 @@ public class IMUserController {
      */
     @GetMapping("/getUerSig")
     public R<String> getUerSig() {
-        long userId =  StpUtil.getLoginIdAsLong();
-        return R.ok(imSigService.generateUserSig(Long.toString(userId)));
+         return R.ok(imSigService.generateUserSig((String)StpUtil.getLoginId()));
     }
 
     /**
@@ -35,8 +34,8 @@ public class IMUserController {
      */
     @GetMapping("/uploadIMUser")
     public R<IMResponseVo> uploadIMUser(String nick, String faceUrl) {
-        long userId =  StpUtil.getLoginIdAsLong();
-        return R.ok(imSigService.uploadIMUser(Long.toString(userId),nick,faceUrl));
+        return R.ok(imSigService.uploadIMUser((String)StpUtil.getLoginId(),nick,faceUrl));
     }
+
 
 }

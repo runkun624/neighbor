@@ -8,7 +8,8 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 
 
 @SpringBootApplication
-@EnableFeignClients(basePackages = "com.deeplove.neighborhelp.order.service.api")
+@EnableFeignClients(basePackages = {"com.deeplove.neighborhelp.order.service.api",
+        "com.deeplove.neighborhelp.userService","com.deeplove.neighborhelp.skillService"})
 public class CommentApplication {
     public static void main(String[] args) {
         SpringApplication.run(CommentApplication.class, args);

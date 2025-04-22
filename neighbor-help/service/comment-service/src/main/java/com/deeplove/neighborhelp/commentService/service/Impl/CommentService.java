@@ -5,10 +5,17 @@ import cn.hutool.core.lang.Snowflake;
 import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
-
+import com.deeplove.neighborhelp.comment.service.api.vo.CommentResponseVo;
 import com.deeplove.neighborhelp.commentService.mapper.CommentMapper;
 import com.deeplove.neighborhelp.commentService.mapper.UserCommentScoreMapper;
 import com.deeplove.neighborhelp.commentService.service.ICommentService;
@@ -18,11 +25,18 @@ import com.deeplove.neighborhelp.comment.service.api.vo.UploadCommentVo;
 import com.deeplove.neighborhelp.comment.service.api.vo.UserCommentScoreVo;
 import com.deeplove.neighborhelp.order.service.api.RemoteOrderService;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagListVo;
+import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
+import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
+import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
+import com.ruoyi.common.core.domain.R;
+import io.seata.spring.annotation.GlobalTransactional;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -42,12 +56,20 @@ public class CommentService implements ICommentService {
     @Autowired
     private RemoteOrderService remoteOrderService;
 
+    @Autowired
+    private IUserClient remoteUserClient;
+
+    @Autowired
+    private RemoteSkillService remoteSkillService;
+
+
     private static final String REDIS_PREFIX = "comment_score:";
+
 
     @Autowired
     RedisTemplate<String,Object> redisTemplate;
 
-    @Transactional
+    @GlobalTransactional(name = "comment-service-upload-comment",rollbackFor = Exception.class)
     @Override
     public void uploadComment(UploadCommentVo uploadCommentVo) {
         Long userId =  StpUtil.getLoginIdAsLong();
@@ -62,13 +84,7 @@ public class CommentService implements ICommentService {
         }
     }
 
-
-
-
-    @Transactional
     public void updateCommentAndScore(Comment comment) {
-        //Todo:分布式事务确保一致性
-
         //1、在comment表中插入一条记录
         try {
             int insertNum = commentMapper.insert(comment);
@@ -166,20 +182,30 @@ public class CommentService implements ICommentService {
                 .build();
     }
 
-
     @Override
-    public Page<Comment> getCommentsByUserId(int pageNum, int pageSize) {
+    public Page<CommentResponseVo> getCommentsByUserId(int pageNum, int pageSize) {
         Long userId =  StpUtil.getLoginIdAsLong();
         Page<Comment> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<Comment> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Comment::getUserId, userId)
                .orderByDesc(Comment::getCreateTime);
-        return commentMapper.selectPage(page, queryWrapper);
+        Page<Comment> commentPage = commentMapper.selectPage(page, queryWrapper);
+        List<Comment> records = commentPage.getRecords();
+        List<CommentResponseVo> commentResponseVos = commentToResponseVo(records);
+        Page<CommentResponseVo> responsePage = new Page<>();
+        responsePage.setCurrent(commentPage.getCurrent());
+        responsePage.setSize(commentPage.getSize());
+        responsePage.setTotal(commentPage.getTotal());
+        responsePage.setPages(commentPage.getPages());
+        responsePage.setRecords(commentResponseVos);
+
+        // 使用 commentMapper 进行分页查询
+        return responsePage;
     }
 
 
     @Override
-    public Page<Comment> getCommentsByWorkerId(Long workerId, int pageNum, int pageSize) {
+    public Page<CommentResponseVo> getCommentsByWorkerId(Long workerId, int pageNum, int pageSize) {
         if (workerId == null || pageNum < 1 || pageSize < 1) {
             throw new IllegalArgumentException("参数不合法");
         }
@@ -193,7 +219,18 @@ public class CommentService implements ICommentService {
                 .orderByDesc(Comment::getCreateTime); // 按创建时间降序排列
 
         // 使用 commentMapper 进行分页查询
-        return commentMapper.selectPage(page, queryWrapper);
+        Page<Comment> commentPage = commentMapper.selectPage(page, queryWrapper);
+        List<Comment> records = commentPage.getRecords();
+        List<CommentResponseVo> commentResponseVos = commentToResponseVo(records);
+        Page<CommentResponseVo> responsePage = new Page<>();
+        responsePage.setCurrent(commentPage.getCurrent());
+        responsePage.setSize(commentPage.getSize());
+        responsePage.setTotal(commentPage.getTotal());
+        responsePage.setPages(commentPage.getPages());
+        responsePage.setRecords(commentResponseVos);
+
+        // 使用 commentMapper 进行分页查询
+        return responsePage;
     }
 
     @Override
@@ -226,7 +263,7 @@ public class CommentService implements ICommentService {
 
 
     @Override
-    public Page<Comment> getCommentsByWorkerIdOthers(Long workerId, int pageNum, int pageSize) {
+    public Page<CommentResponseVo> getCommentsByWorkerIdOthers(Long workerId, int pageNum, int pageSize) {
         if (workerId == null || pageNum < 1 || pageSize < 1) {
             throw new IllegalArgumentException("参数不合法");
         }
@@ -239,9 +276,18 @@ public class CommentService implements ICommentService {
         queryWrapper.eq(Comment::getWorkerId, workerId)
                 .ne(Comment::getUserId, userId)
                 .orderByDesc(Comment::getCreateTime); // 按创建时间降序排列
+        Page<Comment> commentPage = commentMapper.selectPage(page, queryWrapper);
+        List<Comment> records = commentPage.getRecords();
+        List<CommentResponseVo> commentResponseVos = commentToResponseVo(records);
+        Page<CommentResponseVo> responsePage = new Page<>();
+        responsePage.setCurrent(commentPage.getCurrent());
+        responsePage.setSize(commentPage.getSize());
+        responsePage.setTotal(commentPage.getTotal());
+        responsePage.setPages(commentPage.getPages());
+        responsePage.setRecords(commentResponseVos);
 
         // 使用 commentMapper 进行分页查询
-        return commentMapper.selectPage(page, queryWrapper);
+        return responsePage;
 
     }
 
@@ -294,5 +340,73 @@ public class CommentService implements ICommentService {
     private BigDecimal toBigDecimal(Object value) {
         return value != null ? new BigDecimal(value.toString()) : BigDecimal.ZERO;
     }
+
+    private List<CommentResponseVo> commentToResponseVo(List<Comment> commentList) {
+        if (CollectionUtils.isEmpty(commentList)) {
+            return Collections.emptyList();
+        }
+
+        // 去重 userId
+        List<Long> userIds = commentList.stream()
+                .map(Comment::getUserId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+
+        // 调用远程服务获取用户信息和技能标签
+        List<UserInfoByIdVo> users = Optional.ofNullable(remoteUserClient.getUserListByIds(userIds).getData())
+                .orElse(Collections.emptyList());
+
+        List<TagListVo> skills = Optional.ofNullable(remoteSkillService.getSkillTagsByIdList(userIds).getData())
+                .orElse(Collections.emptyList());
+
+        // 构建 userId -> UserInfoByIdVo 映射
+        Map<Long, UserInfoByIdVo> userMap = users.stream()
+                .collect(Collectors.toMap(UserInfoByIdVo::getUserId, Function.identity(), (a, b) -> a));
+
+        // 构建 userId -> TagListVo 映射
+        Map<Long, List<TagVo>> tagMap = skills.stream()
+                .collect(Collectors.toMap(TagListVo::getUserId, TagListVo::getTags, (a, b) -> a));
+
+        // 拼装 CommentResponseVo 列表
+        return commentList.stream().map(c -> {
+            CommentResponseVo vo = new CommentResponseVo();
+
+            vo.setId(c.getId());
+            vo.setUserId(c.getUserId());
+            vo.setWorkerId(c.getWorkerId());
+            vo.setOrderId(c.getOrderId());
+
+            vo.setEfficiencyScore(c.getEfficiencyScore());
+            vo.setQualityScore(c.getQualityScore());
+            vo.setCostEffectiveScore(c.getCostEffectiveScore());
+            vo.setDescription(c.getDescription());
+
+            vo.setAttachment1(c.getAttachment1());
+            vo.setAttachment2(c.getAttachment2());
+            vo.setAttachment3(c.getAttachment3());
+            vo.setAttachment4(c.getAttachment4());
+            vo.setAttachment5(c.getAttachment5());
+            vo.setAttachment6(c.getAttachment6());
+
+            vo.setCreateTime(c.getCreateTime());
+            vo.setUpdateTime(c.getUpdateTime());
+
+            // 用户信息
+            UserInfoByIdVo userInfo = userMap.get(c.getUserId());
+            if (userInfo != null) {
+                vo.setUserName(userInfo.getUserName());
+                vo.setAvatar(userInfo.getAvatar());
+                vo.setNickName(userInfo.getNickName());
+                vo.setRealName(userInfo.getRealName());
+            }
+
+            // 技能标签
+            vo.setTags(tagMap.getOrDefault(c.getUserId(), Collections.emptyList()));
+
+            return vo;
+        }).collect(Collectors.toList());
+    }
+
 
 }

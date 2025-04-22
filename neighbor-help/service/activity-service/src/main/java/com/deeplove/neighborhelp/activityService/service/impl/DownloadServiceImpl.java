@@ -5,48 +5,32 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.activityService.Strategy.ExportStrategy;
 import com.deeplove.neighborhelp.activityService.Strategy.ExportStrategyFactory;
-import com.deeplove.neighborhelp.activityService.domain.dto.UserBasicInfo;
 import com.deeplove.neighborhelp.activityService.domain.po.Activity;
 import com.deeplove.neighborhelp.activityService.domain.po.ActivityUser;
-import com.deeplove.neighborhelp.activityService.domain.query.CommentItem;
 import com.deeplove.neighborhelp.activityService.domain.vo.BaseExportVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.SuggestionVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.TotalStatusVo;
 import com.deeplove.neighborhelp.activityService.domain.vo.UserStatusForActivityVo;
 import com.deeplove.neighborhelp.activityService.enums.UserPartStatus;
 import com.deeplove.neighborhelp.activityService.enums.UserRoleEnum;
-//import com.deeplove.neighborhelp.activityService.exceptionhandle.ActivityOperateFailException;
-//import com.deeplove.neighborhelp.activityService.interfaces.feignClient.FileFeignService;
-//import com.deeplove.neighborhelp.activityService.interfaces.feignClient.UserFeignService;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityMapper;
 import com.deeplove.neighborhelp.activityService.mapper.ActivityUserMapper;
 import com.deeplove.neighborhelp.activityService.service.IDownloadService;
-//import com.deeplove.neighborhelp.activityService.service.UserContextService;
-import com.deeplove.neighborhelp.activityService.util.ConvertUtils;
 import com.deeplove.neighborhelp.fileService.infrastructure.feignClient.IFileClient;
-import com.deeplove.neighborhelp.userService.domain.aggregate.User;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
-import com.deeplove.neighborhelp.userService.interfaces.vo.UserSysInfoVo;
 import com.ruoyi.common.core.domain.R;
-import com.ruoyi.system.api.RemoteUserService;
-import com.ruoyi.system.api.domain.SysUser;
-import com.ruoyi.system.api.model.LoginUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-
-import java.io.ByteArrayOutputStream;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
 import java.util.ArrayList;
@@ -75,7 +59,6 @@ public class DownloadServiceImpl extends ServiceImpl<ActivityUserMapper, Activit
 	private final ExportStrategyFactory exportStrategyFactory;
 	private final ActivityMapper activityMapper;
 	private final IFileClient fileFeignService;
-	private final RemoteUserService remoteUserService;
 	private final IUserClient userFeignService;
 
 

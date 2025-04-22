@@ -2,6 +2,9 @@ package com.deeplove.neighborhelp.chatroomService.service;
 
 import com.deeplove.neighborhelp.chatroomService.api.vo.IMResponseVo;
 import com.ruoyi.common.core.domain.R;
+import org.springframework.kafka.annotation.KafkaListener;
+
+import static com.deeplove.community.common.core.constant.KafkaTopicConstant.ORDER_NOTIFY_TOPIC;
 
 public interface IMSigService {
 
@@ -23,4 +26,6 @@ public interface IMSigService {
      * @return 封装了即时通讯响应信息的通用返回对象
      */
     IMResponseVo uploadIMUser(String userId, String nick, String faceUrl);
+
+
 }

@@ -3,6 +3,7 @@ package com.deeplove.neighborhelp.fileService.controller;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.fileService.interfaces.IController.IFileController;
 import com.deeplove.neighborhelp.fileService.service.CosService;
+import com.github.pagehelper.util.StringUtil;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,7 +26,7 @@ public class FileController implements IFileController {
      */
     public R<String> uploadFile (MultipartFile file,String userId){
         String fileName=cosService.uploadPhoto(file,userId);
-        if(fileName==null||fileName.isEmpty()){
+        if(StringUtil.isEmpty(fileName)){
             return R.fail(ApiResponse.FILE_UPLOAD_FAILED.getCode(),ApiResponse.FILE_UPLOAD_FAILED.getMsg());
         }
         return R.ok(fileName);
@@ -52,7 +53,7 @@ public class FileController implements IFileController {
      */
     public R<String> getPhotoUrl (String fileName, String userId){
         String url=cosService.getPhotoUrl(fileName,userId);
-        if(url==null||url.isEmpty()){
+        if(StringUtil.isEmpty(url)){
             return R.fail(ApiResponse.FILE_GET_FAILED.getCode(),ApiResponse.FILE_GET_FAILED.getMsg());
         }
         return R.ok(url);

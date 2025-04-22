@@ -54,6 +54,10 @@ public class RoleService {
     public boolean saveVolunteerRole(Long userId,String roleKey){
         try {
             SysRole sysRole =sysRoleRepository.getSysRoleByRoleKey(roleKey);
+            if(sysRole==null){
+                log.error("user-role-error","该角色不存在！");
+                return false;
+            }
             SysUserRole sysUserRole=new SysUserRole();
             sysUserRole.setRoleId(sysRole.getRoleId());
             sysUserRole.setUserId(userId);

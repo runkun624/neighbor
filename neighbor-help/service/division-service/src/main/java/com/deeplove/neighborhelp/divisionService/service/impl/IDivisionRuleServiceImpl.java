@@ -32,13 +32,13 @@ public class IDivisionRuleServiceImpl extends ServiceImpl<DivisionRuleMapper, Di
     /**
      * 根据区域id获取分账list
      *
-     * @param aeraCode
+     * @param areaCode
      * @return
      */
     @Override
-    public R<DivisionListVo> getDivisionList(long aeraCode) {
+    public R<DivisionListVo> getDivisionList(long areaCode) {
         LambdaQueryWrapper<DivisionRule> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(DivisionRule::getAreaCode, aeraCode);
+        queryWrapper.eq(DivisionRule::getAreaCode, areaCode);
         queryWrapper.eq(DivisionRule::isStatus, true);
         DivisionListVo divisionListVo = new DivisionListVo();
         divisionListVo.setDivisionDtoList(divisionRuleMapper.selectList(queryWrapper));

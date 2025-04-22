@@ -37,10 +37,10 @@ public interface CollectionService extends IService<Collection> {
     /**
      * 取消收藏
      *
-     * @param worderId
+     * @param workerId
      * @return
      */
-    boolean cancelCollection(long worderId);
+    boolean cancelCollection(long workerId);
 
     long getCollectionCount(long workerId);
 }

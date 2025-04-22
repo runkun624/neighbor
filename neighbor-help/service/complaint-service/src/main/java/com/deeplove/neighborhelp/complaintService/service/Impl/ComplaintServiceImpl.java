@@ -20,13 +20,11 @@ public class ComplaintServiceImpl implements IComplaintService {
 
     @Override
     public void addComplaint(ComplaintVo complaintVo) {
-        Long userId=  StpUtil.getLoginIdAsLong();
         Snowflake snowflake = IdUtil.getSnowflake();
-
         // 将 Vo 转为实体类
         Complaint complaint = ComplaintVo.toEntity(complaintVo);
         complaint.setId(snowflake.nextId());
-        complaint.setUserId(userId);
+        complaint.setUserId(StpUtil.getLoginIdAsLong());
         Long count = complaintMapper.selectCount(new LambdaQueryWrapper<Complaint>()
                 .eq(Complaint::getOrderId, complaint.getOrderId()));
         if(count>0){
@@ -43,13 +41,11 @@ public class ComplaintServiceImpl implements IComplaintService {
 
     @Override
     public Page<Complaint> getComplaintListByUserId(int pageNum, int pageSize) {
-        Long userId =  StpUtil.getLoginIdAsLong();
         // 设置分页参数（使用 MyBatis-Plus 自带分页）
         Page<Complaint> page = new Page<>(pageNum, pageSize);
-
         // 查询条件
         LambdaQueryWrapper<Complaint> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Complaint::getUserId, userId)
+        queryWrapper.eq(Complaint::getUserId, StpUtil.getLoginIdAsLong())
                 .orderByDesc(Complaint::getCreateTime);
 
         // 执行分页查询

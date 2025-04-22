@@ -172,4 +172,12 @@ public interface IUserController {
     @PostMapping("/user/addRole")
     R<Object> addUserRole(@RequestBody AddRoleDto addRoleDto);
 
+    /**
+     *  发送订单状态改变通知短信
+      * @param userId
+     * @return
+     */
+    @GetMapping(PUBLIC_API_PREFIX+"/sendNotice")
+    R<Object> sendNoticeSMS(@RequestParam Long userId);
+
 }
