@@ -17,6 +17,8 @@ import com.wechat.pay.java.core.notification.RequestParam;
 import com.wechat.pay.java.service.payments.jsapi.model.*;
 import com.wechat.pay.java.service.payments.model.Transaction;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +35,8 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, PaymentRecord> implements PaymentRecordService {
+
+    private Logger logger = LoggerFactory.getLogger(PaymentRecordServiceImpl.class);
 
     @Autowired
     private PaymentRecordMapper paymentRecordMapper;
@@ -166,6 +170,8 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
 
     @Override
     public String handlePaymentNotify(String requestBody, Map<String, String> headers) throws IOException {
+        logger.info("@@@@@@@@@@ : requestBody:{}", requestBody);
+        logger.info("@@@@@@@@@@ : headers:{}", headers);
         boolean updateStatus = updateRecordStatus("1234567890", PayStatusEnum.SUCCESS);
         // 构建RequestParam
         RequestParam requestParam = new RequestParam.Builder()
