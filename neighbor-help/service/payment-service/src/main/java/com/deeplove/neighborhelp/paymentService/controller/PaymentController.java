@@ -32,7 +32,7 @@ public class PaymentController implements IPaymentController {
      */
     @Override
     public R<Map<String, String>> jsapiPay(@RequestBody WeChatPayDTO payDTO) throws IOException {
-        return R.ok(paymentRecordService.jsapiPay(payDTO), "获取支付参数成功");
+        return paymentRecordService.jsapiPay(payDTO);
     }
 
     /**
