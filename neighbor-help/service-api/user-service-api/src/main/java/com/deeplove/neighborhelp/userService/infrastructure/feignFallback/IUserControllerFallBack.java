@@ -115,4 +115,9 @@ public class IUserControllerFallBack implements IUserClient {
     public R<Object> addUserRole(AddRoleDto addRoleDto) {
         return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
     }
+
+    @Override
+    public R<Object> sendNoticeSMS(String phone) {
+        return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
+    }
 }
