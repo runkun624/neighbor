@@ -1,8 +1,8 @@
-package com.deeplove.neighborhlep.balanceService.interfaces.IController;
+package com.deeplove.neighborhelp.balanceService.interfaces.IController;
 
-import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
-import com.deeplove.neighborhlep.balanceService.domain.entity.WithdrawOrder;
-import com.deeplove.neighborhlep.balanceService.interfaces.vo.BalanceVo;
+import com.deeplove.neighborhelp.balanceService.domain.entity.TransactionRecord;
+import com.deeplove.neighborhelp.balanceService.domain.entity.WithdrawOrder;
+import com.deeplove.neighborhelp.balanceService.interfaces.vo.BalanceVo;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 

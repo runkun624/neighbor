@@ -13,6 +13,7 @@ import com.deeplove.community.common.core.type.OrderStatus;
 import com.deeplove.community.common.core.type.UserCreditNotifyEvent;
 import com.deeplove.community.common.core.type.UserOrderNotifyEvent;
 import com.deeplove.community.common.core.utils.NumberParseUtils;
+import com.deeplove.neighborhelp.balanceService.interfaces.feignClient.WalletSysClient;
 import com.deeplove.neighborhelp.comment.service.api.RemoteCommentService;
 import com.deeplove.neighborhelp.comment.service.api.domain.Comment;
 import com.deeplove.neighborhelp.order.service.api.model.*;
@@ -89,6 +90,15 @@ public class OrderServiceImpl implements IOrderService {
 
     @Autowired
     RemoteCommentService commentService;
+
+    @Autowired
+    WalletSysClient iWalletSysController;
+
+//    @Autowired
+//    IPaymentClient iPaymentClient;
+
+    private static final String ORDER_CANCEL = "order_cancel";
+    private static final String ORDER_COMPLETE = "order_complete";
 
     @Override
     public List<OrderDetail> getDirectOrderListByWorkerId(long workerId) {
@@ -211,8 +221,10 @@ public class OrderServiceImpl implements IOrderService {
                 return updateOrderStatus(order);
             }
             if (order.getOrderStatus() == OrderStatus.ACCEPTED.getStatus()) {
+                //todo 取消订单需要补充邻工免违约金费用逻辑
                 String payStatus = getPayStatus(orderId);
                 if (StringUtils.isNotBlank(payStatus)) {
+                    sendCreditMsg(order, StpUtil.getLoginIdAsLong(),ORDER_CANCEL);
                     throw new OrderOperateFailException(ORDER_ACCEPTED);
                 } else {
                     updateOrderStatus(order);
@@ -221,14 +233,26 @@ public class OrderServiceImpl implements IOrderService {
                 return true;
             }
             throw new OrderOperateFailException(ApiResponse.ORDER_STARTED);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         } finally {
             lock.unlock();
         }
     }
 
     // TODO 调用支付模块
-    private String getPayStatus(Long orderId) {
+    private String getPayStatus(Long orderId) throws Exception {
+//        R<PayStatusEnum> payStatusEnumR = iPaymentClient.queryOrder(String.valueOf(orderId));
+//        if (Constants.SUCCESS.equals(payStatusEnumR.getCode())) {
+//            PayStatusEnum payStatusEnum = payStatusEnumR.getData();
+//            if("SUCCESS".equals(payStatusEnum.getCode())){
+//                return "SUCCESS";
+//            }else {
+//                return "";
+//            }
+//        }else {
         return "";
+//        }
     }
 
     private Boolean updateOrderStatus(CommunityOrder order) {
@@ -334,7 +358,7 @@ public class OrderServiceImpl implements IOrderService {
         if (workerFinishInfo.getType() == WorkerFinishInfo.WorkFinishType.voluntary.getValue()) {
             sendCharityScoreMsg(order, userId);
         } else {
-            sendCreditMsg(order, userId);
+            sendCreditMsg(order, userId,ORDER_COMPLETE);
         }
         sendOrderMsg(order, UserOrderNotifyEvent.orderFinish);
     }
@@ -355,12 +379,12 @@ public class OrderServiceImpl implements IOrderService {
         return userProfileVo;
     }
 
-    private void sendCreditMsg(CommunityOrder order, long userId) {
+    private void sendCreditMsg(CommunityOrder order, long userId,String changeType) {
         Map<String, Object> data = new HashMap<>();
         data.put("orderId", order.getId());
         data.put("userId", userId);
-        data.put("score", order.getPrice());
-        data.put("change_type", UserCreditNotifyEvent.add);
+        data.put("score", order.getPrice()/10);
+        data.put("change_type", changeType);
         if (producerService != null) {
             producerService.send(USER_CREDIT_NOTIFY_TOPIC, JSON.toJSONString(data));
         }
@@ -370,7 +394,8 @@ public class OrderServiceImpl implements IOrderService {
         Map<String, Object> data = new HashMap<>();
         data.put("orderId", order.getId());
         data.put("userId", userId);
-        data.put("score", order.getPrice());
+        data.put("score", order.getPrice() / 10);
+        data.put("change_type", UserCreditNotifyEvent.add);
         if (producerService != null) {
             producerService.send(USER_CHARITY_SCORE_NOTIFY_TOPIC, JSON.toJSONString(data));
         }
@@ -512,7 +537,14 @@ public class OrderServiceImpl implements IOrderService {
             checkOrderCanOperateByWorker(id, order, OrderStatus.ENDED.getStatus());
             order.setOrderStatus(OrderStatus.FINISHED.getStatus());
             order.setFinishedTime(LocalDateTime.now());
-            return orderMapper.updateById(order) > 0;
+            orderMapper.updateById(order);
+            //用户支付完成修改订单后修改邻工钱包余额
+            Long price = Long.valueOf(order.getPrice());
+            if (order.getPenalty()) {
+                price = (long) (price * 1.1);
+            }
+            iWalletSysController.orderTransToWallet(order.getWorkerId(), price);
+            return true;
         } finally {
             lock.unlock();
         }
@@ -531,9 +563,11 @@ public class OrderServiceImpl implements IOrderService {
             if (rows == 0) {
                 throw new ConcurrentModificationException("updateOrderDetail error");
             }
+            String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT, orderId);
             if (communityOrder.getOrderStatus() == OrderStatus.PUBLISHED.getStatus()) {
-                String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT, orderId);
                 redisService.setCacheObject(key, getOrderDetail(orderMapper.selectById(orderId)));
+            } else {
+                redisService.deleteObject(key);
             }
         } finally {
             rLock.unlock();
@@ -547,6 +581,10 @@ public class OrderServiceImpl implements IOrderService {
         }
         if (getUserId() != communityOrder.getUserId()) {
             throw new OrderOperateFailException(ORDER_OWNERROR);
+        }
+        //2025/4/23 订单状态为已接单且违约状态为true，即已经违约过一次时，不允许修改 --zy
+        if (OrderStatus.ACCEPTED.getStatus() == (communityOrder.getOrderStatus()) && communityOrder.getPenalty()) {
+            throw new OrderOperateFailException(ORDER_STATUS_ERROR);
         }
     }
 

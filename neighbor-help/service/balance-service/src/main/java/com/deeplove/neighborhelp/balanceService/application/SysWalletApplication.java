@@ -3,12 +3,12 @@ package com.deeplove.neighborhelp.balanceService.application;
 import com.deeplove.community.common.core.type.TransactionType;
 import com.deeplove.neighborhelp.balanceService.domain.IRepository.IUserWalletRepository;
 import com.deeplove.neighborhelp.balanceService.domain.service.WalletAndTransactionService;
-import com.deeplove.neighborhlep.balanceService.domain.aggregate.UserWallet;
-import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
-import com.deeplove.neighborhlep.balanceService.domain.entity.WithdrawOrder;
-import com.deeplove.neighborhlep.balanceService.interfaces.dto.ChargeDto;
-import com.deeplove.neighborhlep.balanceService.interfaces.dto.DetailsQueryDto;
-import com.deeplove.neighborhlep.balanceService.interfaces.dto.TransactionDto;
+import com.deeplove.neighborhelp.balanceService.domain.aggregate.UserWallet;
+import com.deeplove.neighborhelp.balanceService.domain.entity.TransactionRecord;
+import com.deeplove.neighborhelp.balanceService.domain.entity.WithdrawOrder;
+import com.deeplove.neighborhelp.balanceService.interfaces.dto.ChargeDto;
+import com.deeplove.neighborhelp.balanceService.interfaces.dto.DetailsQueryDto;
+import com.deeplove.neighborhelp.balanceService.interfaces.dto.TransactionDto;
 import com.ruoyi.common.core.utils.uuid.IdUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -157,6 +157,8 @@ public class SysWalletApplication {
             walletAndTransactionService.processAndSaveBatch(List.of(transactionRecord));
             // 保存提现记录
             userWalletRepository.saveWithdrawOrder(withdrawOrder);
+
+            //todo  发起交易提现到微信
             return true;
         } catch (Exception e) {
             return false;
@@ -175,5 +177,23 @@ public class SysWalletApplication {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    public boolean orderTranToWallet(Long workerId, Long money) {
+        List<UserWallet> walletsByUserId = userWalletRepository.findWalletsByUserId(workerId);
+        if (walletsByUserId != null && !walletsByUserId.isEmpty()) {
+            UserWallet userWallet = walletsByUserId.get(0);
+            // 创建充值记录
+            TransactionRecord transactionRecord = new TransactionRecord();
+            transactionRecord.setId(IdUtils.snowflakeId());
+            transactionRecord.setWalletId(userWallet.getId());
+            transactionRecord.setMoney(money);
+            transactionRecord.setType(TransactionType.LL_ORDER_INCOME);
+            walletAndTransactionService.processAndSaveBatch(List.of(transactionRecord));
+
+            //修改用户钱包余额
+            return userWalletRepository.preIncreaseWalletById(userWallet.getId(),money);
+        }
+        return false;
     }
 }

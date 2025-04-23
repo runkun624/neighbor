@@ -1,6 +1,6 @@
-package com.deeplove.neighborhlep.balanceService.interfaces.vo;
+package com.deeplove.neighborhelp.balanceService.interfaces.vo;
 
-import com.deeplove.neighborhlep.balanceService.domain.aggregate.UserWallet;
+import com.deeplove.neighborhelp.balanceService.domain.aggregate.UserWallet;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
