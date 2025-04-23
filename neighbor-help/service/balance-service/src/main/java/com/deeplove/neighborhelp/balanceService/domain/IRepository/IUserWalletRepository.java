@@ -1,8 +1,8 @@
 package com.deeplove.neighborhelp.balanceService.domain.IRepository;
 
-import com.deeplove.neighborhlep.balanceService.domain.aggregate.UserWallet;
-import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
-import com.deeplove.neighborhlep.balanceService.domain.entity.WithdrawOrder;
+import com.deeplove.neighborhelp.balanceService.domain.aggregate.UserWallet;
+import com.deeplove.neighborhelp.balanceService.domain.entity.TransactionRecord;
+import com.deeplove.neighborhelp.balanceService.domain.entity.WithdrawOrder;
 import org.redisson.api.RLock;
 
 import java.util.List;
@@ -42,8 +42,7 @@ public interface IUserWalletRepository {
     /**
      * 提交更新钱包的请求
      *
-     * @param wallet    钱包
-     * @param walletIds
+     * @param walletIds 钱包
      * @return 是否成功
      */
     boolean submitCacheUpdateWallet(List<Long> walletIds);

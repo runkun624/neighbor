@@ -1,6 +1,5 @@
-package com.deeplove.neighborhlep.balanceService.domain.vao;
+package com.deeplove.neighborhelp.balanceService.domain.vao;
 
-import lombok.Data;
 import lombok.Getter;
 
 @Getter

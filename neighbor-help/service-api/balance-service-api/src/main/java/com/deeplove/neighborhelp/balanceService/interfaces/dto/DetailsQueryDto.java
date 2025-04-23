@@ -1,4 +1,4 @@
-package com.deeplove.neighborhlep.balanceService.interfaces.dto;
+package com.deeplove.neighborhelp.balanceService.interfaces.dto;
 
 import lombok.Data;
 

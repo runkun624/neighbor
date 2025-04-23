@@ -75,9 +75,9 @@ public class OrderServiceController extends BaseController {
      * @return
      */
     @PutMapping("/user/{orderId}")
-    R<Void> updateOrderDetail(@PathVariable("orderId") Long orderId, @RequestBody CommunityOrder order) {
+    R<String> updateOrderDetail(@PathVariable("orderId") Long orderId, @RequestBody CommunityOrder order) {
         if (orderService.updateOrderDetail(orderId, order)) {
-            return R.ok();
+            return R.ok("订单修改成功");
         }
         return R.fail(ApiResponse.ORDER_ACCEPTED.getCode(),ApiResponse.ORDER_ACCEPTED.getMsg());
     }

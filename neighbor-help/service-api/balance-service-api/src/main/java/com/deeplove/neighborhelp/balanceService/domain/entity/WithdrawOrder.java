@@ -1,9 +1,9 @@
-package com.deeplove.neighborhlep.balanceService.domain.entity;
+package com.deeplove.neighborhelp.balanceService.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.deeplove.community.common.core.type.BatchStatus;
 import com.deeplove.community.common.core.type.WithdrawPlatform;
-import com.deeplove.neighborhlep.balanceService.domain.vao.BatchId;
+import com.deeplove.neighborhelp.balanceService.domain.vao.BatchId;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
