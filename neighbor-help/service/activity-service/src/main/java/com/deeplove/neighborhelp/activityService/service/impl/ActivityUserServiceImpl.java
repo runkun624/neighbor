@@ -183,7 +183,10 @@ public class ActivityUserServiceImpl extends ServiceImpl<ActivityUserMapper, Act
                 .eq(ActivityUser::getActivityId, activityId)
                 .eq(ActivityUser::getUserId, userId)
                 .eq(ActivityUser::getUserStatus, UserPartStatus.CHECKED_IN.getValue()));
-        if (activityUser != null && activityUser.getSuggestion() != null) {
+        if (activityUser == null) {
+            return R.fail(ApiResponse.NO_REGISTERATION.getCode(), ApiResponse.NO_REGISTERATION.getMsg());
+        }
+        if (activityUser.getSuggestion() != null) {
             return R.fail(ApiResponse.DUPLICATE_SUGGESTION.getCode(), ApiResponse.DUPLICATE_SUGGESTION.getMsg());
         }
         // 新增活动状态校验（需根据实际枚举值调整）

@@ -51,4 +51,8 @@ public class ActivityDetailVo {
 
     @Schema(description = "用户报名状态（true/false）")
     private boolean signed;
+    @Schema(description = "用户提交建议状态（true/false）")
+    private boolean submitted;
+    @Schema(description = "用户点评内容，null表示未点评")
+    private String comment;
 }
