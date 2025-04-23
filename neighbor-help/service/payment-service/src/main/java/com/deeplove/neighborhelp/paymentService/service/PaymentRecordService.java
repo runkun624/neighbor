@@ -13,7 +13,7 @@ import java.util.Map;
 //支付记录接口
 public interface PaymentRecordService extends IService<PaymentRecord> {
     @Transactional
-    Map<String, String> jsapiPay(WeChatPayDTO payDTO) throws IOException;
+    R<Map<String, String>> jsapiPay(WeChatPayDTO payDTO) throws IOException;
 
     boolean createPaymentRecord(PaymentRecord paymentRecord);
 
