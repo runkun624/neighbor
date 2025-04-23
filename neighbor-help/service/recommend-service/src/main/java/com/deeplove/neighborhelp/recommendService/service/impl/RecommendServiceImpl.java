@@ -16,8 +16,10 @@ import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 
@@ -61,6 +63,7 @@ public class RecommendServiceImpl extends ServiceImpl<RecommendMapper, Recommend
         List<Recommend> recommendList = recommendPage.getRecords();
         //获取邻工列表
         List<Long> worderIdList = recommendList.stream().map(Recommend::getWorkerId).toList();
+        List<LocalDateTime> updateTimeList = recommendList.stream().map(Recommend::getUpdateTime).toList();
         //获取邻工的信息，比如名字，电话号码等
         List<UserInfoByIdVo> nameList = iUserClient.getUserListByIds(worderIdList).getData();
 
@@ -77,6 +80,7 @@ public class RecommendServiceImpl extends ServiceImpl<RecommendMapper, Recommend
             workRecommend.setWorkerName(user != null ? user.getRealName() : "");
             workRecommend.setPhoneNumber(user != null ? user.getPhoneNumber() : "");
             workRecommend.setSkillNameList(skillName);
+            workRecommend.setUpdateTime(updateTimeList.get(index).toString());
             list.add(workRecommend);
         });
 
