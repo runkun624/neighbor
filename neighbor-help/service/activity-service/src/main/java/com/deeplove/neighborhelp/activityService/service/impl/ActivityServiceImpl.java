@@ -129,7 +129,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         //查询用户参与状态，查activity_report_item表，调用activityReportMapper方法
         ActivityUser activityUser = activityUserMapper.selectOne(
                 Wrappers.<ActivityUser>lambdaQuery()
-                        .select(ActivityUser::getUserStatus)
+                        //.select(ActivityUser::getUserStatus)
                         .eq(ActivityUser::getActivityId, activityId)
                         .eq(ActivityUser::getUserId, userId)
         );
@@ -138,6 +138,10 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         // 设置实际参与状态（仅在已报名基础上判断）
         activityDetailVo.setJoined(activityUser != null
                 && UserPartStatus.CHECKED_IN.getValue().equals(activityUser.getUserStatus()));
+        activityDetailVo.setSubmitted(activityUser != null && activityUser.getSuggestion() != null);
+        if (activityUser != null && activityUser.getComment() != null) {
+            activityDetailVo.setComment(activityUser.getComment());
+        }
         return R.ok(activityDetailVo);
     }
 
@@ -321,6 +325,10 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         }
         if (!ActivityStatusEnum.PUBLISHED.getValue().equals(activity.getStatus())) {
             return R.fail(ApiResponse.ACTIVITY_STATUS_INCORRECT.getCode(), ApiResponse.ACTIVITY_STATUS_INCORRECT.getMsg());
+        }
+        //还未到活动预计的开始时间，不让用户开始活动
+        if (activity.getStartTime().isAfter(LocalDateTime.now())) {
+            return R.fail("活动还未到开始时间，请稍后再试");
         }
         // 更新状态
         activity.setStatus(ActivityStatusEnum.STARTED.getValue());
