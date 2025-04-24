@@ -203,20 +203,21 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         List<OrderDetail> nearbyOrderList = remoteOrderService.getNearbyOrderList(userId, centGeoHash, level).getData();
         UserProfileVo user = userClient.getUserPublicProfile(userId).getData();
         nearbyOrderList = filterMatchOrder(nearbyOrderList, user);
-        nearbyOrderList.removeIf(orderDetail ->
-                orderDetail.getOrderStatus() != OrderStatus.PUBLISHED.getStatus());
+        //返回的nearbyOrderList为不可变列表，使用removeIf会报错UnsupportedOperationException，将nearbyOrderList转为可变列表-zy 2025/04/24
+        List<OrderDetail> newNearbyOrderList = new ArrayList<>(nearbyOrderList);
+        newNearbyOrderList.removeIf(orderDetail ->orderDetail.getOrderStatus() != OrderStatus.PUBLISHED.getStatus());
         List<CommunityOrderVo> result = new ArrayList<>();
         if (!CollectionUtils.isEmpty(directOrderList)) {
             result.addAll(directOrderList.stream().map(OrderMatchUtil::getCommunityOrderVo).collect(Collectors.toList()));
         }
-        if (!CollectionUtils.isEmpty(nearbyOrderList)) {
-            result.addAll(nearbyOrderList.stream().map(OrderMatchUtil::getCommunityOrderVo).collect(Collectors.toList()));
+        if (!CollectionUtils.isEmpty(newNearbyOrderList)) {
+            result.addAll(newNearbyOrderList.stream().map(OrderMatchUtil::getCommunityOrderVo).collect(Collectors.toList()));
         }
         return result;
     }
 
     private List<OrderDetail> filterMatchOrder(List<OrderDetail> nearbyOrderList, UserProfileVo user) {
-        if(nearbyOrderList==null || nearbyOrderList.isEmpty()){
+        if (nearbyOrderList == null || nearbyOrderList.isEmpty()) {
             return null;
         }
         // 先不缓存了，找不到更新时机
@@ -239,7 +240,11 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         if (age < orderDetail.getPreferMinAge() || age > orderDetail.getPreferMaxAge()) {
             return false;
         }
-        BigDecimal score = commentService.getCommentScoreByUserId(user.getUserId()).getData().getFinalScore();
+        UserCommentScoreVo userCommentScoreVo = commentService.getCommentScoreByUserId(user.getUserId()).getData();
+        BigDecimal score = BigDecimal.ZERO;
+        if (userCommentScoreVo != null) {
+            score = userCommentScoreVo.getFinalScore();
+        }
 
         if (score == null || score.intValue() < orderDetail.getPreferMinRate()) {
             return false;
