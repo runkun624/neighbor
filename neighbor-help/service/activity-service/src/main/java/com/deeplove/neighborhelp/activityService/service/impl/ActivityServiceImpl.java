@@ -351,12 +351,14 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
             return R.fail(ApiResponse.ACTIVITY_STATUS_INCORRECT.getCode(),
                     ApiResponse.ACTIVITY_STATUS_INCORRECT.getMsg());
         }
-        //还未到活动预计的开始时间，不让用户开始活动
+        /*//还未到活动预计的开始时间，不让用户开始活动
         if (activity.getStartTime().isAfter(LocalDateTime.now())) {
             return R.fail("活动还未到开始时间，请稍后再试");
-        }
+        }*/
         // 更新状态
         activity.setStatus(ActivityStatusEnum.STARTED.getValue());
+        //修改活动真实开始时间
+        activity.setStartTime(LocalDateTime.now());
         if (baseMapper.updateById(activity) > 0) {
             return R.ok(activity.getStatus());
         }
