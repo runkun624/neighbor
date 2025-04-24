@@ -1,7 +1,7 @@
 package com.deeplove.neighborhelp.balanceService.domain.service;
 
 import com.deeplove.neighborhelp.balanceService.domain.IRepository.IUserWalletRepository;
-import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
+import com.deeplove.neighborhelp.balanceService.domain.entity.TransactionRecord;
 import org.redisson.api.RLock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

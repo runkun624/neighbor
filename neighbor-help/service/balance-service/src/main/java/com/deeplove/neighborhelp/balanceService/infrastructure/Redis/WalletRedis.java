@@ -1,6 +1,6 @@
 package com.deeplove.neighborhelp.balanceService.infrastructure.Redis;
 
-import com.deeplove.neighborhlep.balanceService.domain.aggregate.UserWallet;
+import com.deeplove.neighborhelp.balanceService.domain.aggregate.UserWallet;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -72,4 +72,9 @@ public class ServiceNameConstants {
      */
     public static final String PAYMENT_SERVICE = "payment-service";
 
+    /**
+     * 钱包服务serviceid
+     */
+    public static final String BALANCE_SERVICE = "balance-service";
+
 }

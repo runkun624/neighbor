@@ -1,10 +1,11 @@
-package com.deeplove.neighborhlep.balanceService.domain.aggregate;
+package com.deeplove.neighborhelp.balanceService.domain.aggregate;
 
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
-import com.deeplove.neighborhlep.balanceService.domain.entity.WithdrawOrder;
+import com.deeplove.neighborhelp.balanceService.domain.entity.TransactionRecord;
+import com.deeplove.neighborhelp.balanceService.domain.entity.WithdrawOrder;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 
@@ -20,8 +21,11 @@ import java.util.List;
 @Setter
 @TableName(value = "user_wallet")
 public class UserWallet {
-    @TableId
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long userId;
     private Long balance;
 

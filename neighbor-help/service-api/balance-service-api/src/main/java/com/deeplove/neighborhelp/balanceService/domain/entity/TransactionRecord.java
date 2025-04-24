@@ -1,4 +1,4 @@
-package com.deeplove.neighborhlep.balanceService.domain.entity;
+package com.deeplove.neighborhelp.balanceService.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -17,12 +17,16 @@ import java.util.Date;
 @TableName(value = "user_wallet_transaction")
 public class TransactionRecord {
     @TableId
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id; // 变动记录id
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long walletId; // 用户id
     private long money; // 变动金额
     private TransactionType type; // 变动类型
     private String description; // 变动描述
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long relatedUserId; // 变动来源用户id
 
     @TableField(exist = false)
@@ -33,6 +37,8 @@ public class TransactionRecord {
 
     @TableField(exist = false)
     private String skillTag;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long orderId; // 变动来源订单id
 
     /**

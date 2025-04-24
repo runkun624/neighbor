@@ -1,11 +1,8 @@
 package com.deeplove.neighborhelp.order.service.api.model;
 
-import com.baomidou.mybatisplus.annotation.*;
-import com.deeplove.community.common.core.type.Gender;
-import jakarta.validation.constraints.NotNull;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-
-import java.time.LocalDateTime;
 
 /**
  * 通用订单详情类

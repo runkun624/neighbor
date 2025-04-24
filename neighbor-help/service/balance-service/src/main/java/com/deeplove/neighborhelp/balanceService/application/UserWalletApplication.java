@@ -8,8 +8,8 @@ import com.deeplove.neighborhelp.skillService.domain.vo.TagListVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
-import com.deeplove.neighborhlep.balanceService.domain.aggregate.UserWallet;
-import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
+import com.deeplove.neighborhelp.balanceService.domain.aggregate.UserWallet;
+import com.deeplove.neighborhelp.balanceService.domain.entity.TransactionRecord;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -46,20 +46,20 @@ public class UserWalletApplication extends ServiceImpl<UserWalletMapper, UserWal
         List<UserInfoByIdVo> otherUserList = iUserClient.getUserListByIds(userIdList).getData();
         List<TagListVo> skillList = remoteSkillService.getSkillTagsByIdList(userIdList).getData();
 
-        for (int i = 0; i < transactionRecords.size(); i++) {
-            TransactionRecord transactionRecord = transactionRecords.get(i);
-            UserInfoByIdVo userInfoByIdVo = otherUserList.get(i);
-            transactionRecord.setRelatedUserName(userInfoByIdVo != null ? userInfoByIdVo.getRealName() : "");
-            transactionRecord.setRelatedUserAvatar(userInfoByIdVo != null ? userInfoByIdVo.getAvatar() : "");
-
-            TagListVo tagListVo = skillList.get(i);
-            if (tagListVo != null) {
-                transactionRecord.setSkillTag(!tagListVo.getTags().isEmpty() ? tagListVo.getTags().get(0).getTagName() : "");
-            }else {
-                transactionRecord.setSkillTag("");
+        for (TransactionRecord transactionRecord : transactionRecords) {
+            for (UserInfoByIdVo userInfoByIdVo : otherUserList) {
+                if (transactionRecord.getRelatedUserId().equals(userInfoByIdVo.getUserId())) {
+                    transactionRecord.setRelatedUserName(userInfoByIdVo.getRealName());
+                    transactionRecord.setRelatedUserAvatar(userInfoByIdVo.getAvatar());
+                }
             }
-
+            for (TagListVo tagListVo : skillList) {
+                if (transactionRecord.getRelatedUserId().equals(tagListVo.getUserId())) {
+                    transactionRecord.setSkillTag(!tagListVo.getTags().isEmpty() ? tagListVo.getTags().get(0).getTagName() : "");
+                }
+            }
         }
+
         return transactionRecords;
     }
 }

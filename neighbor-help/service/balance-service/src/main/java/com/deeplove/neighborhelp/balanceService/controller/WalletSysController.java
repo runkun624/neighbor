@@ -3,11 +3,11 @@ package com.deeplove.neighborhelp.balanceService.controller;
 import com.deeplove.community.common.core.constant.KafkaTopicConstant;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.balanceService.application.SysWalletApplication;
-import com.deeplove.neighborhlep.balanceService.domain.entity.TransactionRecord;
-import com.deeplove.neighborhlep.balanceService.interfaces.IController.IWalletSysController;
-import com.deeplove.neighborhlep.balanceService.interfaces.dto.ChargeDto;
-import com.deeplove.neighborhlep.balanceService.interfaces.dto.DetailsQueryDto;
-import com.deeplove.neighborhlep.balanceService.interfaces.dto.TransactionDto;
+import com.deeplove.neighborhelp.balanceService.domain.entity.TransactionRecord;
+import com.deeplove.neighborhelp.balanceService.interfaces.IController.IWalletSysController;
+import com.deeplove.neighborhelp.balanceService.interfaces.dto.ChargeDto;
+import com.deeplove.neighborhelp.balanceService.interfaces.dto.DetailsQueryDto;
+import com.deeplove.neighborhelp.balanceService.interfaces.dto.TransactionDto;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -74,6 +74,4 @@ public class WalletSysController implements IWalletSysController {
         // 更新成功后，更新 transactionRecord.isSynced() == true
         return false;
     }
-
-
 }

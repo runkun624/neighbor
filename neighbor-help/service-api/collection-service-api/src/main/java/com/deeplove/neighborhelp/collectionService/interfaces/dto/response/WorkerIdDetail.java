@@ -10,4 +10,5 @@ public class WorkerIdDetail {
     private String workerName;
     private String workerPhone;
     private List<String> skillNameList;
+    private String updateTime;
 }

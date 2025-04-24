@@ -10,4 +10,5 @@ public class WorkRecommend {
     private String workerName;
     private String phoneNumber;
     private List<String> skillNameList;
+    private String updateTime;
 }
