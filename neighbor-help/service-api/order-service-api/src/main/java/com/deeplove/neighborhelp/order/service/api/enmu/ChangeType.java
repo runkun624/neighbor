@@ -1,0 +1,21 @@
+package com.deeplove.neighborhelp.order.service.api.enmu;
+
+import com.baomidou.mybatisplus.annotation.EnumValue;
+import lombok.Getter;
+
+@Getter
+public enum ChangeType {
+    ORDER_COMPLETE("order_complete"),
+    ORDER_CANCEL("order_cancel"),
+    POSITIVE_REVIEW("positive_review"),
+    NEGATIVE_REVIEW("negative_review"),
+    PENALTY("penalty"),
+    REWARD("reward");
+
+    @EnumValue // 让 MyBatis-Plus 识别此枚举，并存储/读取字符串
+    private final String type;
+
+    ChangeType(String type) {
+        this.type = type;
+    }
+}

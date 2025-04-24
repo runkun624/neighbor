@@ -16,6 +16,7 @@ import com.deeplove.community.common.core.utils.NumberParseUtils;
 import com.deeplove.neighborhelp.balanceService.interfaces.feignClient.WalletSysClient;
 import com.deeplove.neighborhelp.comment.service.api.RemoteCommentService;
 import com.deeplove.neighborhelp.comment.service.api.domain.Comment;
+import com.deeplove.neighborhelp.order.service.api.enmu.ChangeType;
 import com.deeplove.neighborhelp.order.service.api.model.*;
 import com.deeplove.neighborhelp.ordermatch.service.api.constant.OrderMatchConstant;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
@@ -96,9 +97,6 @@ public class OrderServiceImpl implements IOrderService {
 
 //    @Autowired
 //    IPaymentClient iPaymentClient;
-
-    private static final String ORDER_CANCEL = "order_cancel";
-    private static final String ORDER_COMPLETE = "order_complete";
 
     @Override
     public List<OrderDetail> getDirectOrderListByWorkerId(long workerId) {
@@ -224,7 +222,7 @@ public class OrderServiceImpl implements IOrderService {
                 //todo 取消订单需要补充邻工免违约金费用逻辑
                 String payStatus = getPayStatus(orderId);
                 if (StringUtils.isNotBlank(payStatus)) {
-                    sendCreditMsg(order, StpUtil.getLoginIdAsLong(),ORDER_CANCEL);
+                    sendCreditMsg(order, StpUtil.getLoginIdAsLong(), ChangeType.ORDER_CANCEL);
                     throw new OrderOperateFailException(ORDER_ACCEPTED);
                 } else {
                     updateOrderStatus(order);
@@ -358,7 +356,7 @@ public class OrderServiceImpl implements IOrderService {
         if (workerFinishInfo.getType() == WorkerFinishInfo.WorkFinishType.voluntary.getValue()) {
             sendCharityScoreMsg(order, userId);
         } else {
-            sendCreditMsg(order, userId,ORDER_COMPLETE);
+            sendCreditMsg(order, userId,ChangeType.ORDER_COMPLETE);
         }
         sendOrderMsg(order, UserOrderNotifyEvent.orderFinish);
     }
@@ -379,7 +377,7 @@ public class OrderServiceImpl implements IOrderService {
         return userProfileVo;
     }
 
-    private void sendCreditMsg(CommunityOrder order, long userId,String changeType) {
+    private void sendCreditMsg(CommunityOrder order, long userId,ChangeType changeType) {
         Map<String, Object> data = new HashMap<>();
         data.put("orderId", order.getId());
         data.put("userId", userId);
