@@ -186,8 +186,15 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
         return !paymentRecordMapper.selectList(queryWrapper).isEmpty();
     }
 
+
     @Override
-    public String handlePaymentNotify(String requestBody, Map<String, String> headers) throws IOException {
+    public String handlePaymentNotify(String requestBody, Map<String, String> headers) throws IOException {、
+
+
+
+//        requestBody:{"id":"619bc8ab-8914-5bda-8c85-1b11cb495ba5","create_time":"2025-04-22T21:39:26+08:00","resource_type":"encrypt-resource","event_type":"TRANSACTION.SUCCESS","summary":"支付成功","resource":{"original_type":"transaction","algorithm":"AEAD_AES_256_GCM","ciphertext":"BK4VyDF4XCyIWOl41QtFIMjMmkRQJtJbm4PtcHmmdeWnMLwYn6SVZQZSlSL0OBQSsu4PzCmJCA6sbGTinCmriXEnX0P+29umYj1vIjSRf0jGwWHVUJSgttZ8lqoOGNUqxBojRAeku/gtbaYu0tFWKp3TXVbaEC4H8/q1PFo0MjhJgC4tkvhefZtY/k6gbVMjAWYH8Tzm7tkW7N9jKUWPLlZTnCG+IQpU48YeotbydJP/XQK3KEvKtmqh+Tboaw1GSPyx0tlvikAYkzPHRXT6ONW8kGo3cxQC5T02b29bUiMNvIRbykFZjnsgDlcLhyNX+hp9mmLiAIHfbXI0tQp2GGkrWHeHWisgjOexa0P+sUah0ysCZwm6x0FuOMyT0xIliuyYmJZWlwhsYr6WOYDlm/0wZJ/x1LEm9uYXUBRe7UOhD7dCAnSep1BS5AgtiGX8tAJVspwFk2slgQDwfr7hKsK262C9XnJ1CQBcIxWCzrPQtg2Fshgty6ZWZc8efYlzJAM7P4BOVSIW2UJTurEfBtRd5Lo2l+6Sk/yswmcBnxzmjec6Rwx8SRyX46Mz","associated_data":"transaction","nonce":"E1UHGWSP3xCX"}}
+//        21:39:25.720 [http-nio-9608-exec-8] INFO  c.d.n.p.s.i.PaymentRecordServiceImpl - [handlePaymentNotify,192] - @@@@@@@@@@ : headers:{Wechatpay-Nonce=0vS8VoOjdeOoezYfUWZmP3pRuusY1SYM, Wechatpay-Timestamp=1745329166, Wechatpay-Signature=1ZlYO4LVaweay1+o0b/QFP+o3Nv9riXGHpZUnhuhUtCU654rWr9ybCCwjfhKDFu+OJCqsncgcajfbBqL60v9/dZISfKk0r2i9fMUcjSd6AJnFQUeouA+GSHpobBzWZhyPy4obvoa1ILGfo/k7LrXBJFYMRPdkSnhLUW24lNwd6JbWYGUek9qP9lKlVNWhOgDV/e/9fADeKSiJwCI0ZPZcvcrPhycdNsHn3piGr1nOEOdom5Ct6IdKyf3GzX2j2f/zNDvHLH2xFfWSCX7V6Paeu0hqpv/ZLXEGPN6q67gI8hJl56Zbffh2S3k1PMhBBFATkk26TSKfNKXT7vT/UusyQ==, Wechatpay-Serial=4B4246EBBBA94BB97C9D7B56FC7F5C43BFCFBAE1}
+
         logger.info("@@@@@@@@@@ : requestBody:{}", requestBody);
         logger.info("@@@@@@@@@@ : headers:{}", headers);
         boolean updateStatus = updateRecordStatus("1234567890", PayStatusEnum.SUCCESS);
