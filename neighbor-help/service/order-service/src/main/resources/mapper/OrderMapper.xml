@@ -11,7 +11,7 @@
         COUNT(CASE WHEN order_status = 4 THEN 1 END) AS started,
         COUNT(CASE WHEN order_status = 5 THEN 1 END) AS ended,
         COUNT(CASE WHEN order_status = 6 THEN 1 END) AS finisheds
-        FROM tb_order
+        FROM `order`
         WHERE user_id = #{id}
     </select>
 
@@ -24,7 +24,7 @@
             COUNT(CASE WHEN order_status = 4 THEN 1 END) AS started,
             COUNT(CASE WHEN order_status = 5 THEN 1 END) AS ended,
             COUNT(CASE WHEN order_status = 6 THEN 1 END) AS finisheds
-        FROM tb_order
+        FROM `order`
         WHERE user_id = #{id}
     </select>
 </mapper>
