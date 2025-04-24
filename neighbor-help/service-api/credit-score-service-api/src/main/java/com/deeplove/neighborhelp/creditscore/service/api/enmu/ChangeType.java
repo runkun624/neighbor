@@ -18,4 +18,15 @@ public enum ChangeType {
     ChangeType(String type) {
         this.type = type;
     }
+
+    public static int getValue(ChangeType changeType) {
+        switch (changeType) {
+            case ORDER_COMPLETE:
+            case POSITIVE_REVIEW:
+            case REWARD:
+                return 1;
+            default:
+                return -1;
+        }
+    }
 }
