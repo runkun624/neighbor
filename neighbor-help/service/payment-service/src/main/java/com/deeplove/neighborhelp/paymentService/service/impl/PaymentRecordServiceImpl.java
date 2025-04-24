@@ -25,12 +25,14 @@ import org.springframework.transaction.annotation.Transactional;
 import com.wechat.pay.java.service.payments.jsapi.JsapiService;
 import com.deeplove.neighborhelp.paymentService.interfaces.dto.request.WeChatPayDTO;
 import com.wechat.pay.java.core.cipher.Signer;
+import org.springframework.transaction.support.TransactionTemplate;
 
 
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @Service
 @RequiredArgsConstructor
@@ -47,6 +49,9 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
     @Autowired
     private WeChatAuthService weChatAuthService;
 
+    @Autowired
+    private TransactionTemplate transactionTemplate;
+
     @Transactional
     @Override
     public R<Map<String, String>> jsapiPay(WeChatPayDTO payDTO) throws IOException {
@@ -55,7 +60,7 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
             return R.fail("wxCode 不能为空");
         }
         // 1. 创建支付订单记录
-        logger.info("@@@@@@@@@@ payDTO:{}", payDTO);
+        logger.info("@@@@@@@@@@ 创建订单支付记录:{}", payDTO);
         PaymentRecord record = new PaymentRecord();
         record.setWalletId(payDTO.getWalletId());
         record.setOutTradeNo(payDTO.getOutTradeNo());
@@ -90,7 +95,7 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
         request.setAmount(amount);
         request.setAppid(wxPayConfig.weChatPayAppId());
         request.setMchid(wxPayConfig.getMchId());
-        request.setDescription("测试商品标题");
+        request.setDescription(payDTO.getDescription());
         request.setNotifyUrl(wxPayConfig.getNotifyUrl());
         request.setOutTradeNo(payDTO.getOutTradeNo());
         request.setPayer(payer);
@@ -99,8 +104,23 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
         JsapiService service = wxPayConfig.jsapiService(wxPayConfig.rsaAutoCertificateConfig());
         PrepayResponse response = service.prepay(request);
         logger.info("@@@@@@@@@@ response:{}", response);
+        updatePrepareId(payDTO.getOutTradeNo(), response.getPrepayId());
         return R.ok(generatePayParamas(response.getPrepayId()));
     }
+
+    private void updatePrepareId(String outTradeNo, String prepayId) {
+        PaymentRecord paymentRecord = new PaymentRecord();
+        paymentRecord.setPrepayId(prepayId);
+
+        LambdaUpdateWrapper<PaymentRecord> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(PaymentRecord::getOutTradeNo, outTradeNo);
+        boolean updateStatus = paymentRecordMapper.update(paymentRecord, updateWrapper) > 0;
+        if (updateStatus) {
+            logger.info("@@@@@@@@@@@ 订单：{} 更新prepareId：{} 成功", outTradeNo, prepayId);
+        }
+        logger.info("@@@@@@@@@@@ 订单：{} 更新prepareId：{} 失败", outTradeNo, prepayId);
+    }
+
 
     private Map<String, String> generatePayParamas(String prepayId) throws IOException {
         String timeStamp = String.valueOf(System.currentTimeMillis() / 1000);
@@ -189,15 +209,11 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
 
     @Override
     public String handlePaymentNotify(String requestBody, Map<String, String> headers) throws IOException {
-
-
-
 //        requestBody:{"id":"619bc8ab-8914-5bda-8c85-1b11cb495ba5","create_time":"2025-04-22T21:39:26+08:00","resource_type":"encrypt-resource","event_type":"TRANSACTION.SUCCESS","summary":"支付成功","resource":{"original_type":"transaction","algorithm":"AEAD_AES_256_GCM","ciphertext":"BK4VyDF4XCyIWOl41QtFIMjMmkRQJtJbm4PtcHmmdeWnMLwYn6SVZQZSlSL0OBQSsu4PzCmJCA6sbGTinCmriXEnX0P+29umYj1vIjSRf0jGwWHVUJSgttZ8lqoOGNUqxBojRAeku/gtbaYu0tFWKp3TXVbaEC4H8/q1PFo0MjhJgC4tkvhefZtY/k6gbVMjAWYH8Tzm7tkW7N9jKUWPLlZTnCG+IQpU48YeotbydJP/XQK3KEvKtmqh+Tboaw1GSPyx0tlvikAYkzPHRXT6ONW8kGo3cxQC5T02b29bUiMNvIRbykFZjnsgDlcLhyNX+hp9mmLiAIHfbXI0tQp2GGkrWHeHWisgjOexa0P+sUah0ysCZwm6x0FuOMyT0xIliuyYmJZWlwhsYr6WOYDlm/0wZJ/x1LEm9uYXUBRe7UOhD7dCAnSep1BS5AgtiGX8tAJVspwFk2slgQDwfr7hKsK262C9XnJ1CQBcIxWCzrPQtg2Fshgty6ZWZc8efYlzJAM7P4BOVSIW2UJTurEfBtRd5Lo2l+6Sk/yswmcBnxzmjec6Rwx8SRyX46Mz","associated_data":"transaction","nonce":"E1UHGWSP3xCX"}}
-//        21:39:25.720 [http-nio-9608-exec-8] INFO  c.d.n.p.s.i.PaymentRecordServiceImpl - [handlePaymentNotify,192] - @@@@@@@@@@ : headers:{Wechatpay-Nonce=0vS8VoOjdeOoezYfUWZmP3pRuusY1SYM, Wechatpay-Timestamp=1745329166, Wechatpay-Signature=1ZlYO4LVaweay1+o0b/QFP+o3Nv9riXGHpZUnhuhUtCU654rWr9ybCCwjfhKDFu+OJCqsncgcajfbBqL60v9/dZISfKk0r2i9fMUcjSd6AJnFQUeouA+GSHpobBzWZhyPy4obvoa1ILGfo/k7LrXBJFYMRPdkSnhLUW24lNwd6JbWYGUek9qP9lKlVNWhOgDV/e/9fADeKSiJwCI0ZPZcvcrPhycdNsHn3piGr1nOEOdom5Ct6IdKyf3GzX2j2f/zNDvHLH2xFfWSCX7V6Paeu0hqpv/ZLXEGPN6q67gI8hJl56Zbffh2S3k1PMhBBFATkk26TSKfNKXT7vT/UusyQ==, Wechatpay-Serial=4B4246EBBBA94BB97C9D7B56FC7F5C43BFCFBAE1}
+//        headers:{Wechatpay-Nonce=0vS8VoOjdeOoezYfUWZmP3pRuusY1SYM, Wechatpay-Timestamp=1745329166, Wechatpay-Signature=1ZlYO4LVaweay1+o0b/QFP+o3Nv9riXGHpZUnhuhUtCU654rWr9ybCCwjfhKDFu+OJCqsncgcajfbBqL60v9/dZISfKk0r2i9fMUcjSd6AJnFQUeouA+GSHpobBzWZhyPy4obvoa1ILGfo/k7LrXBJFYMRPdkSnhLUW24lNwd6JbWYGUek9qP9lKlVNWhOgDV/e/9fADeKSiJwCI0ZPZcvcrPhycdNsHn3piGr1nOEOdom5Ct6IdKyf3GzX2j2f/zNDvHLH2xFfWSCX7V6Paeu0hqpv/ZLXEGPN6q67gI8hJl56Zbffh2S3k1PMhBBFATkk26TSKfNKXT7vT/UusyQ==, Wechatpay-Serial=4B4246EBBBA94BB97C9D7B56FC7F5C43BFCFBAE1}
 
         logger.info("@@@@@@@@@@ : requestBody:{}", requestBody);
         logger.info("@@@@@@@@@@ : headers:{}", headers);
-        boolean updateStatus = updateRecordStatus("1234567890", PayStatusEnum.SUCCESS);
         // 构建RequestParam
         RequestParam requestParam = new RequestParam.Builder()
                 .serialNumber(headers.get("Wechatpay-Serial"))
@@ -207,23 +223,39 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
                 .body(requestBody)
                 .build();
 
-//        // 初始化NotificationParser
-//        NotificationParser parser = new NotificationParser(wxPayConfig.rsaAutoCertificateConfig());
-
         try {
             // 验签并解密报文
-//            Notification notification = wxPayConfig.parser(wxPayConfig.rsaAutoCertificateConfig()).parse(requestParam);
-
             Transaction transaction = wxPayConfig.notificationParser(wxPayConfig.rsaAutoCertificateConfig()).parse(requestParam, Transaction.class);
-
+            logger.info("@@@@@@@@@@ : 订单信息如下 transaction:{}", transaction);
             // 处理业务逻辑，例如更新订单状态
             String orderNo = transaction.getOutTradeNo();
             String tradeState = transaction.getTradeState().name();
 
-            if ("SUCCESS".equals(tradeState)) {
+            if (PayStatusEnum.SUCCESS.getCode().equals(tradeState)) {
                 // 支付成功，更新订单状态
-                updateRecordStatus(orderNo, PayStatusEnum.SUCCESS);
-                System.out.println("订单支付成功: " + orderNo);
+                transactionTemplate.execute(status -> {
+                    try {
+                        PaymentRecord paymentRecord = new PaymentRecord();
+                        paymentRecord.setPayStatusEnum(PayStatusEnum.SUCCESS);
+
+                        LambdaUpdateWrapper<PaymentRecord> updateWrapper = new LambdaUpdateWrapper<>();
+                        updateWrapper.eq(PaymentRecord::getOutTradeNo, orderNo);
+                        boolean updateStatus = paymentRecordMapper.update(paymentRecord, updateWrapper) > 0;
+
+                        //TODO 给对应的钱包加钱
+
+                        if (updateStatus) {
+                            logger.info("@@@@@@@@@@@ 订单：{}支付且订单支付状态更新成功", orderNo);
+                        }
+                        return updateStatus;
+                    } catch (Exception e) {
+                        status.setRollbackOnly();
+                        logger.error("@@@@@@@@@@@ 订单：{}支付且订单支付状态更新失败sql执行失败", orderNo);
+                        return false;
+                    }
+                });
+            } else {
+                logger.error("@@@@@@@@@@ 订单：{}尚未完成支付", orderNo);
             }
 
             // 返回成功响应
