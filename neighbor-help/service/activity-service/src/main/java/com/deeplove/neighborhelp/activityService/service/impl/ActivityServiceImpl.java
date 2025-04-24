@@ -147,46 +147,66 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 
     @Override
     public R<ActivityReportVo> getActivityReport(Long activityId) {
+        // 创建空的活动报告VO对象
         ActivityReportVo activityReportVo = new ActivityReportVo();
+        // 查询活动基本信息
         Activity activity = baseMapper.selectById(activityId);
+        // 复制活动基础属性到VO（不包括关联字段）
         BeanUtils.copyProperties(activity, activityReportVo);
+        // 设置活动封面图片URL（通过文件服务获取）
         long createUserId = activity.getCreatedUserid();
         activityReportVo.setPicture(fileFeignService.getPhotoUrl(activity.getPicture(), String.valueOf(createUserId))
                 .getData());
+        // 设置活动ID和时间信息
         activityReportVo.setActivityId(activity.getId());
         activityReportVo.setStartTime(activity.getStartTime().toString());
         activityReportVo.setEndTime(ConvertUtils.safeToString(activity.getEndTime()));
+        // 计算活动持续时间（小时数）
         if (activity.getEndTime() != null) {
-            activityReportVo.setUsedTime(Math.toIntExact(Duration.between(activity.getStartTime(), activity.getEndTime()).toHours()));
+            // 已结束活动：使用实际结束时间计算
+            activityReportVo.setUsedTime(Math.toIntExact(Duration.between(activity.getStartTime(),
+                    activity.getEndTime()).toHours()));
         } else {
-            activityReportVo.setUsedTime(Math.toIntExact(Duration.between(activity.getStartTime(), LocalDateTime.now()).toHours()));
+            // 进行中活动：计算从开始到当前时间的持续时间
+            activityReportVo.setUsedTime(Math.toIntExact(Duration.between(activity.getStartTime(),
+                    LocalDateTime.now()).toHours()));
         }
-        activityReportVo.setSigApplicants(getSignedApplicantsCount(activityId));
-        activityReportVo.setSigWorkers(getRoleBasedSignedCount(activityId, UserRoleEnum.WORKER.getValue()));
-        activityReportVo.setSigEnterprises(getRoleBasedSignedCount(activityId, UserRoleEnum.ORGANIZATION.getValue()));
-        activityReportVo.setAttApplicants(getAttendedUsersCount(activityId, null));
-        activityReportVo.setAttWorkers(getAttendedRoleBasedCount(activityId, UserRoleEnum.WORKER.getValue()));
-        activityReportVo.setAttEnterprises(getAttendedRoleBasedCount(activityId, UserRoleEnum.ORGANIZATION.getValue()));
+        // 设置报名统计数据
+        activityReportVo.setSigApplicants(getSignedApplicantsCount(activityId)); // 总报名人数
+        activityReportVo.setSigWorkers(getRoleBasedSignedCount(activityId, UserRoleEnum.WORKER.getValue())); // 社工报名数
+        activityReportVo.setSigEnterprises(getRoleBasedSignedCount(activityId, UserRoleEnum.ORGANIZATION.getValue())); // 企业报名数
+        // 设置实际参与统计数据
+        activityReportVo.setAttApplicants(getAttendedUsersCount(activityId, null)); // 总参与人数
+        activityReportVo.setAttWorkers(getAttendedRoleBasedCount(activityId, UserRoleEnum.WORKER.getValue())); // 社工参与数
+        activityReportVo.setAttEnterprises(getAttendedRoleBasedCount(activityId,
+                UserRoleEnum.ORGANIZATION.getValue())); // 企业参与数
+        // 计算并设置好评率
         activityReportVo.setPositiveRating(calculatePositiveRating(activityId));
+        // 计算并设置参与率（实际参与人数/报名人数）
         activityReportVo.setParticipationRate(calculateParticipationRate(
                 activityReportVo.getAttApplicants(),
                 activityReportVo.getSigApplicants()
         ));
+        // 查询活动报告明细记录
         List<ActivityReportItem> reports = getActivityReports(activityId);
+        // 统计不同类型的报告数量
         int activityDetailCount = (int) reports.stream()
                 .filter(report -> Objects.equals(report.getType(), ReportTypeEnum.ACTIVITY_DETAIL.getValue()))
                 .count();
         int activityActivistCount = (int) reports.stream()
                 .filter(report -> Objects.equals(report.getType(), ReportTypeEnum.ACTIVITY_ACTIVIST.getValue()))
                 .count();
-        activityReportVo.setActivityDetailCount(activityDetailCount);
-        activityReportVo.setActivityActivistCount(activityActivistCount);
+        // 设置报告类型统计数
+        activityReportVo.setActivityDetailCount(activityDetailCount); // 活动详情报告数
+        activityReportVo.setActivityActivistCount(activityActivistCount); // 积极分子报告数
+        // 转换报告记录为前端需要的格式（包含附件URL转换）
         List<ReportItem> items = reports.stream()
                 .map(report -> convertToReportItem(report, String.valueOf(createUserId)))
                 .toList();
         activityReportVo.setReportItems(items);
         return R.ok(activityReportVo);
     }
+
 
     @Override
     @Transactional
@@ -223,9 +243,11 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
                 R<Object> response = fileFeignService.deleteFile(fileName, String.valueOf(userId));
                 if (!Objects.equals(response.getCode(), "200")) {
                     log.error("OSS删除失败 | 路径:{} | 原因:{}", fileName, response.getMsg());
-                    return R.fail(ApiResponse.PUBLISH_ACTIVITY_FAILED.getCode(), ApiResponse.PUBLISH_ACTIVITY_FAILED.getMsg());
+                    return R.fail(ApiResponse.PUBLISH_ACTIVITY_FAILED.getCode(),
+                            ApiResponse.PUBLISH_ACTIVITY_FAILED.getMsg());
                 }
-                return R.fail(ApiResponse.PUBLISH_ACTIVITY_FAILED.getCode(), ApiResponse.PUBLISH_ACTIVITY_FAILED.getMsg());
+                return R.fail(ApiResponse.PUBLISH_ACTIVITY_FAILED.getCode(),
+                        ApiResponse.PUBLISH_ACTIVITY_FAILED.getMsg());
             }
         } catch (Exception e) {
             log.error("发布活动失败");
@@ -286,11 +308,13 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
                         R<Object> response = fileFeignService.deleteFile(attachment, String.valueOf(userId));
                         if (!Objects.equals(response.getCode(), "200")) {
                             log.error("OSS删除失败 | 路径:{} | 原因:{}", attachment, response.getMsg());
-                            return R.fail(ApiResponse.PUBLISH_REPORT_FAILED.getCode(), ApiResponse.PUBLISH_REPORT_FAILED.getMsg());
+                            return R.fail(ApiResponse.PUBLISH_REPORT_FAILED.getCode(),
+                                    ApiResponse.PUBLISH_REPORT_FAILED.getMsg());
                         }
                     } catch (Exception ex) {
                         log.error("删除附件时发生异常", ex);
-                        return R.fail(ApiResponse.PUBLISH_REPORT_FAILED.getCode(), ApiResponse.PUBLISH_REPORT_FAILED.getMsg());
+                        return R.fail(ApiResponse.PUBLISH_REPORT_FAILED.getCode(),
+                                ApiResponse.PUBLISH_REPORT_FAILED.getMsg());
                     }
                 }
             }
@@ -324,14 +348,17 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
             return R.fail("您不是该活动的发布者");
         }
         if (!ActivityStatusEnum.PUBLISHED.getValue().equals(activity.getStatus())) {
-            return R.fail(ApiResponse.ACTIVITY_STATUS_INCORRECT.getCode(), ApiResponse.ACTIVITY_STATUS_INCORRECT.getMsg());
+            return R.fail(ApiResponse.ACTIVITY_STATUS_INCORRECT.getCode(),
+                    ApiResponse.ACTIVITY_STATUS_INCORRECT.getMsg());
         }
-        //还未到活动预计的开始时间，不让用户开始活动
+        /*//还未到活动预计的开始时间，不让用户开始活动
         if (activity.getStartTime().isAfter(LocalDateTime.now())) {
             return R.fail("活动还未到开始时间，请稍后再试");
-        }
+        }*/
         // 更新状态
         activity.setStatus(ActivityStatusEnum.STARTED.getValue());
+        //修改活动真实开始时间
+        activity.setStartTime(LocalDateTime.now());
         if (baseMapper.updateById(activity) > 0) {
             return R.ok(activity.getStatus());
         }
@@ -351,7 +378,8 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         }
         // 状态校验
         if (!ActivityStatusEnum.STARTED.getValue().equals(activity.getStatus())) {
-            return R.fail(ApiResponse.ACTIVITY_STATUS_INCORRECT.getCode(), ApiResponse.ACTIVITY_STATUS_INCORRECT.getMsg());
+            return R.fail(ApiResponse.ACTIVITY_STATUS_INCORRECT.getCode(),
+                    ApiResponse.ACTIVITY_STATUS_INCORRECT.getMsg());
         }
         //检查活动开始时间是否晚于当前时间
         if (activity.getStartTime().isAfter(LocalDateTime.now())) {
@@ -442,6 +470,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
         List<ActivityUser> activityUsers = activityUserMapper.selectList(
                 new LambdaQueryWrapper<ActivityUser>()
                         .eq(ActivityUser::getActivityId, activityId)
+                        .isNotNull(ActivityUser::getSuggestion)
                         .select(
                                 ActivityUser::getUserId,  // 确保查询包含 userid
                                 ActivityUser::getSuggestion,
