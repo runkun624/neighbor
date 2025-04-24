@@ -378,6 +378,7 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     private void sendCreditMsg(CommunityOrder order, long userId, ChangeType changeType) {
+        //Todo:修改积分的规则待定
         Map<String, Object> data = new HashMap<>();
         data.put("orderId", order.getId());
         data.put("userId", userId);
@@ -1040,7 +1041,7 @@ public class OrderServiceImpl implements IOrderService {
                 redisService.setCacheObject(redisKey, orderDetail);
             }
             //发送减少邻工信誉积分的消息到kafka
-            sendCreditSubtractMsg(order, getUserId());
+            sendCreditMsg(order, StpUtil.getLoginIdAsLong(), ChangeType.ORDER_CANCEL);
             //发送取消订单的消息到kafka
             sendOrderMsg(order, UserOrderNotifyEvent.orderCancel);
 
@@ -1051,15 +1052,5 @@ public class OrderServiceImpl implements IOrderService {
         return true;
     }
 
-    private void sendCreditSubtractMsg(CommunityOrder order, long userId) {
-        Map<String, Object> data = new HashMap<>();
-        data.put("orderId", order.getId());
-        data.put("userId", userId);
-        data.put("score", order.getPrice());
-        data.put("change_type", UserCreditNotifyEvent.subtract);
-        if (producerService != null) {
-            producerService.send(USER_CREDIT_NOTIFY_TOPIC, JSON.toJSONString(data));
-        }
-    }
 
 }
