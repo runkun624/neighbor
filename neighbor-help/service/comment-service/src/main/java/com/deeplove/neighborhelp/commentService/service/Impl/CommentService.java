@@ -3,17 +3,20 @@ package com.deeplove.neighborhelp.commentService.service.Impl;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.lang.Snowflake;
 import cn.hutool.core.util.IdUtil;
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
 
 import com.deeplove.neighborhelp.comment.service.api.vo.CommentResponseVo;
 import com.deeplove.neighborhelp.commentService.mapper.CommentMapper;
@@ -23,6 +26,7 @@ import com.deeplove.neighborhelp.comment.service.api.domain.Comment;
 import com.deeplove.neighborhelp.comment.service.api.domain.UserCommentScore;
 import com.deeplove.neighborhelp.comment.service.api.vo.UploadCommentVo;
 import com.deeplove.neighborhelp.comment.service.api.vo.UserCommentScoreVo;
+import com.deeplove.neighborhelp.creditscore.service.api.enmu.ChangeType;
 import com.deeplove.neighborhelp.order.service.api.RemoteOrderService;
 import com.deeplove.neighborhelp.order.service.api.model.CommunityOrder;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagListVo;
@@ -30,12 +34,13 @@ import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
-import com.ruoyi.common.core.domain.R;
+
 import io.seata.spring.annotation.GlobalTransactional;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.kafka.core.KafkaTemplate;
 
 
 import java.math.BigDecimal;
@@ -43,6 +48,7 @@ import java.math.RoundingMode;
 import java.time.Duration;
 import java.util.Map;
 
+import static com.deeplove.community.common.core.constant.KafkaTopicConstant.USER_CREDIT_NOTIFY_TOPIC;
 
 @Service
 public class CommentService implements ICommentService {
@@ -63,11 +69,17 @@ public class CommentService implements ICommentService {
     private RemoteSkillService remoteSkillService;
 
 
+    @Autowired
+    private KafkaTemplate<String, String> kafkaTemplate;
+
+
+
     private static final String REDIS_PREFIX = "comment_score:";
 
 
     @Autowired
     RedisTemplate<String,Object> redisTemplate;
+
 
     @GlobalTransactional(name = "comment-service-upload-comment",rollbackFor = Exception.class)
     @Override
@@ -82,6 +94,12 @@ public class CommentService implements ICommentService {
         }catch (Exception e){
             throw new RuntimeException("上传评论失败",e);
         }
+        if(uploadCommentVo.isAverageScoreGreaterThan2_5()){
+            sendCreditMsg(uploadCommentVo.getOrderId(), StpUtil.getLoginIdAsLong(), ChangeType.POSITIVE_REVIEW);
+        } else {
+            sendCreditMsg(uploadCommentVo.getOrderId(), StpUtil.getLoginIdAsLong(), ChangeType.NEGATIVE_REVIEW);
+        }
+
     }
 
     public void updateCommentAndScore(Comment comment) {
@@ -409,6 +427,14 @@ public class CommentService implements ICommentService {
     }
 
 
-
+    private void sendCreditMsg(long orderId, long userId, ChangeType changeType) {
+        //Todo:修改信誉积分的规则
+        Map<String, Object> data = new HashMap<>();
+        data.put("orderId", orderId);
+        data.put("userId", userId);
+        data.put("score", 1);
+        data.put("change_type", changeType);
+        kafkaTemplate.send(USER_CREDIT_NOTIFY_TOPIC, JSON.toJSONString(data));
+    }
 
 }

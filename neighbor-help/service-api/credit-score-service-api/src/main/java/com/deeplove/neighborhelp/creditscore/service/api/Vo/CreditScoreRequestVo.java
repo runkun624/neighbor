@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.creditscore.service.api.Vo;
 
+import com.alibaba.fastjson2.annotation.JSONField;
 import com.deeplove.neighborhelp.creditscore.service.api.enmu.ChangeType;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
