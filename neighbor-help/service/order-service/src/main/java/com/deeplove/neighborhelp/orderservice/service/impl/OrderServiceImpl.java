@@ -16,7 +16,7 @@ import com.deeplove.community.common.core.utils.NumberParseUtils;
 import com.deeplove.neighborhelp.balanceService.interfaces.feignClient.WalletSysClient;
 import com.deeplove.neighborhelp.comment.service.api.RemoteCommentService;
 import com.deeplove.neighborhelp.comment.service.api.domain.Comment;
-import com.deeplove.neighborhelp.order.service.api.enmu.ChangeType;
+import com.deeplove.neighborhelp.creditscore.service.api.enmu.ChangeType;
 import com.deeplove.neighborhelp.order.service.api.model.*;
 import com.deeplove.neighborhelp.ordermatch.service.api.constant.OrderMatchConstant;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
@@ -377,7 +377,7 @@ public class OrderServiceImpl implements IOrderService {
         return userProfileVo;
     }
 
-    private void sendCreditMsg(CommunityOrder order, long userId,ChangeType changeType) {
+    private void sendCreditMsg(CommunityOrder order, long userId, ChangeType changeType) {
         Map<String, Object> data = new HashMap<>();
         data.put("orderId", order.getId());
         data.put("userId", userId);
