@@ -188,7 +188,7 @@ public class PaymentRecordServiceImpl extends ServiceImpl<PaymentRecordMapper, P
 
 
     @Override
-    public String handlePaymentNotify(String requestBody, Map<String, String> headers) throws IOException {、
+    public String handlePaymentNotify(String requestBody, Map<String, String> headers) throws IOException {
 
 
 
