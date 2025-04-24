@@ -1,11 +1,14 @@
 package com.deeplove.neighborhelp.fileService.controller;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.fileService.interfaces.IController.IFileController;
 import com.deeplove.neighborhelp.fileService.service.CosService;
 import com.github.pagehelper.util.StringUtil;
+import com.ruoyi.common.core.constant.HttpStatus;
 import com.ruoyi.common.core.domain.R;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -58,4 +61,15 @@ public class FileController implements IFileController {
         }
         return R.ok(url);
     }
+
+    @Override
+    public ResponseEntity<Void> fileAuth() {
+        if(StpUtil.isLogin()){
+            return ResponseEntity.ok().build();
+        } else {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+    }
+
+
 }

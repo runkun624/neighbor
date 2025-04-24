@@ -2,6 +2,7 @@ package com.deeplove.neighborhelp.fileService.interfaces.IController;
 
 import com.ruoyi.common.core.domain.R;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -33,4 +34,8 @@ public interface IFileController {
      */
     @GetMapping(PUBLIC_API_PREFIX+"/getUrl")
     public R<String> getPhotoUrl (@RequestParam String fileName,@RequestParam String userId);
+
+
+    @GetMapping(PUBLIC_API_PREFIX+"/fileAuth")
+    public ResponseEntity<Void> fileAuth();
 }
