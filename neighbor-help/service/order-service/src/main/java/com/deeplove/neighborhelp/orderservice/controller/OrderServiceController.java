@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.orderservice.controller;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.deeplove.community.common.core.response.ApiResponse;
 import com.deeplove.neighborhelp.order.service.api.model.*;
 import com.deeplove.neighborhelp.orderservice.dto.DirectOrderDto;
@@ -29,7 +30,7 @@ public class OrderServiceController extends BaseController {
     @GetMapping("/direct")
     R<List<OrderDetail>> getDirectOrderList(@RequestParam long workerId) {
         if (workerId <= 0) {
-            return R.fail("worker id invalid");
+            workerId = StpUtil.getLoginIdAsLong();
         }
         return R.ok(orderService.getDirectOrderListByWorkerId(workerId));
     }

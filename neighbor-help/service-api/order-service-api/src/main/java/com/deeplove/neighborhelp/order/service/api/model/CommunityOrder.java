@@ -28,4 +28,11 @@ public class CommunityOrder extends BaseCommunityOrder {
     private String villageCode;
 
     private Boolean editing;
+
+    // 用户姓名
+    @TableField(exist = false)
+    private String userName;
+
+    @TableField(exist = false)
+    private String userAvatar;
 }

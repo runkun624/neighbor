@@ -63,7 +63,14 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         if (userId == 0) {
             throw new OrderOperateFailException(ApiResponse.USER_NOT_FOUND);
         }
-        return getOrderVoList(centGeoHash, level, userId);
+        List<CommunityOrderVo> orderVoList = getOrderVoList(centGeoHash, level, userId);
+        if(orderVoList.isEmpty()){
+            return new ArrayList<>();
+        }
+        orderVoList = orderVoList.stream().collect(Collectors.collectingAndThen(Collectors.toCollection(() ->
+                        new TreeSet<>(Comparator.comparing(CommunityOrderVo::getOrderId))),ArrayList::new));
+        orderVoList.sort(Comparator.comparingDouble(CommunityOrderVo::getOrderStatus));
+        return orderVoList;
     }
 
     @Override
@@ -190,8 +197,8 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         // 2 从订单管理模块接口查询，
         orderVoList = getOrderFromOrderService(userId, centGeoHash, level);
         if (!CollectionUtils.isEmpty(orderVoList)) {
-            redisService.setCacheList(geoOrderRedisKey, orderVoList.stream()
-                    .map(CommunityOrderVo::getOrderId).toList());
+            redisService.setCacheSet(geoOrderRedisKey, orderVoList.stream()
+                    .map(CommunityOrderVo::getOrderId).collect(Collectors.toSet()));
         }
         return CollectionUtils.isEmpty(orderVoList) ? new ArrayList<>() : orderVoList;
     }
@@ -218,15 +225,14 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
 
     private List<OrderDetail> filterMatchOrder(List<OrderDetail> nearbyOrderList, UserProfileVo user) {
         if (nearbyOrderList == null || nearbyOrderList.isEmpty()) {
-            return null;
+            return new ArrayList<>();
         }
         // 先不缓存了，找不到更新时机
         // 性别直接过滤
         nearbyOrderList = nearbyOrderList.stream().filter(orderDetail -> filterSex(orderDetail, user))
                 .toList();
         // age tag  rate 如果滤完没有了，需要回退
-        List<OrderDetail> result = nearbyOrderList.stream().filter(
-                orderDetail -> tryFilterPrefer(orderDetail, user)).toList();
+        List<OrderDetail> result = nearbyOrderList.stream().filter(orderDetail -> tryFilterPrefer(orderDetail, user)).toList();
         if (CollectionUtils.isEmpty(result)) {
             result = nearbyOrderList;
         }
@@ -283,11 +289,12 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
      * @return
      */
     private List<CommunityOrderVo> getOrderFromRedis(String geoOrder, long userId) {
-        List<Long> orderIdList = redisService.getCacheList(geoOrder);
+        Set<Long> orderIdList = redisService.getCacheSet(geoOrder);
         if (CollectionUtils.isEmpty(orderIdList)) {
             return List.of();
         }
-        List<OrderDetail> orders = remoteOrderService.getOrderListByIdList(orderIdList).getData();
+        redisService.setCacheSet(geoOrder, orderIdList.stream().collect(Collectors.toSet()));
+        List<OrderDetail> orders = remoteOrderService.getOrderListByIdList(orderIdList.stream().toList()).getData();
         if (CollectionUtils.isEmpty(orders)) {
             return List.of();
         }
