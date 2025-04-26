@@ -26,6 +26,7 @@ import com.deeplove.neighborhelp.orderservice.util.OrderSnUtil;
 import com.deeplove.neighborhelp.skillService.domain.vo.TagVo;
 import com.deeplove.neighborhelp.skillService.interfaces.feignClient.RemoteSkillService;
 import com.deeplove.neighborhelp.userService.infrastructure.feignClient.IUserClient;
+import com.deeplove.neighborhelp.userService.interfaces.vo.UserInfoByIdVo;
 import com.deeplove.neighborhelp.userService.interfaces.vo.UserProfileVo;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.utils.SpringUtils;
@@ -44,6 +45,7 @@ import org.springframework.util.CollectionUtils;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.deeplove.community.common.core.constant.KafkaTopicConstant.*;
@@ -52,6 +54,8 @@ import static com.deeplove.community.common.core.response.ApiResponse.*;
 import static com.deeplove.community.common.core.type.OrderStatus.isInCountState;
 import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.GEO_HASH_LENGTH;
 import static com.deeplove.neighborhelp.order.service.api.constant.OrderConstant.ORDER_REDIS_LOCK;
+import static com.deeplove.neighborhelp.ordermatch.service.api.constant.OrderMatchConstant.GEO_LEVEL_NUM;
+import static com.deeplove.neighborhelp.ordermatch.service.api.constant.OrderMatchConstant.ORDER_MATCH_REDIS_GEO_PREFIX;
 
 /**
  * order服务接口实现
@@ -118,6 +122,7 @@ public class OrderServiceImpl implements IOrderService {
         String prefix = geohash.substring(0, OrderMatchConstant.GEO_LEVEL_NUM - level);
         LambdaQueryWrapper<CommunityOrder> wrapper = new LambdaQueryWrapper<>();
         wrapper.likeRight(CommunityOrder::getLatLon, prefix);
+//                .ne(CommunityOrder::getUserId,StpUtil.getLoginIdAsLong());
         // 前缀匹配个数排序返回
         List<CommunityOrder> result = orderMapper.selectList(wrapper);
         result.sort(Comparator.comparingInt(order ->
@@ -356,7 +361,7 @@ public class OrderServiceImpl implements IOrderService {
         if (workerFinishInfo.getType() == WorkerFinishInfo.WorkFinishType.voluntary.getValue()) {
             sendCharityScoreMsg(order, userId);
         } else {
-            sendCreditMsg(order, userId,ChangeType.ORDER_COMPLETE);
+            sendCreditMsg(order, userId, ChangeType.ORDER_COMPLETE);
         }
         sendOrderMsg(order, UserOrderNotifyEvent.orderFinish);
     }
@@ -382,7 +387,7 @@ public class OrderServiceImpl implements IOrderService {
         Map<String, Object> data = new HashMap<>();
         data.put("orderId", order.getId());
         data.put("userId", userId);
-        data.put("score", order.getPrice()/10);
+        data.put("score", order.getPrice() / 10);
         data.put("change_type", changeType);
         if (producerService != null) {
             producerService.send(USER_CREDIT_NOTIFY_TOPIC, JSON.toJSONString(data));
@@ -597,9 +602,39 @@ public class OrderServiceImpl implements IOrderService {
             throw new OrderOperateFailException(ORDER_OPERATE_ERROR);
         }
         addOrderTag(order, communityOrder);
-        String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT, order.getId());
-        redisService.setCacheObject(key, order);
+        String key = String.format(RedisKeyConstants.ORDER_DETAIL_KEY_FORMAT, communityOrder.getId());
+        //原本缓存的是入参的dto对象，导致缓存中的order对象为dto对象，前端无法获取到orderId。修改为communityOrder实体类对象。--4/25修改，zy
+        OrderDetail orderDetail1 = getOrderDetail(communityOrder);
+        redisService.setCacheObject(key, orderDetail1);
+        refreshGroHashRedis(communityOrder);
         return communityOrder.getId();
+    }
+
+    /**
+     * 根据geohash前缀刷新redis中geo_orders缓存
+     *
+     * @param communityOrder
+     */
+    private void refreshGroHashRedis(CommunityOrder communityOrder) {
+        String latLon = communityOrder.getLatLon();
+        String prefix1 = latLon.substring(0, GEO_LEVEL_NUM - 1);
+        String prefix2 = latLon.substring(0, GEO_LEVEL_NUM - 2);
+        String prefix3 = latLon.substring(0, GEO_LEVEL_NUM - 3);
+        Set<Long> orderIdList1 = redisService.getCacheSet(ORDER_MATCH_REDIS_GEO_PREFIX + prefix1);
+        Set<Long> orderIdList2 = redisService.getCacheSet(ORDER_MATCH_REDIS_GEO_PREFIX + prefix2);
+        Set<Long> orderIdList3 = redisService.getCacheSet(ORDER_MATCH_REDIS_GEO_PREFIX + prefix3);
+        if (orderIdList1 == null || !orderIdList1.contains(communityOrder.getId())) {
+            orderIdList1.add(communityOrder.getId());
+            redisService.setCacheSet(ORDER_MATCH_REDIS_GEO_PREFIX + prefix1, orderIdList1);
+        }
+        if (orderIdList2 == null || !orderIdList2.contains(communityOrder.getId())) {
+            orderIdList2.add(communityOrder.getId());
+            redisService.setCacheSet(ORDER_MATCH_REDIS_GEO_PREFIX + prefix2, orderIdList2);
+        }
+        if (orderIdList3 == null || !orderIdList3.contains(communityOrder.getId())) {
+            orderIdList3.add(communityOrder.getId());
+            redisService.setCacheSet(ORDER_MATCH_REDIS_GEO_PREFIX + prefix3, orderIdList3);
+        }
     }
 
     @Override
@@ -820,7 +855,15 @@ public class OrderServiceImpl implements IOrderService {
         LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.in(CommunityOrder::getId, orderIdList).eq(CommunityOrder::getOrderStatus, OrderStatus.PUBLISHED.getStatus());
         queryWrapper.orderByDesc(CommunityOrder::getUpdateTime);
-        return orderMapper.selectList(queryWrapper);
+        List<CommunityOrder> communityOrders = orderMapper.selectList(queryWrapper);
+        List<Long> userIdList = communityOrders.stream().map(CommunityOrder::getWorkerId).toList();
+        List<UserInfoByIdVo> userInfoList = userClient.getUserListByIds(userIdList).getData();
+        Map<Long, UserInfoByIdVo> userInfoMap = userInfoList.stream().collect(Collectors.toMap(UserInfoByIdVo::getUserId, Function.identity()));
+        for (CommunityOrder communityOrder : communityOrders) {
+            communityOrder.setUserName(userInfoMap.get(communityOrder.getUserId()).getRealName());
+            communityOrder.setUserAvatar(userInfoMap.get(communityOrder.getUserId()).getAvatar());
+        }
+        return communityOrders;
     }
 
 
@@ -984,7 +1027,6 @@ public class OrderServiceImpl implements IOrderService {
         queryWrapper.setEntity(communityOrder);
         queryWrapper.orderByDesc(CommunityOrder::getUpdateTime);
         List<BaseCommunityOrder> orders = new ArrayList<>(orderMapper.selectList(queryWrapper));
-
 
         CommunityOrderOld communityOrderOld = new CommunityOrderOld();
         BeanUtils.copyProperties(communityOrderOld, communityOrder);

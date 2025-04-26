@@ -37,7 +37,7 @@ public class OrderDetail {
     @JsonSerialize(using = ToStringSerializer.class)
     private Long userId;
     private String userName;
-    private String userAddress;
+    private String addressName;
     private String userAvatar;
     private Boolean broadcast;
     private Boolean comment;
@@ -62,7 +62,7 @@ public class OrderDetail {
         this.orderSn = communityOrder.getOrderSn();
         this.userId = user.getUserId();
         this.userName = user.getRealName();
-        this.userAddress = user.getAddresses() != null ? user.getAddresses().getUserAddress() : null;
+        this.addressName = user.getAddresses() != null ? user.getAddresses().getUserAddress() : null;
         this.userAvatar = user.getAvatar();
         this.orderAddress = communityOrder.getAddress();
         this.tags = tagNameList;
