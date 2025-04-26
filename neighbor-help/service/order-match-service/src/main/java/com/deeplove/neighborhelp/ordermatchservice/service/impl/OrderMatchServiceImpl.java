@@ -92,7 +92,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         userMap.forEach((geohash, userList) -> {
             List<WorkerVo> workerVoList = userList.stream().map(this::createWorkerVO).toList();
             result.put(geohash, workerVoList);
-            redisService.addWithPrefix(prefix, geohash.substring(prefix.length()), result);
+            redisService.addWithPrefix(prefix, geohash.substring(prefix.length()), result);//和上面get的key不一样。写错了？前缀是不是应该用WORKER_MATCH_REDIS_GEO_PREFIX？
         });
         Map<Long, WorkerVo> workerVoMap = result.values().stream().flatMap(Collection::stream).collect(Collectors.toMap(WorkerVo::getUserId, worker -> worker, (oldVal, newVal) -> oldVal));
         Set<Long> userIds = workerVoMap.keySet();
@@ -179,6 +179,7 @@ public class OrderMatchServiceImpl implements IOrderMatchService {
         int skillScore = skill.size();
         double prefixLength = (double) commonPrefixLength(worker.getGeoHash(), matchInput.getGeoHash()) / OrderConstant.GEO_HASH_LENGTH;
         BigDecimal score = worker.getFinalScore();
+        //评判公式是否合理？业务待确定
         return skillScore * prefixLength * score.doubleValue();
     }
 

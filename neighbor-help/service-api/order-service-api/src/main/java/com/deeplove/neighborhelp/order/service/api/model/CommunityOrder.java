@@ -35,4 +35,7 @@ public class CommunityOrder extends BaseCommunityOrder {
 
     @TableField(exist = false)
     private String userAvatar;
+
+    @TableField(exist = false)
+    private Integer orderPrice;
 }
