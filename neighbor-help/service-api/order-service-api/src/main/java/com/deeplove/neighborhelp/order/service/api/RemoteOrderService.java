@@ -8,8 +8,6 @@ import com.deeplove.neighborhelp.order.service.api.model.OrderStatusStats;
 import com.deeplove.neighborhelp.order.service.api.model.OrderTag;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.security.feign.FeignRequestInterceptor;
-import com.ruoyi.common.security.feign.FeignRequestInterceptor;
-import com.ruoyi.common.security.feign.FeignRequestInterceptor;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
@@ -47,7 +45,7 @@ public interface RemoteOrderService {
      *
      * @return
      */
-    @GetMapping("/orders/statistics/status")
+    @GetMapping("/order/statistics/status")
     R<OrderStatusStats> getStatisticsOrderList();
 
     /**
@@ -84,6 +82,6 @@ public interface RemoteOrderService {
      * @param id 订单编号
      * @return 订单技能
      */
-    @GetMapping("/orders/tags/{id}")
+    @GetMapping("/order/tags/{id}")
     R<List<OrderTag>> getOrderTagListByOrder(@PathVariable("id") Long id);
 }

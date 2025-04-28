@@ -84,4 +84,18 @@ public class UploadCommentVo {
         comment.setAttachment6(uploadCommentVo.getAttachment6());
         return comment;
     }
+    /**
+     * 计算平均值是否大于 2.5,是则为正向评价，否则为负向评价
+     * @return 平均值大于 2.5 返回 true，否则返回 false
+     */
+    public boolean isAverageScoreGreaterThan2_5() {
+        if (efficiencyScore == null || qualityScore == null || costEffectiveScore == null) {
+            // 任意一个为 null，不计算均值，返回 false
+            return false;
+        }
+        double average = (efficiencyScore + qualityScore + costEffectiveScore) / 3.0;
+        return average > 2.5;
+    }
+
+
 }
