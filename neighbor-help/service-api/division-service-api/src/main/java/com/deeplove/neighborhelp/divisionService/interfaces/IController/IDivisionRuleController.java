@@ -28,16 +28,8 @@ public interface IDivisionRuleController {
      * @return
      */
     @PostMapping("/addDivisionRule")
-    R addDivisionRule(@RequestBody AddDivisionDto addDivisionDto);
+    R<Boolean> addDivisionRule(@RequestBody AddDivisionDto addDivisionDto);
 
-    /**
-     * 执行分账（订单完成之后请求）
-     *
-     * @param divisionDto
-     * @return
-     */
-    @PostMapping("")
-    R division(@RequestBody DivisionDto divisionDto);
 
     /**
      * 更新分账规则，主要是更新status
@@ -46,5 +38,5 @@ public interface IDivisionRuleController {
      * @return
      */
     @PostMapping("/updateDivisionRule")
-    R updateDivisionRule(@RequestBody UpdateDivisionRuleDto updateDivisionRuleDto);
+    R<Boolean> updateDivisionRule(@RequestBody UpdateDivisionRuleDto updateDivisionRuleDto);
 }

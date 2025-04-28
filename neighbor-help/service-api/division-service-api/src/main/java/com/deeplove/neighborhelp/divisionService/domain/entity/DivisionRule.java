@@ -44,4 +44,10 @@ public class DivisionRule {
      */
     @Column(name = "status")
     private boolean status = true;
+
+    /**
+     * 当前规则对应的钱包类别，1表示平台、2表示合伙人、3表示爱心基金
+     */
+    @Column(name = "wallet_type")
+    private String wallet_type;
 }
