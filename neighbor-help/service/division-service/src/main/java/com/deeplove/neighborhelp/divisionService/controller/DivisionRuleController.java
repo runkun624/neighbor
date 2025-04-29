@@ -2,7 +2,6 @@ package com.deeplove.neighborhelp.divisionService.controller;
 
 
 import com.deeplove.neighborhelp.divisionService.domain.vao.AddDivisionDto;
-import com.deeplove.neighborhelp.divisionService.domain.vao.DivisionDto;
 import com.deeplove.neighborhelp.divisionService.domain.vao.UpdateDivisionRuleDto;
 import com.deeplove.neighborhelp.divisionService.interfaces.IController.IDivisionRuleController;
 import com.deeplove.neighborhelp.divisionService.interfaces.vo.DivisionListVo;
@@ -29,7 +28,7 @@ public class DivisionRuleController implements IDivisionRuleController {
      */
     @GetMapping("/getDivisionRule/{areaCode}")
     public R<DivisionListVo> getDivisionRuleListByAeracode(@PathVariable long areaCode) {
-        return divisionRuleService.getDivisionList(areaCode);
+        return R.ok(divisionRuleService.getDivisionList(areaCode));
     }
 
     /**
@@ -39,20 +38,14 @@ public class DivisionRuleController implements IDivisionRuleController {
      * @return
      */
     @Override
-    public R addDivisionRule(AddDivisionDto addDivisionDto) {
-        return divisionRuleService.addDivisionList(addDivisionDto);
+    public R<Boolean> addDivisionRule(AddDivisionDto addDivisionDto) {
+        if (divisionRuleService.addDivisionList(addDivisionDto)) {
+            return R.ok(true);
+        } else {
+            return R.ok(false);
+        }
     }
 
-    /**
-     * 执行分账（订单完成之后请求）
-     *
-     * @param divisionDto
-     * @return
-     */
-    @Override
-    public R division(DivisionDto divisionDto) {
-        return divisionRuleService.division(divisionDto);
-    }
 
     /**
      * 更新分账规则，主要是更新status
@@ -61,8 +54,12 @@ public class DivisionRuleController implements IDivisionRuleController {
      * @return
      */
     @Override
-    public R updateDivisionRule(UpdateDivisionRuleDto updateDivisionRuleDto) {
-        return R.ok();
+    public R<Boolean> updateDivisionRule(UpdateDivisionRuleDto updateDivisionRuleDto) {
+        if (divisionRuleService.updateDivisionRule(updateDivisionRuleDto)) {
+            return R.ok(true);
+        } else {
+            return R.ok(false);
+        }
     }
 
 

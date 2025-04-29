@@ -1,5 +1,6 @@
 package com.deeplove.neighborhelp.divisionService.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.deeplove.neighborhelp.divisionService.domain.entity.DivisionRule;
@@ -8,6 +9,7 @@ import com.deeplove.neighborhelp.divisionService.domain.enums.DivisionRoleTypeEn
 import com.deeplove.neighborhelp.divisionService.domain.vao.AddDivisionDto;
 import com.deeplove.neighborhelp.divisionService.domain.vao.DivisionDto;
 import com.deeplove.neighborhelp.divisionService.domain.vao.DivisionRateDto;
+import com.deeplove.neighborhelp.divisionService.domain.vao.UpdateDivisionRuleDto;
 import com.deeplove.neighborhelp.divisionService.interfaces.vo.DivisionListVo;
 import com.deeplove.neighborhelp.divisionService.mapper.DivisionRuleMapper;
 import com.deeplove.neighborhelp.divisionService.service.IDivisionRuleService;
@@ -26,9 +28,6 @@ public class IDivisionRuleServiceImpl extends ServiceImpl<DivisionRuleMapper, Di
     @Autowired
     private DivisionRuleMapper divisionRuleMapper;
 
-    @Autowired
-    private IDivisionTransactionService divisionTransactionService;
-
     /**
      * 根据区域id获取分账list
      *
@@ -36,13 +35,13 @@ public class IDivisionRuleServiceImpl extends ServiceImpl<DivisionRuleMapper, Di
      * @return
      */
     @Override
-    public R<DivisionListVo> getDivisionList(long areaCode) {
+    public DivisionListVo getDivisionList(long areaCode) {
         LambdaQueryWrapper<DivisionRule> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(DivisionRule::getAreaCode, areaCode);
         queryWrapper.eq(DivisionRule::isStatus, true);
         DivisionListVo divisionListVo = new DivisionListVo();
         divisionListVo.setDivisionDtoList(divisionRuleMapper.selectList(queryWrapper));
-        return R.ok(divisionListVo);
+        return divisionListVo;
     }
 
 
@@ -54,7 +53,7 @@ public class IDivisionRuleServiceImpl extends ServiceImpl<DivisionRuleMapper, Di
      */
     @Transactional
     @Override
-    public R addDivisionList(AddDivisionDto addDivisionDto) {
+    public boolean addDivisionList(AddDivisionDto addDivisionDto) {
         List<DivisionRule> divisionRules = new ArrayList<>();
         double rateTotal = 0;
         int count = addDivisionDto.getRateList().size();
@@ -71,28 +70,18 @@ public class IDivisionRuleServiceImpl extends ServiceImpl<DivisionRuleMapper, Di
         }
         if (rateTotal >= 100.0) {
             log.error("各分账比例(除去邻工)总和必须小于100%！");
-            return R.fail();
+            return false;
         }
         if (saveBatch(divisionRules)) {
-            return R.ok();
+            return true;
         }
-        return R.fail();
+        return false;
     }
 
-    /**
-     * 分账核心接口
-     *
-     * @param divisionDto
-     * @return
-     */
     @Override
-    public R division(DivisionDto divisionDto) {
-        List<DivisionTransaction> divisionTransactions = new ArrayList<>();
-        List<String> userIds = new ArrayList<>();
-        if (divisionTransactionService.addDivisionTransactionList(divisionTransactions, userIds)) {
-            //返回订单完成成功
-            return R.ok();
-        }
-        return R.fail();
+    public boolean updateDivisionRule(UpdateDivisionRuleDto updateDivisionRuleDto) {
+        //TODO ，现根据aeracode判断，当前
+        return false;
     }
+
 }

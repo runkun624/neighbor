@@ -14,13 +14,13 @@ public class DivisionTransaction {
     private Long id;
 
     @Column(name = "wallet_id")
-    private String walletId;
+    private long walletId;
 
     @Column(name = "division_id")
     private Long divisionId;
 
     @Column(name = "money")
-    private int money;
+    private long money;
 
     @Column(name = "order_id")
     private Long orderId;
