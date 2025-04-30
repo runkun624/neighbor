@@ -162,8 +162,12 @@ public class UserController implements IUserController {
      */
     @Override
     public R<Object> updateVerify(UserRealProfileEditDto userRealProfileEditDto) {
-        if(!userApplication.updateVerify(userRealProfileEditDto)){
-            return R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
+        int result=userApplication.updateVerify(userRealProfileEditDto);
+        if(result==1){
+            return R.fail(ApiResponse.VERIFY_FAILED.getCode(),ApiResponse.VERIFY_FAILED.getMsg());
+        }
+        if(result==2){
+            return R.fail(ApiResponse.SYSTEM_ERROR.getCode(),ApiResponse.SYSTEM_ERROR.getMsg());
         }
         return R.ok();
     }

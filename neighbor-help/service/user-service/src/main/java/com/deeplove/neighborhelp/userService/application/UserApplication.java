@@ -422,26 +422,29 @@ public class UserApplication {
      * @param userRealProfileEditDto
      * @return
      */
-    public boolean updateVerify(UserRealProfileEditDto userRealProfileEditDto){
+    public int updateVerify(UserRealProfileEditDto userRealProfileEditDto){
+        //校验身份证号和姓名,如果有问题返回1
         if(!facialRecognitionUtil.checkIdentityInfo(userRealProfileEditDto).equals("0")){
-            return false;
+            return 1;
         }
+        //数据库操作问题 返回2
         Long userId=StpUtil.getLoginIdAsLong();
         User user=sysUserRepository.getSysUserById(userId);
         if(user==null){
             log.error("用户不存在");
-            return false;
+            return 2;
         }
         //更新用户实名信息
         user.setIdNumber(userRealProfileEditDto.getIdNumber());
         user.setRealName(userRealProfileEditDto.getRealName());
         if(sysUserRepository.updateOnly(user)==false){
             log.error("数据库更新用户实名信息失败",userRealProfileEditDto);
-            return false;
+            return 2;
         }
         //更新实名信息到redis
         userRedis.updateUserInfo(user);
-        return true;
+        //正确返回0
+        return 0;
     }
 
     /**
