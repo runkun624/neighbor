@@ -7,6 +7,7 @@ import com.deeplove.neighborhelp.userService.domain.entity.UserContact;
 import com.deeplove.neighborhelp.userService.domain.enums.Gender;
 import com.deeplove.neighborhelp.userService.domain.enums.UserRole;
 import com.deeplove.neighborhelp.userService.domain.enums.UserStatus;
+import com.github.pagehelper.util.StringUtil;
 import com.ruoyi.common.core.utils.uuid.IdUtils;
 import com.ruoyi.system.api.domain.SysRole;
 import com.ruoyi.system.api.domain.SysUser;
@@ -79,6 +80,8 @@ public class User extends SysUser {
         this.realName = (this.realName != null && this.realName.length() > 1)
                 ? this.realName.charAt(0) + "**"
                 : "***";*/
-        this.idNumber = "***************";
+        if(!StringUtil.isEmpty(this.idNumber)){
+            this.idNumber = idNumber.substring(0, 6) + "********" + idNumber.substring(14);
+        }
     }
 }

@@ -173,6 +173,7 @@ public class UserApplication {
             log.error("用户不存在");
             return null;
         }
+        user.desensitize();
         List<UserContact> userContacts = userContactsRepository.getUserContactsByUserId(id);
         List<UserAddress> userAddresses = userAddressRepository.getUserAddressesByUserId(id);
         user.setAddresses(userAddresses);
