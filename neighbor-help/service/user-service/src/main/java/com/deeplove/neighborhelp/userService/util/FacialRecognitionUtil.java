@@ -9,10 +9,12 @@ import com.tencentcloudapi.faceid.v20180301.FaceidClient;
 import com.tencentcloudapi.faceid.v20180301.models.IdCardVerificationRequest;
 import com.tencentcloudapi.faceid.v20180301.models.IdCardVerificationResponse;
 import com.tencentcloudapi.common.Credential;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
+@Slf4j
 public class FacialRecognitionUtil {
     @Value("${tencent.sms.secret-id}")
     private String SECRET_ID ;
@@ -47,10 +49,8 @@ public class FacialRecognitionUtil {
             req.setName(userRealProfileEditDto.getRealName());
             // 返回的resp是一个IdCardVerificationResponse的实例，与请求对象对应
             resp = client.IdCardVerification(req);
-            // 输出json格式的字符串回包
-            System.out.println(IdCardVerificationResponse.toJsonString(resp));
         } catch (TencentCloudSDKException e) {
-            System.out.println(e.toString());
+            log.error("腾讯云人脸识别验证失败：{}",e.toString());
         }
         //返回的是0姓名和身份证号一致，返回-1姓名和身份证号不一致
         return resp.getResult();

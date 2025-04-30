@@ -163,7 +163,7 @@ public class UserController implements IUserController {
     @Override
     public R<Object> updateVerify(UserRealProfileEditDto userRealProfileEditDto) {
         if(!userApplication.updateVerify(userRealProfileEditDto)){
-            R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
+            return R.fail(ApiResponse.INVALID_ACCESS.getCode(),ApiResponse.INVALID_ACCESS.getMsg());
         }
         return R.ok();
     }
