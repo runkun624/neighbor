@@ -190,7 +190,7 @@ public class SysWalletApplication {
             transactionRecord.setMoney(money);
             transactionRecord.setType(TransactionType.LL_ORDER_INCOME);
             walletAndTransactionService.processAndSaveBatch(List.of(transactionRecord));
-
+            //todo 分账逻辑待补充
             //修改用户钱包余额
             return userWalletRepository.preIncreaseWalletById(userWallet.getId(),money);
         }

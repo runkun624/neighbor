@@ -23,7 +23,7 @@ public class WalletUserController implements IWalletUserController {
 
     @Override
     public R<BalanceVo> getUserBalance() {
-        List<UserWallet> userBalance = userWalletApplication.getUserBalance(Long.valueOf((String) StpUtil.getLoginId()));
+        List<UserWallet> userBalance = userWalletApplication.getUserBalance(StpUtil.getLoginIdAsLong());
         BalanceVo balanceVo = BalanceVo.builder().userWallets(userBalance).build();
         if (balanceVo.getUserWallets() == null) {
             return R.fail("当前用户无钱包信息，请创建钱包或联系管理员");
@@ -45,8 +45,7 @@ public class WalletUserController implements IWalletUserController {
     public R<Object> withdrawBalance(WithdrawOrder withdrawOrder) {
         //todo: 合伙人角色的提现只能发起后由管理员审核，由管理员进行转账;暂不考虑合伙人
         // todo 不走跑批流程，这里需要完善这个逻辑;未处理最后提现到账的动作
-        Long userId = Long.valueOf((String)StpUtil.getLoginId());
-        if (!sysWalletApplication.withdrawBalance(userId, withdrawOrder)) {
+        if (!sysWalletApplication.withdrawBalance(StpUtil.getLoginIdAsLong(), withdrawOrder)) {
             return R.fail("用户余额不足或用户钱包信息不存在，提现失败");
         }
         return R.ok("提现成功");

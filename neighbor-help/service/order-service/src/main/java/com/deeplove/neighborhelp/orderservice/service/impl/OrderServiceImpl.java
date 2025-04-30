@@ -122,7 +122,7 @@ public class OrderServiceImpl implements IOrderService {
         String prefix = geohash.substring(0, OrderMatchConstant.GEO_LEVEL_NUM - level);
         LambdaQueryWrapper<CommunityOrder> wrapper = new LambdaQueryWrapper<>();
         wrapper.likeRight(CommunityOrder::getLatLon, prefix);
-//                .ne(CommunityOrder::getUserId,StpUtil.getLoginIdAsLong());
+//todo线上放开                .ne(CommunityOrder::getUserId,StpUtil.getLoginIdAsLong());
         // 前缀匹配个数排序返回
         List<CommunityOrder> result = orderMapper.selectList(wrapper);
         result.sort(Comparator.comparingInt(order ->
@@ -332,6 +332,7 @@ public class OrderServiceImpl implements IOrderService {
                 redisService.deleteObject(orderDetailKey);
                 long workerId = StpUtil.getLoginIdAsLong();
                 String workOrderKey = WORKER_ORDER_KEY + workerId;
+                //刷新邻工已接单的订单id缓存。已完成订单后从集合中移除并刷新
                 Set<Long> orderIdSet = redisService.getCacheSet(workOrderKey);
                 if (orderIdSet != null) {
                     orderIdSet.removeIf(id -> Objects.equals(id, orderId));
@@ -360,9 +361,9 @@ public class OrderServiceImpl implements IOrderService {
         // 3 发送kafka消息
         if (workerFinishInfo.getType() == WorkerFinishInfo.WorkFinishType.voluntary.getValue()) {
             sendCharityScoreMsg(order, userId);
-        } else {
-            sendCreditMsg(order, userId, ChangeType.ORDER_COMPLETE);
         }
+        //4-26，无论是否志愿服务，都增加信誉积分，不需要else分支
+        sendCreditMsg(order, userId, ChangeType.ORDER_COMPLETE);
         sendOrderMsg(order, UserOrderNotifyEvent.orderFinish);
     }
 
@@ -709,6 +710,9 @@ public class OrderServiceImpl implements IOrderService {
     private List<CommunityOrder> getWorkerUnfinishedOrder(Long workerId) {
         LambdaQueryWrapper<CommunityOrder> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(CommunityOrder::getWorkerId, workerId);
+        //String workOrderKey = WORKER_ORDER_KEY + user;
+        //redisService.setCacheObject(workOrderKey, orderIdSet);订单id集合
+        //使用缓存查出id后根据id索引作为条件查询是否更快
         queryWrapper.in(CommunityOrder::getOrderStatus, OrderStatus.STARTED.getStatus(), OrderStatus.ACCEPTED.getStatus());
         return orderMapper.selectList(queryWrapper);
     }
@@ -856,12 +860,13 @@ public class OrderServiceImpl implements IOrderService {
         queryWrapper.in(CommunityOrder::getId, orderIdList).eq(CommunityOrder::getOrderStatus, OrderStatus.PUBLISHED.getStatus());
         queryWrapper.orderByDesc(CommunityOrder::getUpdateTime);
         List<CommunityOrder> communityOrders = orderMapper.selectList(queryWrapper);
-        List<Long> userIdList = communityOrders.stream().map(CommunityOrder::getWorkerId).toList();
+        List<Long> userIdList = communityOrders.stream().map(CommunityOrder::getUserId).toList();
         List<UserInfoByIdVo> userInfoList = userClient.getUserListByIds(userIdList).getData();
         Map<Long, UserInfoByIdVo> userInfoMap = userInfoList.stream().collect(Collectors.toMap(UserInfoByIdVo::getUserId, Function.identity()));
         for (CommunityOrder communityOrder : communityOrders) {
             communityOrder.setUserName(userInfoMap.get(communityOrder.getUserId()).getRealName());
             communityOrder.setUserAvatar(userInfoMap.get(communityOrder.getUserId()).getAvatar());
+            communityOrder.setOrderPrice(communityOrder.getPrice());
         }
         return communityOrders;
     }
@@ -931,6 +936,7 @@ public class OrderServiceImpl implements IOrderService {
             log.info("all Reject order id:{}", id);
             communityOrder.setBroadcast(true);
             orderMapper.updateById(communityOrder);
+            //定向转广播之后应该是在redis缓存，而不是删除。定向单在redis里不会缓存，这里是不是写错了?
             redisService.deleteObject(ORDER_DETAIL_KEY + communityOrder.getId());
             sendOrderMsg(communityOrder, UserOrderNotifyEvent.orderReject);
         }
@@ -1016,9 +1022,9 @@ public class OrderServiceImpl implements IOrderService {
 
     private static boolean isNotDelay(CommunityOrder order) {
         LocalDateTime now = LocalDateTime.now();
-        LocalDateTime acceptedTime = order.getAcceptedTime();
+        LocalDateTime acceptedTime = order.getAcceptedTime();//应该是预计开始时间加上预计时长才是超时结算时间点getExpectStartTime
         LocalDateTime expectEndTime = acceptedTime.plusMinutes(order.getExpectDuration());
-        return expectEndTime.isBefore(now);
+        return expectEndTime.isBefore(now);//最后返回的结果是true，说明已超时，应该使用isAfter
     }
 
 
