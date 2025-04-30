@@ -1,16 +1,14 @@
 package com.deeplove.neighborhelp.divisionService.service;
 
-import com.deeplove.neighborhelp.divisionService.domain.entity.DivisionTransaction;
-
-import java.util.List;
+import com.deeplove.neighborhelp.divisionService.domain.vao.DivisionDto;
 
 public interface IDivisionTransactionService {
 
     /**
      * 添加分账流水
      *
-     * @param divisionTransactionList
+     * @param divisionDto
      * @return
      */
-    boolean addDivisionTransactionList(List<DivisionTransaction> divisionTransactionList);
+    boolean addDivisionTransactionList(DivisionDto divisionDto);
 }
